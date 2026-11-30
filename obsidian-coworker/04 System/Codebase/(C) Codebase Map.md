@@ -136,5 +136,13 @@ Described from commit messages and each file's doc comment, not a full read.
 | Data | `BackdropSettings.cs` | Per-side lane backdrop visibility and colour in PlayerPrefs, with an `OnChanged` event. |
 | Data | `RelicEffectDef.cs`, `RelicEffects.cs`, `RelicModifiersBuilder.cs` | Typed relic effect system (June 13): a relic holds a list of polymorphic effects that write into a builder, sealed into `RelicModifiers`. |
 | UI | `RelicRarityPalette.cs` | Single source of truth for rarity colours on relic cards. |
+| Data | `IUnlockable.cs`, `IUnlockState.cs`, `UnlockFlag.cs` | Unlockable content (relics, events, flags such as Hard difficulty) and the read-only check the pools use. |
+| Data | `ProfileData.cs` | The saved profile: unlocked ids, completed achievements, lifetime stats (`ProfileStats`). |
+| Data | `AchievementData.cs`, `AchievementCondition.cs`, `AchievementList.cs`, `FightFacts.cs` | Achievement assets, their stat or fight conditions, the load-order list in Resources, and what a finished fight reports. |
+| Core | `ProfileStore.cs`, `ProfileService.cs` | JSON save in `persistentDataPath` with temp-file swap and backup; the one shared loaded profile. |
+| Core | `UnlockService.cs`, `AchievementService.cs` | Permanent unlocks (plus tier gating), and achievement checking with reward granting. |
+| Battle | `AchievementFightTracker.cs` | Watches a fight for chorus perfection, guard blocks, clean counter-attacks and boss revives; reports `FightFacts`. |
+| UI | `AchievementToast.cs`, `UnlockablesPanel.cs` | Self-bootstrapping achievement banner, and the main-menu Unlockables screen. |
+| Editor | `UnlockIdValidator.cs`, `AchievementStarterGenerator.cs` | Validate Unlock Ids menu, and the Create Starter Achievements menu. |
 | DevTools | `PlaytestReporter.cs` | Development builds only. F8 writes a bug report (run context, recent log, system info) to the clipboard and to `persistentDataPath`. |
 | Editor | `RelicDataEditor.cs`, `RelicMigration.cs` | Custom relic inspector, and (by its name) a migration tool from the relic refactor. |

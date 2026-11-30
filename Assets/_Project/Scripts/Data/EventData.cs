@@ -49,5 +49,8 @@ namespace RhythmRogue.Data
 
         /// <inheritdoc/>
         public bool StartsLocked => _startsLocked;
+
+        /// <inheritdoc/>
+        public string UnlockName => eventTitle;
     }
 }

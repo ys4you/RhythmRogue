@@ -12,7 +12,7 @@ Two consecutive runs feel meaningfully different from each other: enemies that b
 - [x] **Last Stand modifier** on the High Priest. Refuses its first death, comes back at 30% max HP, flashes "It refuses to die" with a sting, and raises chart difficulty for the second phase. Skips the revive if the player is below 15% HP. Built September 22.
 - [x] **Counter-Attack modifier** on the Cultist. During chosen song sections (choruses by default) the enemy plays bursts of notes on the song's real onsets. They only hurt while your guard is down, so it raises the cost of a mistake rather than the speed. Built September 25. A `CounterAttack_HighPriest` asset also exists but is not attached.
 - [ ] **Play it yourself.** First thing back: open Unity, confirm it compiles, play 3 full runs. See [[02 Playtesting/(C) Known Bugs and Playtest Plan]].
-- [ ] **External playtest round 2.** Target: Sunday December 13 (proposed). 2 to 3 testers on a build from **RhythmRogue > Build Playtest**. Main question: is the early difficulty wall gone?
+- [ ] **External playtest round 2.** Not scheduled yet. 2 to 3 testers on a build from **RhythmRogue > Build Playtest**. Main question: is the early difficulty wall gone?
 - [ ] **Lane mirror** (the "Trick" enemy) as a chart-generation transform: an `EnemyData` flag read at assembly time, no runtime context change.
 - [ ] **Decide:** ship Update 1, or add a Speed enemy (pure config: a fast, dense song) first.
 

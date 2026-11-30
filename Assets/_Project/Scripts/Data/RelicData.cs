@@ -76,6 +76,9 @@ namespace RhythmRogue.Data
         /// <inheritdoc/>
         public bool StartsLocked => _startsLocked;
 
+        /// <inheritdoc/>
+        public string UnlockName => relicName;
+
         [Header("Effects")]
         [Tooltip("What this relic does. A relic can have one or more effects, and each effect " +
                  "carries its own named values. Edit these through the relic inspector's " +

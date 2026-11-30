@@ -8,8 +8,9 @@ using RhythmRogue.Util;
 namespace RhythmRogue.EditorTools
 {
     /// <summary>
-    /// Checks every relic and event for a usable unlock id. Fills empty ids from the asset name,
-    /// reports duplicates, and warns about setups that locking would break.
+    /// Checks every relic, event and unlock flag for a usable unlock id, and every achievement for
+    /// a usable id and reward. Fills empty unlock ids from the asset name, reports duplicates, and
+    /// warns about setups that locking would break.
     /// </summary>
     public static class UnlockIdValidator
     {
@@ -24,9 +25,11 @@ namespace RhythmRogue.EditorTools
             int problems = 0;
 
             int filled = CheckIds<RelicData>("relic", seen, report, ref problems)
-                       + CheckIds<EventData>("event", seen, report, ref problems);
+                       + CheckIds<EventData>("event", seen, report, ref problems)
+                       + CheckIds<UnlockFlag>("unlock", seen, report, ref problems);
             problems += CheckPools(report);
             problems += CheckDirectRelicGrants(report);
+            problems += CheckAchievements(report);
 
             if (filled > 0) AssetDatabase.SaveAssets();
 
@@ -121,6 +124,71 @@ namespace RhythmRogue.EditorTools
                         report.AppendLine($"Event '{evt.name}' grants locked relic '{effect.SpecificRelic.name}' directly.");
                     }
                 }
+            }
+
+            return problems;
+        }
+
+        /// <summary>
+        /// Checks achievement ids and rewards, that every achievement is in the list the game loads,
+        /// and that every locked item has an achievement that unlocks it.
+        /// </summary>
+        private static int CheckAchievements(StringBuilder report)
+        {
+            int problems = 0;
+            var ids = new HashSet<string>();
+            var rewarded = new HashSet<string>();
+            List<AchievementData> achievements = LoadAll<AchievementData>();
+
+            foreach (var a in achievements)
+            {
+                if (string.IsNullOrWhiteSpace(a.id)) { problems++; report.AppendLine($"Achievement '{a.name}' has no id."); }
+                else if (!ids.Add(a.id)) { problems++; report.AppendLine($"Duplicate achievement id '{a.id}'."); }
+
+                if (a.reward == null) continue;
+                IUnlockable reward = a.Reward;
+                if (reward == null)
+                {
+                    problems++;
+                    report.AppendLine($"Achievement '{a.name}' rewards '{a.reward.name}', which isn't unlockable.");
+                    continue;
+                }
+                if (!reward.StartsLocked)
+                {
+                    problems++;
+                    report.AppendLine($"Achievement '{a.name}' unlocks '{a.reward.name}', but it doesn't start locked.");
+                }
+                if (!string.IsNullOrEmpty(reward.UnlockId)) rewarded.Add(reward.UnlockId);
+            }
+
+            AchievementList list = AchievementList.Load();
+            if (list == null)
+            {
+                if (achievements.Count > 0)
+                {
+                    problems++;
+                    report.AppendLine("No AchievementList in a Resources folder, so the game sees no achievements.");
+                }
+            }
+            else
+            {
+                foreach (var a in achievements)
+                {
+                    if (list.achievements.Contains(a)) continue;
+                    problems++;
+                    report.AppendLine($"Achievement '{a.name}' isn't in the AchievementList, so the game ignores it.");
+                }
+            }
+
+            var lockable = new List<IUnlockable>();
+            foreach (var r in LoadAll<RelicData>()) lockable.Add(r);
+            foreach (var e in LoadAll<EventData>()) lockable.Add(e);
+            foreach (var f in LoadAll<UnlockFlag>()) lockable.Add(f);
+            foreach (var item in lockable)
+            {
+                if (!item.StartsLocked || string.IsNullOrEmpty(item.UnlockId) || rewarded.Contains(item.UnlockId)) continue;
+                problems++;
+                report.AppendLine($"'{item.UnlockName}' starts locked, but no achievement unlocks it.");
             }
 
             return problems;

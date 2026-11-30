@@ -13,13 +13,17 @@ namespace RhythmRogue.Core
     /// </summary>
     public sealed class UnlockService : IUnlockState
     {
+        private const string HardTierPath = "Unlocks/HardDifficulty";
+
         private static UnlockService _instance;
 
-        /// <summary>The shared service. Loads the profile from disk on first use.</summary>
-        public static UnlockService Instance => _instance ??= new UnlockService(ProfileStore.Load());
+        /// <summary>The shared service, backed by <see cref="ProfileService.Current"/>.</summary>
+        public static UnlockService Instance => _instance ??= new UnlockService(ProfileService.Current);
 
         private readonly ProfileData _profile;
         private readonly HashSet<string> _unlocked;
+        private UnlockFlag _hardTier;
+        private bool _hardTierLoaded;
 
         private UnlockService(ProfileData profile)
         {
@@ -36,6 +40,25 @@ namespace RhythmRogue.Core
         {
             if (item == null) return false;
             return !item.StartsLocked || _unlocked.Contains(item.UnlockId);
+        }
+
+        /// <summary>The unlock that gates a difficulty tier, or null when the tier is always open.</summary>
+        public IUnlockable TierUnlock(DifficultyTier tier)
+        {
+            if (tier != DifficultyTier.Hard) return null;
+            if (!_hardTierLoaded)
+            {
+                _hardTier = Resources.Load<UnlockFlag>(HardTierPath);
+                _hardTierLoaded = true;
+            }
+            return _hardTier;
+        }
+
+        /// <summary>True if the tier can be picked. A tier without an unlock asset is always open.</summary>
+        public bool IsTierUnlocked(DifficultyTier tier)
+        {
+            IUnlockable gate = TierUnlock(tier);
+            return gate == null || IsUnlocked(gate);
         }
 
         /// <summary>
@@ -89,7 +112,7 @@ namespace RhythmRogue.Core
         private void Save()
         {
             _profile.unlockedIds = new List<string>(_unlocked);
-            ProfileStore.Save(_profile);
+            ProfileService.Save();
         }
 
         private static void Publish(string id)

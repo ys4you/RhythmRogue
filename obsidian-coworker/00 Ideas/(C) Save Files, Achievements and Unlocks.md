@@ -1,6 +1,6 @@
 # (C) Save Files, Achievements and Unlocks
 
-> Idea from Yesse, November 30, 2026. Status: unlockables built November 30 (untested in Unity yet). Achievements still to design. Slot was Update 2; Yesse pulled unlockables forward (see [[04 System/(C) Decision Log]]).
+> Idea from Yesse, November 30, 2026. Status: unlockables and achievements built November 30, not yet compiled or played in Unity. Slot was Update 2; Yesse pulled unlockables forward (see [[04 System/(C) Decision Log]]).
 
 ## The idea
 
@@ -78,7 +78,7 @@ Defaults (Claude's picks, accepted by Yesse November 30 when he said to build it
 
 Test plan: compile, run the validator, tick Starts Locked on one relic, check it never shows in rewards or the shop, `unlock <id>`, check it shows, restart play mode, check it's still unlocked, `unlock reset`.
 
-If built before the December 13 playtest, ship that build with nothing locked so the results stay comparable with June.
+Ship the next playtest build with nothing locked if you want results comparable with June.
 
 ## Example achievements (placeholders, not decided)
 
@@ -92,3 +92,59 @@ If built before the December 13 playtest, ship that build with nothing locked so
 1. Isaac model (no currency) replaces the Score currency? Claude's pick: yes.
 2. The first version saves the profile only, and Continue Run is a separate task? Claude's pick: yes.
 3. Stays in Update 2, after the December 13 playtest? Claude's pick: yes.
+
+## Player panel (2026-11-30)
+
+Topic: Isaac-style achievements where every unlockable is an achievement, plus challenges (Yesse's example: "defeat the boss in x seconds"), viewable in Steam and an in-game Unlockables menu.
+
+| Persona | Reaction | Notices it? | Buying / playing on |
+|---|---|---|---|
+| Mika, FNF fan | Like | Yes | No change, unless unlocks include songs or characters |
+| Sam, Spire veteran | Love | Yes | More likely |
+| Jordan, rhythm purist | Like, if challenges are skill-based | Yes | No change |
+| Lee, casual Steam buyer | Like | Yes | More likely, if early ones are reachable |
+| Rae, streamer | Love | Yes | More likely |
+
+- **Real testers:** Wendy retried for 17 minutes without beating enemy 2, and her best moment was understanding the game, so early achievements would turn those runs into progress. Both testers didn't understand relics, so relic unlocks aren't a reward yet.
+- **Biggest risk:** thin content. Roughly 10 entries with 9 relics and 8 events, and relics aren't understood yet.
+- **Smallest version:** 10 to 15 local achievements: early milestones (first win, first event, first shop), unlocks for the locked relics and events, and 3 to 5 challenges, which reuse existing content. An Unlockables screen with a hint per locked item. Steam later (needs a Steamworks app and the SDK).
+- **Timed challenges:** a rhythm game can't be played faster than the song, so phrase them in song terms ("before the final chorus") or use accuracy. Example from the systems: Last Stand skips its revive under 15% player HP, so "beat the High Priest without letting it rise" works.
+- **Verdict:** Tweak first: keep it small, make challenges skill- or song-based, add Steam later. Yesse chose to build it now, since no playtest is scheduled.
+- **Ask real testers:** what made you start another run after losing; can you say what one of your relics does; which of 10 listed achievements would you try first, and which feel impossible.
+
+## Achievements built (November 30)
+
+14 achievements, approved by Yesse from the draft list. Every unlockable has an achievement; challenges unlock nothing.
+
+| Achievement | How | Unlocks |
+|---|---|---|
+| First Blood | Win your first fight | |
+| Window Shopper | Buy something in the shop | Golden Touch |
+| Hold the Line | Block 25 enemy notes with your guard up | Sound Barrier |
+| On a Roll | Reach a 50 combo | Fever Pitch |
+| Wanderer | Finish 5 different events | The Gambler's Skull |
+| Sanctum Cleared | Beat the High Priest | Hard difficulty |
+| Flawless | Win a fight with no misses | Gold Record |
+| Not Today | Beat the High Priest without letting it rise | |
+| Before the Final Chorus | Beat the High Priest before the last chorus | |
+| Empty Pockets | Win a run without buying anything | |
+| Unarmed | Beat the High Priest holding no relics | |
+| Iron Ears | Win a run on Hard | |
+| Perfectionist | Hit only Perfects through a whole chorus (at least 8 notes) | |
+| Counter-Culture | Get through a counter-attack without taking damage | |
+
+**How it works**
+
+- `AchievementData` assets (in `SCO/Achievements`) hold an id, title, hint, condition and reward. `AchievementList` in `Resources` sets the order the game loads.
+- A condition is either a lifetime stat reaching an amount (wins, shop buys, guard blocks, best combo, distinct events) or one fight meeting every ticked requirement.
+- `AchievementFightTracker` (Battle) watches each fight: judgments per chorus, guard blocks, player damage during counter-attack bursts, and whether the boss revived. It reports a `FightFacts` when the fight ends. The shop and event screens report purchases and events.
+- `AchievementService` (Core) keeps lifetime stats, checks every achievement after each report, and unlocks rewards through `UnlockService`. `ProfileService` holds the one shared profile both services save.
+- Hard difficulty is an `UnlockFlag` asset at `Resources/Unlocks/HardDifficulty`. The main menu dims Hard until it's unlocked and shows the hint when clicked.
+- UI: `AchievementToast` pops a banner on any screen. The main menu's **Unlockables** button opens `UnlockablesPanel` (two columns of 7; more achievements will need paging).
+- Steam achievements are not built. The ids are ready to mirror later.
+
+**Setup and test**
+
+1. In Unity: **RhythmRogue > Create Starter Achievements**, then **RhythmRogue > Validate Unlock Ids** (expect 0 problems).
+2. Console: `achievement list`, `achievement <id>`, `achievement all`, `achievement reset` (a fresh profile: also clears unlocks and stats).
+3. Play: win a fight (First Blood toast), buy in a shop (Golden Touch unlocks), open Unlockables from the menu, click Hard (locked hint).

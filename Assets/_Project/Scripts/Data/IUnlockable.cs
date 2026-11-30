@@ -10,5 +10,8 @@ namespace RhythmRogue.Data
 
         /// <summary>True if the player must unlock this before it can appear in a run.</summary>
         bool StartsLocked { get; }
+
+        /// <summary>Name shown to the player, e.g. in an unlock pop-up.</summary>
+        string UnlockName { get; }
     }
 }

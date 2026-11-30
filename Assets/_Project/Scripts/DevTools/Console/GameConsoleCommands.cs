@@ -322,12 +322,20 @@ namespace RhythmRogue.DevTools.Console
             return sb.ToString();
         }
 
-        // Every relic and event that starts locked and has an id.
+        // Every relic, event and achievement reward that starts locked and has an id.
         private List<IUnlockable> LockableItems()
         {
             var result = new List<IUnlockable>();
             if (Ctx.RelicPool != null) AddLockable(Ctx.RelicPool.AllRelics, result);
             if (Ctx.EventPool != null) AddLockable(Ctx.EventPool.AllEvents, result);
+
+            // Achievement rewards that live outside the pools, such as the Hard difficulty flag.
+            foreach (var ach in AchievementService.Instance.All)
+            {
+                IUnlockable reward = ach != null ? ach.Reward : null;
+                if (reward == null || !reward.StartsLocked || string.IsNullOrEmpty(reward.UnlockId)) continue;
+                if (!result.Exists(x => x.UnlockId == reward.UnlockId)) result.Add(reward);
+            }
             return result;
         }
 
@@ -335,6 +343,75 @@ namespace RhythmRogue.DevTools.Console
         {
             foreach (var item in items)
                 if (item != null && item.StartsLocked && !string.IsNullOrEmpty(item.UnlockId)) result.Add(item);
+        }
+    }
+
+    /// <summary>
+    /// Lists, completes or resets achievements. Completing one grants its reward. Reset gives a
+    /// fresh profile: it also clears unlocks and lifetime stats.
+    /// </summary>
+    public sealed class AchievementCommand : GameConsoleCommand, IArgumentCompleter
+    {
+        public AchievementCommand(DevConsoleContext ctx) : base(ctx) { }
+        public override string Name => "achievement";
+        public override string Help => "achievements: list | <id> | all | reset (reset also clears unlocks and stats)";
+        public override IReadOnlyList<string> Aliases => new[] { "achievements", "ach" };
+
+        protected override string Run(ConsoleArgs a)
+        {
+            AchievementService service = AchievementService.Instance;
+            string arg = a.Positionals.Count > 0 ? a.Positionals[0] : "list";
+
+            switch (arg.ToLowerInvariant())
+            {
+                case "list":
+                    return Describe(service);
+                case "all":
+                    int done = 0;
+                    foreach (var ach in service.All) if (service.Complete(ach)) done++;
+                    return $"completed {done} achievement(s).";
+                case "reset":
+                    service.ResetAll();
+                    return "achievements, stats and unlocks reset.";
+            }
+
+            foreach (var ach in service.All)
+            {
+                if (ach == null || !string.Equals(ach.id, arg, System.StringComparison.OrdinalIgnoreCase)) continue;
+                return service.Complete(ach) ? $"completed {ach.id}." : $"{ach.id} is already complete.";
+            }
+            return $"no achievement with id '{arg}'. try 'achievement list'.";
+        }
+
+        // Tab-completion: subcommands plus every achievement id.
+        public IEnumerable<string> CompleteArguments(string[] priorArgs, string partial)
+        {
+            if (priorArgs != null && priorArgs.Length > 0) return System.Array.Empty<string>();
+
+            var options = new List<string> { "list", "all", "reset" };
+            foreach (var ach in AchievementService.Instance.All)
+                if (ach != null && !string.IsNullOrEmpty(ach.id)) options.Add(ach.id);
+            return options;
+        }
+
+        private static string Describe(AchievementService service)
+        {
+            if (service.All.Count == 0) return "no achievements. run RhythmRogue > Create Starter Achievements in the editor.";
+
+            var sb = new StringBuilder($"achievements ({service.CompletedCount}/{service.All.Count}):");
+            foreach (var ach in service.All)
+            {
+                if (ach == null) continue;
+                bool complete = service.IsCompleted(ach);
+                string progress = ach.condition != null ? ach.condition.Progress(service.Stats) : "";
+                sb.Append('\n').Append(complete ? "  [x] " : "  [ ] ").Append(ach.id);
+                if (!complete && progress.Length > 0) sb.Append("  ").Append(progress);
+            }
+
+            ProfileStats s = service.Stats;
+            sb.Append($"\nstats: wins {s.fightsWon}, buys {s.shopPurchases}, blocks {s.enemyNotesBlocked}, " +
+                      $"best combo {s.bestCombo}, events {s.eventsSeen.Count}");
+            return sb.ToString();
         }
     }
 
@@ -355,6 +432,7 @@ namespace RhythmRogue.DevTools.Console
             console.Register(new TimeScaleCommand(ctx));
             console.Register(new RelicCommand(ctx));
             console.Register(new UnlockCommand(ctx));
+            console.Register(new AchievementCommand(ctx));
         }
     }
 }

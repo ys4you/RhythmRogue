@@ -91,6 +91,7 @@ namespace RhythmRogue.UI
 
             // Apply the effects and get a concrete summary of what changed.
             string summary = EventOutcomeApplier.Apply(choice, _runState, _relicPool, _rng, UnlockService.Instance);
+            AchievementService.Instance.ReportEventSeen(_event.UnlockId);
 
             var am = AudioManager.Instance;
             if (am != null) am.PlayIfRegistered(SfxId.UiSelectMajor);

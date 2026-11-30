@@ -130,6 +130,8 @@ namespace RhythmRogue.UI
             // applies any one-time on-pickup effects, e.g. Max HP).
             item.Purchased = true;
             _runState.AcquireRelic(item.Relic, PlayerHealthAcquireContext.Default);
+            _runState.ShopPurchasesThisRun++;
+            AchievementService.Instance.ReportShopPurchase();
 
             var mgr = AudioManager.Instance;
             if (mgr != null) mgr.PlayIfRegistered(SfxId.UiConfirm);

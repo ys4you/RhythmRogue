@@ -48,6 +48,9 @@ namespace RhythmRogue.Core
         [System.NonSerialized] public List<RelicData> ActiveRelics = new();
         [System.NonSerialized] public bool LastBattleWasElite;
 
+        /// <summary>Relics bought in the shop this run. Read by achievements such as "win without buying anything".</summary>
+        [System.NonSerialized] public int ShopPurchasesThisRun;
+
         // Run currency (working name 'Beats', configurable via EconomyConfig.CurrencyName).
         // NonSerialized so it doesn't persist across editor play sessions; reset each run.
         // Other systems should use AddCurrency / TrySpendCurrency rather than mutating directly.
@@ -81,6 +84,7 @@ namespace RhythmRogue.Core
             MapData = null; SelectedNode = null; SelectedChart = null;
             ActiveRelics = new List<RelicData>();
             LastBattleWasElite = false;
+            ShopPurchasesThisRun = 0;
             Currency = Economy != null ? Economy.StartingCurrency : 0;
 
             GameLog.Info($"[RunState] New run started. Seed: {Seed} Currency: {Currency}");

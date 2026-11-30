@@ -85,6 +85,7 @@ namespace RhythmRogue.Battle
         private EnemyModifierRunner _modifiers;
         private BattleContext _modifierContext;
         private BattleAnnouncer _announcer;
+        private AchievementFightTracker _achievementTracker;
 
         public static BattleStats LastBattleStats { get; private set; }
         public BattlePhase CurrentPhase => _fsm != null && _fsm.IsRunning ? _fsm.CurrentStateKey : BattlePhase.Intro;
@@ -272,6 +273,11 @@ namespace RhythmRogue.Battle
                 _modifiers.BattleStart(_modifierContext);
             }
 
+            // Watches this fight for achievement moments and reports them when it ends.
+            SongBeatMap beatMap = _currentEnemy.songBeatMap;
+            _achievementTracker = new AchievementFightTracker(_judgmentSystem, _damagePipeline, _conductor,
+                beatMap != null ? beatMap.sections : null, _modifierContext);
+
             string eliteTag = _isElite ? " [ELITE]" : "";
             if (_chart.IsLegacy)
                 GameLog.Info($"[BattleManager] Initialized (legacy){eliteTag}: {_currentEnemy.enemyName} ({enemyHP} HP) at {_chart.EffectiveBPM} BPM");
@@ -391,7 +397,7 @@ namespace RhythmRogue.Battle
                     // Drive enemy modifiers each frame while the song plays (counter-attack
                     // scheduling, etc.). No-op when the enemy has none.
                     if (_modifierContext != null) _modifiers.Update(_modifierContext);
-
+                    _achievementTracker?.Tick();
                 },
                 exit: _ =>
                 {
@@ -518,6 +524,7 @@ namespace RhythmRogue.Battle
         private void EndBattle(bool victory)
         {
             _battleEnded = true;
+            _achievementTracker?.Finish(victory, _isBoss, _accuracyTracker.MissCount, _comboSystem.MaxCombo, _runState);
             _fsm.TransitionTo(victory ? BattlePhase.Won : BattlePhase.Lost);
         }
 
@@ -556,6 +563,7 @@ namespace RhythmRogue.Battle
             if (_enemyHealth != null && _enemyHealth.Health != null) _enemyHealth.Health.OnDeath -= OnEnemyDied;
             if (_playerHealth != null && _playerHealth.Health != null) _playerHealth.Health.OnDeath -= OnPlayerDied;
             _modifiers?.Dispose();
+            _achievementTracker?.Dispose();
         }
     }
 }

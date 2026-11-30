@@ -27,8 +27,9 @@ namespace RhythmRogue.UI
         private Canvas _canvas;
         private RectTransform _canvasRT;
         private InputField _seedInput;
-        private Button _newRunBtn, _seedGoBtn, _settingsBtn, _quitBtn;
+        private Button _newRunBtn, _seedGoBtn, _unlockablesBtn, _settingsBtn, _quitBtn;
         private SettingsPanel _settings;
+        private UnlockablesPanel _unlockables;
         private UIFocusSetter _focusSetter;
         private UICancelHandler _cancelHandler;
 
@@ -52,12 +53,12 @@ namespace RhythmRogue.UI
 
         private void SetupNavigation()
         {
-            UINavigationHelper.WireVerticalNoWrap(_newRunBtn, _seedGoBtn, _settingsBtn, _quitBtn);
-            UINavigationHelper.Wire(_seedInput, up: _newRunBtn, down: _settingsBtn, right: _seedGoBtn);
+            UINavigationHelper.WireVerticalNoWrap(_newRunBtn, _seedGoBtn, _unlockablesBtn, _settingsBtn, _quitBtn);
+            UINavigationHelper.Wire(_seedInput, up: _newRunBtn, down: _unlockablesBtn, right: _seedGoBtn);
             UINavigationHelper.AddLink(_seedGoBtn, left: _seedInput);
             _seedInput.onEndEdit.AddListener(_ => { if (!_seedInput.isFocused) _focusSetter.FocusOn(_seedGoBtn.gameObject); });
             UISelectableStyle.Apply(_newRunBtn); UISelectableStyle.Apply(_seedGoBtn);
-            UISelectableStyle.Apply(_settingsBtn); UISelectableStyle.Apply(_quitBtn);
+            UISelectableStyle.Apply(_unlockablesBtn); UISelectableStyle.Apply(_settingsBtn); UISelectableStyle.Apply(_quitBtn);
             UISelectableStyle.Apply(_seedInput);
 
             // Tier selector navigation: horizontal row; each tier drops to New Run, and New Run
@@ -82,6 +83,10 @@ namespace RhythmRogue.UI
             _settings = gameObject.AddComponent<SettingsPanel>();
             _settings.Build(_canvasRT, _focusSetter, _cancelHandler);
             _settings.OnCloseRequested += OnSettingsClosed;
+
+            _unlockables = gameObject.AddComponent<UnlockablesPanel>();
+            _unlockables.Build(_canvasRT, _focusSetter, _cancelHandler);
+            _unlockables.OnCloseRequested += () => _focusSetter.FocusOn(_unlockablesBtn.gameObject);
         }
 
         private void OnNewRun() => StartRun(null);
@@ -108,6 +113,8 @@ namespace RhythmRogue.UI
         }
 
         private void OnSettings() => _settings.Open();
+
+        private void OnUnlockables() => _unlockables.Open();
 
         private void OnSettingsClosed()
         {
@@ -157,6 +164,7 @@ namespace RhythmRogue.UI
             _newRunBtn = MakeMenuButton("New Run", startY, btnW, btnH, UIHelpers.RustOrange, OnNewRun);
             int row = 1;
             CreateSeedEntry(startY - gap * row++, btnW, btnH);
+            _unlockablesBtn = MakeMenuButton("Unlockables", startY - gap * row++, btnW, btnH, UIHelpers.AmberOrange, OnUnlockables);
             _settingsBtn = MakeMenuButton("Settings", startY - gap * row++, btnW, btnH, UIHelpers.BgLight, OnSettings);
             _quitBtn = MakeMenuButton("Quit", startY - gap * row++, btnW, btnH, UIHelpers.Shadow, OnQuit);
 
@@ -225,6 +233,8 @@ namespace RhythmRogue.UI
         private void CreateTierSelector(float labelY, float rowY, float descY)
         {
             if (_runState != null) _selectedTier = _runState.Tier;
+            if (!UnlockService.Instance.IsTierUnlocked(_selectedTier)) _selectedTier = DifficultyTier.Normal;
+            if (_runState != null) _runState.Tier = _selectedTier;
 
             var label = MakeText(_canvasRT, "TierLabel", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(0, labelY), new Vector2(600, 34), 22, TextAnchor.MiddleCenter, UIHelpers.OffWhite);
             label.text = "DIFFICULTY";
@@ -255,6 +265,13 @@ namespace RhythmRogue.UI
 
         private void SelectTier(DifficultyTier tier)
         {
+            if (!UnlockService.Instance.IsTierUnlocked(tier))
+            {
+                var am = AudioManager.Instance;
+                if (am != null) am.PlayIfRegistered(SfxId.UiError);
+                if (_tierDescription != null) _tierDescription.text = TierLockHint(tier);
+                return;
+            }
             _selectedTier = tier;
             if (_runState != null) _runState.Tier = tier;
             RefreshTierVisuals();
@@ -266,10 +283,11 @@ namespace RhythmRogue.UI
             for (int i = 0; i < _tierButtons.Length; i++)
             {
                 bool selected = TierOrder[i] == _selectedTier;
+                bool locked = !UnlockService.Instance.IsTierUnlocked(TierOrder[i]);
                 var img = _tierButtons[i] != null ? _tierButtons[i].GetComponent<Image>() : null;
-                if (img != null) img.color = selected ? UIHelpers.WarmGold : UIHelpers.BgLight;
+                if (img != null) img.color = locked ? UIHelpers.Shadow : selected ? UIHelpers.WarmGold : UIHelpers.BgLight;
                 if (_tierButtonLabels[i] != null)
-                    _tierButtonLabels[i].color = selected ? UIHelpers.BgDeep : UIHelpers.OffWhite;
+                    _tierButtonLabels[i].color = locked ? new Color(1f, 1f, 1f, 0.45f) : selected ? UIHelpers.BgDeep : UIHelpers.OffWhite;
             }
             if (_tierDescription != null) _tierDescription.text = TierDescriptionText(_selectedTier);
         }
@@ -287,6 +305,16 @@ namespace RhythmRogue.UI
             DifficultyTier.Hard => "Tighter timing and a denser chart. For when Normal feels easy.",
             _ => "The intended balance of timing and note density."
         };
+
+        /// <summary>Hint shown when a locked tier is picked, taken from the achievement that unlocks it.</summary>
+        private static string TierLockHint(DifficultyTier tier)
+        {
+            AchievementData source = AchievementService.Instance.FindByReward(UnlockService.Instance.TierUnlock(tier));
+            string how = source != null && !string.IsNullOrEmpty(source.description)
+                ? source.description.TrimEnd('.')
+                : "Keep playing";
+            return $"Locked. {how} to unlock {TierLabel(tier)}.";
+        }
 
         private Button MakeMenuButton(string label, float y, float w, float h, Color bgColor, UnityEngine.Events.UnityAction onClick)
         {

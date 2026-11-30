@@ -150,4 +150,15 @@ namespace RhythmRogue.Util.Events
         /// <summary>Stable unlock id of the item, e.g. "relic.lucky_metronome".</summary>
         public string UnlockId;
     }
+
+    /// <summary>
+    /// Published by AchievementService when an achievement is completed.
+    /// </summary>
+    public struct AchievementUnlockedEvent : IEvent
+    {
+        public string AchievementId;
+        public string Title;
+        /// <summary>Display name of what it unlocked, or empty for a pure challenge.</summary>
+        public string RewardName;
+    }
 }

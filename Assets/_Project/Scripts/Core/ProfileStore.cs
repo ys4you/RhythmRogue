@@ -67,6 +67,9 @@ namespace RhythmRogue.Core
                 if (profile == null) return false;
 
                 profile.unlockedIds ??= new List<string>();
+                profile.completedAchievements ??= new List<string>();
+                profile.stats ??= new ProfileStats();
+                profile.stats.eventsSeen ??= new List<string>();
                 return true;
             }
             catch (Exception e)

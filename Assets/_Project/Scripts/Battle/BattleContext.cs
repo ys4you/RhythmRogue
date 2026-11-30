@@ -28,6 +28,13 @@ namespace RhythmRogue.Battle
 
         private int _phase;
         private bool _escalated;
+        private readonly List<float> _counterNoteBeats = new();
+
+        /// <summary>True once the enemy has come back from death this fight.</summary>
+        public bool EnemyRevived { get; private set; }
+
+        /// <summary>Beats of every counter-attack note a modifier added, in the order they were added.</summary>
+        public IReadOnlyList<float> CounterNoteBeats => _counterNoteBeats;
 
         public BattleContext(Conductor conductor, EnemyHealth enemyHealth, EnemyHighway enemyHighway,
             PlayerHealth playerHealth, DifficultyContext difficulty, ISeededRandom rng, bool isBoss,
@@ -56,7 +63,12 @@ namespace RhythmRogue.Battle
         public int EnemyCurrentHP => _enemyHealth != null ? _enemyHealth.CurrentHP : 0;
         public int EnemyMaxHP => _enemyHealth != null ? _enemyHealth.MaxHP : 0;
         public void HealEnemy(int amount) { if (_enemyHealth != null) _enemyHealth.Heal(amount); }
-        public void ReviveEnemy(int hp) { if (_enemyHealth != null) _enemyHealth.Revive(hp); }
+        public void ReviveEnemy(int hp)
+        {
+            if (_enemyHealth == null) return;
+            _enemyHealth.Revive(hp);
+            if (_enemyHealth.CurrentHP > 0) EnemyRevived = true;
+        }
 
         public int PlayerCurrentHP => _playerHealth != null ? _playerHealth.CurrentHP : 0;
         public int PlayerMaxHP => _playerHealth != null ? _playerHealth.MaxHP : 0;
@@ -114,6 +126,8 @@ namespace RhythmRogue.Battle
                 stamped.Add(new StampedNote(notes[i].Lane, notes[i].Beat, notes[i].HoldBeats));
 
             int added = _enemyHighway.AddNotes(stamped);
+            if (added > 0)
+                for (int i = 0; i < notes.Count; i++) _counterNoteBeats.Add(notes[i].Beat);
             RhythmRogue.Util.GameLog.Info(
                 $"[BattleContext] Enemy counter-attack scheduled: {added}/{notes.Count} notes accepted.");
             return added;

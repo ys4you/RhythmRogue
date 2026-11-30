@@ -38,6 +38,9 @@ namespace RhythmRogue.Battle
         /// </summary>
         public event Action<bool> OnGuardChanged;
 
+        /// <summary>Fired when an enemy note lands while the guard is up and glances off.</summary>
+        public event Action OnEnemyNoteBlocked;
+
         /// <summary>
         /// True while the player is guarded. The guard starts up, drops on a Miss, and is restored
         /// by the next successful hit. While up, enemy notes deal no damage.
@@ -166,7 +169,11 @@ namespace RhythmRogue.Battle
         /// </summary>
         private void HandleEnemyAutoHit(int lane, float holdSeconds)
         {
-            if (_guardUp) return;
+            if (_guardUp)
+            {
+                OnEnemyNoteBlocked?.Invoke();
+                return;
+            }
             if (_playerHealth == null || !_playerHealth.IsAlive || _config == null) return;
 
             int dmg = Mathf.Max(0, _config.enemyNoteDamage);
@@ -239,6 +246,7 @@ namespace RhythmRogue.Battle
             OnDamageDealt = null;
             OnGuardChanged = null;
             OnShieldChanged = null;
+            OnEnemyNoteBlocked = null;
         }
     }
 }

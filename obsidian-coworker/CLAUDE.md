@@ -120,11 +120,11 @@ obsidian-coworker/
 > **Last updated:** November 23, 2026
 > **Last documented commit:** `77bd03f` (November 20, Add Nix flake)
 
-**Where the game is:** a complete, playable roguelike loop. One area (Sanctum) with four enemies (Acolyte, Cultist, Zealot, and the High Priest boss), 9 relics, 8 events, shop, rest and economy. Two enemy modifiers are live: Counter-Attack on the Cultist and Last Stand on the High Priest. Unlockable relics and events with a profile save (November 30, no achievements yet). The onboarding was removed November 30; a new tutorial comes later. No second area yet. Full list: [[03 Done/(C) Shipped Systems]].
+**Where the game is:** a complete, playable roguelike loop. One area (Sanctum) with four enemies (Acolyte, Cultist, Zealot, and the High Priest boss), 9 relics, 8 events, shop, rest and economy. Two enemy modifiers are live: Counter-Attack on the Cultist and Last Stand on the High Priest. Unlockable relics and events, 14 achievements, an Unlockables menu, and Hard locked behind beating the High Priest (November 30, not yet compiled or played). The onboarding was removed November 30; a new tutorial comes later. No second area yet. Full list: [[03 Done/(C) Shipped Systems]].
 
 **What playtesters said in June:** two testers, both would play again (Wendy rated it 4/5). Both hit a difficulty wall at the second enemy, ignored the enemy side and the guard, and didn't understand relics. You answered with a difficulty rework and onboarding (June 14 to 21), then the character system (July) and both modifiers (September). **Nobody has tested any of that yet.** Details: [[02 Playtesting/(C) Known Bugs and Playtest Plan]].
 
-**Next playtest:** Sunday December 13, 2026 (proposed, change it if it doesn't fit).
+**Next playtest:** not scheduled yet. December 13 was only a placeholder.
 
 **Next tasks, one evening each:**
 1. Open Unity, confirm it compiles, and play 3 full runs as if you'd never seen the game. Copy the solo form to `02 Playtesting/<date>_self.md` and fill it in, with the seed of each run. Don't fix anything yet.

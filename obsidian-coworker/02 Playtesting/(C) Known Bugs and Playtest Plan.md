@@ -34,7 +34,7 @@ Session logs from the fixes in between: [[07 Iteration Logs/Dev Logs/2026-06-08_
 
 ## Next round
 
-**Target date:** Sunday December 13, 2026 (proposed).
+**Target date:** not scheduled yet (December 13 was only a placeholder).
 
 1. **Self-playtest first.** You've been away four months, so you're the closest thing to a fresh player you'll get. Play 3 full runs end to end, note the seed each time, write down everything that feels off without fixing anything, then fix only blockers and the most repeated complaints.
 2. **Then 2 to 3 external testers**, using [[02 Playtesting/Templates/_TEMPLATE_SOLO|the solo form]] (or [[02 Playtesting/Templates/_TEMPLATE|the in-person form]] if you can watch). Wendy is worth asking again: she can tell you directly whether the wall at enemy 2 is gone.

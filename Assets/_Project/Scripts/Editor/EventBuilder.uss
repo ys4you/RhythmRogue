@@ -1,0 +1,31 @@
+/* Event Builder layout. Shares the um-* classes from UnlockManager.uss. */
+.eb-layout { flex-grow: 1; align-items: stretch; padding-bottom: 14px; }
+.eb-sidebar { width: 240px; flex-shrink: 0; margin-right: 14px; padding: 12px; background-color: #241a2e; border-radius: 10px; border-width: 1px; border-color: #3a2a40; }
+.eb-sidebar > Label { margin-top: 6px; }
+.eb-create { margin: 10px 0 14px 0; }
+.eb-list-head { margin-top: 8px; margin-bottom: 4px; }
+.eb-list { flex-grow: 1; }
+.eb-list-row { padding: 6px 8px; border-radius: 6px; border-top-width: 0; }
+.eb-list-row--active { background-color: #3d2440; }
+.eb-main { flex-grow: 1; margin-right: 14px; }
+.eb-side { width: 380px; flex-shrink: 0; }
+.eb-section { background-color: #241a2e; border-width: 1px; border-color: #3a2a40; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+.eb-section > .um-h2 { margin-bottom: 8px; }
+.eb-field { margin: 3px 0; }
+.eb-multiline > .unity-text-field__input { min-height: 54px; white-space: normal; -unity-text-align: upper-left; }
+.eb-inline { align-items: center; }
+.eb-choice { width: auto; margin: 0 0 10px 0; }
+.eb-effects-head { margin-top: 8px; margin-bottom: 4px; }
+.eb-effect { align-items: center; margin-bottom: 4px; flex-wrap: wrap; }
+.eb-kind { width: 170px; }
+.eb-amount { width: 70px; }
+.eb-relic { width: 200px; }
+.eb-hint { margin: 0 8px; flex-grow: 1; }
+.eb-small-btn { height: 24px; margin: 4px 0 0 0; align-self: flex-start; }
+.eb-preview { background-color: #150c21; border-width: 1px; border-color: #3a2a40; border-radius: 10px; padding: 18px; margin: 6px 0 10px 0; }
+.eb-p-title { font-size: 20px; -unity-font-style: bold; -unity-text-align: middle-center; white-space: normal; margin-bottom: 10px; }
+.eb-p-flavor { white-space: normal; -unity-text-align: middle-center; color: #fcf8f4; margin-bottom: 14px; }
+.eb-p-choice { background-color: #b15b35; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; }
+.eb-p-choice-label { -unity-font-style: bold; -unity-text-align: middle-center; color: #fcf8f4; white-space: normal; }
+.eb-p-choice-sum { font-size: 11px; -unity-text-align: middle-center; color: #fcf8f4; white-space: normal; }
+.eb-problem { white-space: normal; margin-bottom: 2px; }

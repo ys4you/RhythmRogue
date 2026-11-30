@@ -1,6 +1,6 @@
 # (C) Shipped Systems
 
-> What is built and working, organized by area. Written June 29, 2026. Updated November 23 with everything since, in the last section.
+> What is built and working, organized by area. Written June 29, 2026. Updated November 30 with everything since, in the last section.
 
 ## Core rhythm engine
 
@@ -68,4 +68,7 @@ Pipeline (confirmed against live code, see [[04 System/Codebase/(C) Chart Genera
 - **Last Stand modifier** with `BattleAnnouncer` and a mid-fight chart splice (September 22), on the High Priest.
 - **Counter-Attack modifier** (September 25) with layered enemy-note insertion on `EnemyHighway`, on the Cultist.
 - **Dev shortcuts** (September): boss-only map and a force-enemy toggle for testing.
-- **Nix flake** (November 20): dev shell and `nix run` apps for the Python beatmap tools.
+- **Nix flake** (November 20): dev shell and `nix run` apps for the Python beatmap tools. `git-lfs` added November 30.
+- **Unlockables and profile save** (November 30): relics, events and unlock flags can start locked, and the pools skip locked items. Unlocks, achievements and lifetime stats save to `profile.json` with a backup. `unlock` console command and a **Validate Unlock Ids** menu.
+- **Achievements** (November 30): 14 achievements, and every locked item is unlocked by one. Fight tracking for perfect choruses, clean counter-attacks, guard blocks and boss revives. A toast on completion, an Unlockables screen on the main menu, and Hard locked behind beating the High Priest. `achievement` console command and a **Create Starter Achievements** menu. Details: [[01 In Progress/(C) Save Files, Achievements and Unlocks]].
+- **Dev cheat panel on F9** (November 30): F10 opens the menu bar on Linux.

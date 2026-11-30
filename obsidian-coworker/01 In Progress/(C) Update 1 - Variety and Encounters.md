@@ -26,7 +26,7 @@ Reordered November 23. The September plan was lane mirror, then playtest. But bo
 
 - Second area and area chaining (a boss win currently ends the run).
 - Boss mechanics beyond Last Stand (tempo change, lane swap, multi-phase).
-- Save system plus meta-progression, built together.
+- ~~Save system plus meta-progression, built together.~~ Pulled forward and built November 30: [[01 In Progress/(C) Save Files, Achievements and Unlocks]].
 
 ## Escape hatch
 

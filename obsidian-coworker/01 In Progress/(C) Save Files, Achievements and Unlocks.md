@@ -148,3 +148,10 @@ Topic: Isaac-style achievements where every unlockable is an achievement, plus c
 1. In Unity: **RhythmRogue > Create Starter Achievements**, then **RhythmRogue > Validate Unlock Ids** (expect 0 problems).
 2. Console: `achievement list`, `achievement <id>`, `achievement all`, `achievement reset` (a fresh profile: also clears unlocks and stats).
 3. Play: win a fight (First Blood toast), buy in a shop (Golden Touch unlocks), open Unlockables from the menu, click Hard (locked hint).
+
+## Open after the build
+
+- **Flawless may be too easy.** It was done in the first session, which unlocked the rare Gold Record. Option: require an elite fight ("Win an elite fight with no misses").
+- **Check the rest in full runs.** Only the menu, First Blood and Flawless have been seen working.
+- **Steam achievements** are not built. The ids are ready to mirror.
+- **Paging** for the Unlockables screen once there are more than 14.

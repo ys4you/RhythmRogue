@@ -85,3 +85,7 @@ Dev shell and `nix run` apps for the Python beatmap tools (`77bd03f`).
 
 ## November 23: Vault restructure
 Vault made single-project and moved into the repo as `obsidian-coworker/`. Playtest reports and dev logs brought in, notes brought up to date with the September work, session-wrap skill, decision log, and a repo-root `CLAUDE.md` added. Then: a Claude Code session-start hook that flags when the vault is behind git, a **RhythmRogue > Build Playtest** editor menu (`PlaytestBuilder.cs`), Notion retired, and the next playtest targeted for December 13.
+
+## November 30: Unlockables, achievements, onboarding removed
+Unlockable relics and events with a JSON profile save (`ProfileStore`, `UnlockService`) and a **Validate Unlock Ids** menu. The onboarding was removed completely (code, practice mode, assets) because it wasn't polished, and the dev cheat panel moved to F9, since F10 opens the menu bar on Linux. Then 14 Isaac-style achievements (5 milestones, 2 progress, 7 challenges), tracked per fight by `AchievementFightTracker`, with a toast, an Unlockables menu on the main menu, and Hard locked behind beating the High Priest. Also: the player-panel skill, `git-lfs` added to the flake, and the December 13 date dropped. Compiles, and the Unlockables menu and unlock list work in play mode; full runs with the new systems not played yet.
+- Commits: `a3632ef`, `0b88c68`, `d0666d5` (plus `0116f38`, the November 23 vault and playtest tooling)

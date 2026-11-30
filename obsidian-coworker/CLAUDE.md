@@ -117,22 +117,22 @@ obsidian-coworker/
 
 ## Current Status
 
-> **Last updated:** November 23, 2026
-> **Last documented commit:** `77bd03f` (November 20, Add Nix flake)
+> **Last updated:** November 30, 2026
+> **Last documented commit:** `d0666d5` (November 30, Add achievements, unlockables menu and locked Hard difficulty)
 
-**Where the game is:** a complete, playable roguelike loop. One area (Sanctum) with four enemies (Acolyte, Cultist, Zealot, and the High Priest boss), 9 relics, 8 events, shop, rest and economy. Two enemy modifiers are live: Counter-Attack on the Cultist and Last Stand on the High Priest. Unlockable relics and events, 14 achievements, an Unlockables menu, and Hard locked behind beating the High Priest (November 30, not yet compiled or played). The onboarding was removed November 30; a new tutorial comes later. No second area yet. Full list: [[03 Done/(C) Shipped Systems]].
+**Where the game is:** a complete, playable roguelike loop. One area (Sanctum) with four enemies (Acolyte, Cultist, Zealot, and the High Priest boss), 9 relics, 8 events, shop, rest and economy. Two enemy modifiers are live: Counter-Attack on the Cultist and Last Stand on the High Priest. Unlockable relics and events, 14 achievements, an Unlockables menu, and Hard locked behind beating the High Priest (November 30; compiles, not yet played in full runs). The onboarding was removed November 30; a new tutorial comes later. No second area yet. Full list: [[03 Done/(C) Shipped Systems]].
 
-**What playtesters said in June:** two testers, both would play again (Wendy rated it 4/5). Both hit a difficulty wall at the second enemy, ignored the enemy side and the guard, and didn't understand relics. You answered with a difficulty rework and onboarding (June 14 to 21), then the character system (July) and both modifiers (September). **Nobody has tested any of that yet.** Details: [[02 Playtesting/(C) Known Bugs and Playtest Plan]].
+**What playtesters said in June:** two testers, both would play again (Wendy rated it 4/5). Both hit a difficulty wall at the second enemy, ignored the enemy side and the guard, and didn't understand relics. You answered with a difficulty rework and onboarding (June 14 to 21, onboarding removed November 30), then the character system (July) and both modifiers (September). **Nobody has tested any of that yet.** Details: [[02 Playtesting/(C) Known Bugs and Playtest Plan]].
 
 **Next playtest:** not scheduled yet. December 13 was only a placeholder.
 
 **Next tasks, one evening each:**
-1. Open Unity, confirm it compiles, and play 3 full runs as if you'd never seen the game. Copy the solo form to `02 Playtesting/<date>_self.md` and fill it in, with the seed of each run. Don't fix anything yet.
+1. Open Unity, confirm it compiles, and play 3 full runs as if you'd never seen the game. Copy the solo form to `02 Playtesting/<date>_self.md` and fill it in, with the seed of each run. Note which achievements pop and whether any feel too easy. Don't fix anything yet.
 2. Fix only blockers and the issues that came up more than once.
-3. Run **RhythmRogue > Build Playtest** and send the zip plus the solo form to 2 or 3 testers. Ask Wendy again.
+3. When you have testers lined up, run **RhythmRogue > Build Playtest** and send the zip plus the solo form to 2 or 3 testers. Ask Wendy again.
 4. Put the returned forms in `02 Playtesting` and say "wrap up".
 
-**Active scope:** [[01 In Progress/(C) Update 1 - Variety and Encounters]].
+**Active scope:** [[01 In Progress/(C) Update 1 - Variety and Encounters]]. Also active: [[01 In Progress/(C) Save Files, Achievements and Unlocks]].
 
 **Where things are:**
 - Reference: [[04 System/(C) Project Overview]], [[04 System/(C) Architecture and Conventions]], [[04 System/(C) Decision Log]], [[04 System/(C) Tools and Resources]]

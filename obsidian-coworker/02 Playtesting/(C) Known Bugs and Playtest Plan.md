@@ -22,8 +22,8 @@ Session logs from the fixes in between: [[07 Iteration Logs/Dev Logs/2026-06-08_
 | Misses register a beat late | P1 | Fixed June 8 (misses register at the hit line) | Yes. Wendy: misses felt fair |
 | Font hard to read | P1 | Unknown if changed | Wendy had no problem |
 | **Difficulty: flat start, then a wall** (Cultist felt like Acolyte, Zealot and High Priest too fast) | P1, Wendy | `DifficultyCurve` with area band, depth and run tier (June 14), NPS-based chart density (June 16), inverted band fixed (June 17). Counter-Attack on the Cultist (Sept 25) | **No, untested** |
-| **Enemy side is ignored** ("he just exists", Wendy thought the right side was her) | P1, Wendy | Guard mechanic (June 8), guard recovery (June 16), onboarding coach-mark on the guard badge (June 20), Counter-Attack (Sept 25) | **No.** Wendy (June 13) still ignored it, the rest is untested |
-| **Relics not understood** | P1, Wendy | Onboarding relic lesson with coach-mark (June 20) | **No, untested** |
+| **Enemy side is ignored** ("he just exists", Wendy thought the right side was her) | P1, Wendy | Guard mechanic (June 8), guard recovery (June 16), onboarding coach-mark on the guard badge (June 20, removed November 30), Counter-Attack (Sept 25) | **No.** Wendy (June 13) still ignored it, the rest is untested |
+| **Relics not understood** | P1, Wendy | Onboarding relic lesson with coach-mark (June 20), removed November 30 | **No.** Nothing teaches relics now |
 | Boss feels like an NPC standing there (P1 wants it alive, "Gambonanza x Undertale") | P1 | Character animation (July 2), Last Stand revive with announcer and chart escalation (Sept 22) | No, untested |
 | No feedback when a hold note is hit late | P1 | No commit addresses it | No |
 | Shop hard to find (Wendy's #1 change request) | Wendy | No commit addresses it. Partly because she never got far enough to reach one | No |
@@ -40,7 +40,7 @@ Session logs from the fixes in between: [[07 Iteration Logs/Dev Logs/2026-06-08_
 2. **Then 2 to 3 external testers**, using [[02 Playtesting/Templates/_TEMPLATE_SOLO|the solo form]] (or [[02 Playtesting/Templates/_TEMPLATE|the in-person form]] if you can watch). Wendy is worth asking again: she can tell you directly whether the wall at enemy 2 is gone.
 3. **What this round needs to answer:**
    - Can a sometimes-player get past node 2 and see the shop, rest, events and boss?
-   - After onboarding, do players notice the enemy side and the guard?
+   - With no onboarding, do players notice the enemy side and the guard?
    - Do they know what their relics do?
    - Do the Cultist's counter-attack and the High Priest's last stand read as the enemy fighting back?
 

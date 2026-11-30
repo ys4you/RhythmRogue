@@ -127,16 +127,11 @@ Described from commit messages and each file's doc comment, not a full read.
 | Battle | `PerformerCharacter.cs`, `PlayerCharacter.cs`, `EnemyCharacter.cs`, `CharacterAnimator.cs`, `PlayerCharacterFactory.cs`, `EnemyCharacterFactory.cs` | Player and enemy character system. See [[03 Done/(C) Player Character System]]. |
 | Battle | `BeatBob.cs` | Beat scale-pop. Superseded by `EnemyCharacter` on July 2 but still referenced by `BattleManager` and `EnemyCharacterFactory`. Cleanup candidate. |
 | Battle | `HighwayBackdrop.cs`, `LaneBackdropFactory.cs` | Runtime-built dark lane panel, plus its visibility and tint. |
-| Battle | `LaneFocus.cs` | Onboarding: darkens the screen and frames the lane of the upcoming note. |
-| Battle | `LessonCallout.cs` | Onboarding coach-mark that spotlights one HUD element. |
-| Battle | `LaneKeyLabels.cs` | Key labels under the lanes, shown in practice only. |
 | Battle | `PlayerHealthAcquireContext.cs` | Battle-layer `IRelicAcquireContext`: lets relic effects act on player health when a relic is picked up. |
-| Core | `OnboardingState.cs` | PlayerPrefs flag for onboarding completion, stamped per build. |
 | Core | `PersistentSystems.cs` | Creates the global overlays (`GlobalPauseManager`, `CRTOverlay`) once at startup. |
 | Data | `IBattleContext.cs` | The modifier-facing battle surface (Data layer). |
 | Data | `Modifiers/LastStandModifier.cs`, `Modifiers/CounterAttackModifier.cs` | The two concrete enemy modifiers. See [[01 In Progress/(C) Update 1 - Variety and Encounters]]. |
 | Data | `DifficultyCurve.cs` | Chart difficulty and enemy HP from area band, depth, run tier and elite config. Also the run-level forgiveness tier. |
-| Data | `OnboardingSequence.cs` | The scripted onboarding lessons. |
 | Data | `ICharacterVisual.cs`, `CharacterVisualConfig.cs`, `RuntimeCharacterVisual.cs`, `SpritePoser.cs`, `PlaceholderCharacterArt.cs` | Character visuals, data side. |
 | Data | `BackdropSettings.cs` | Per-side lane backdrop visibility and colour in PlayerPrefs, with an `OnChanged` event. |
 | Data | `RelicEffectDef.cs`, `RelicEffects.cs`, `RelicModifiersBuilder.cs` | Typed relic effect system (June 13): a relic holds a list of polymorphic effects that write into a builder, sealed into `RelicModifiers`. |

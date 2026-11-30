@@ -32,6 +32,7 @@
           pythonEnv
           pkgs.ffmpeg     # needed by librosa for .ogg / .mp3
           pkgs.dotnet-sdk # optional: for IDE tooling / C# analysis outside Unity
+          pkgs.git-lfs
         ];
 
         shellHook = ''

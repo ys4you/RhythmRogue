@@ -25,16 +25,17 @@ namespace RhythmRogue.Data
         public IReadOnlyList<EventData> AllEvents => _allEvents;
 
         /// <summary>
-        /// Pick one event at random (seeded). Returns null if the pool is empty so the
-        /// caller can fall back gracefully.
+        /// Pick one unlocked event at random (seeded). Returns null if nothing is available so
+        /// the caller can fall back gracefully.
         /// </summary>
-        public EventData PickOne(ISeededRandom rng)
+        public EventData PickOne(ISeededRandom rng, IUnlockState unlocks)
         {
+            if (unlocks == null) throw new System.ArgumentNullException(nameof(unlocks));
             if (_allEvents == null || _allEvents.Count == 0) return null;
 
             // Filter nulls so a missing slot in the Inspector doesn't crash selection.
             var valid = new List<EventData>();
-            foreach (var e in _allEvents) if (e != null) valid.Add(e);
+            foreach (var e in _allEvents) if (e != null && unlocks.IsUnlocked(e)) valid.Add(e);
             if (valid.Count == 0) return null;
 
             int index = rng.Range(0, valid.Count);

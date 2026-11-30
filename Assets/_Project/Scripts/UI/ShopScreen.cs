@@ -85,7 +85,7 @@ namespace RhythmRogue.UI
                 ? _runState.RunSeed.GetRandom(RandomDomain.Shop, _runState.BattlesWon)
                 : new SeededRandom(System.Environment.TickCount);
 
-            List<RelicData> picks = _relicPool.PickOptions(rng, _stockCount, _runState.ActiveRelics);
+            List<RelicData> picks = _relicPool.PickOptions(rng, _stockCount, _runState.ActiveRelics, UnlockService.Instance);
             EconomyConfig econ = _runState.Economy;
 
             foreach (var relic in picks)

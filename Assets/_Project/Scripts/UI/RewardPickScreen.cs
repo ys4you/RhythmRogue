@@ -45,7 +45,7 @@ namespace RhythmRogue.UI
                 ? _runState.RunSeed.GetRandom(RandomDomain.Rewards, _runState.BattlesWon)
                 : new SeededRandom(System.Environment.TickCount);
             int count = _runState.LastBattleWasElite ? Mathf.Max(_optionCount, _eliteOptionCount) : _optionCount;
-            _options = _relicPool.PickOptions(rng, count, _runState.ActiveRelics);
+            _options = _relicPool.PickOptions(rng, count, _runState.ActiveRelics, UnlockService.Instance);
         }
 
         private void OnRelicPicked(int index)

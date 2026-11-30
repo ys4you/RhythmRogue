@@ -21,6 +21,7 @@ namespace RhythmRogue.DevTools.Console
     {
         private RunState _runState;
         private RelicPool _relicPool;
+        private EventPool _eventPool;
 
         public RunState RunState
         {
@@ -37,6 +38,15 @@ namespace RhythmRogue.DevTools.Console
             {
                 if (_relicPool == null) _relicPool = DevAssets.FindScriptableObject<RelicPool>();
                 return _relicPool;
+            }
+        }
+
+        public EventPool EventPool
+        {
+            get
+            {
+                if (_eventPool == null) _eventPool = DevAssets.FindScriptableObject<EventPool>();
+                return _eventPool;
             }
         }
 

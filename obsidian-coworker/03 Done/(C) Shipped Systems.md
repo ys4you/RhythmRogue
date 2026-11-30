@@ -61,7 +61,7 @@ Pipeline (confirmed against live code, see [[04 System/Codebase/(C) Chart Genera
 
 - **Guard mechanic** (June 8, recovery debt June 16): enemy notes only damage you while your guard is down. A Miss drops it, and it comes back after `guardRecoveryHits` clean hits. GUARDED/EXPOSED badge on the HUD.
 - **Difficulty model** (June 14 to 17): `DifficultyCurve` computes chart difficulty and enemy HP from the area's band, node depth, run tier and elite config. Charts target notes per second, so difficulty no longer depends on BPM.
-- **Onboarding** (June 18 to 21): scripted practice area (`Area_Onboarding`, `OnboardingSequence`) with lessons, coach-marks on the guard badge and relic bar, and lane key labels in practice. Starts on a first-time New Run and re-shows per build during playtesting.
+- ~~**Onboarding** (June 18 to 21): scripted practice area with lessons, coach-marks and lane key labels.~~ Removed November 30 because it wasn't polished. A new tutorial comes later.
 - **Dev tools** (June 10 to 21): developer console, cheat panel, and `PlaytestReporter` (F8 bug report in development builds).
 - **Player and enemy character system** (July 2): see [[03 Done/(C) Player Character System]].
 - **Lane backdrop** (September 22): `LaneBackdropFactory`, `HighwayBackdrop`, `BackdropSettings`, with per-side toggle and colour in settings.

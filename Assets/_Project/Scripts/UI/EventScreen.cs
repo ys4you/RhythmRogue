@@ -58,7 +58,7 @@ namespace RhythmRogue.UI
                 ? _runState.RunSeed.GetRandom(RandomDomain.Events, _runState.BattlesWon)
                 : new SeededRandom(System.Environment.TickCount);
 
-            _event = _eventPool != null ? _eventPool.PickOne(_rng) : null;
+            _event = _eventPool != null ? _eventPool.PickOne(_rng, UnlockService.Instance) : null;
 
             CreateUI();
 
@@ -90,7 +90,7 @@ namespace RhythmRogue.UI
             EventChoice choice = _event.choices[index];
 
             // Apply the effects and get a concrete summary of what changed.
-            string summary = EventOutcomeApplier.Apply(choice, _runState, _relicPool, _rng);
+            string summary = EventOutcomeApplier.Apply(choice, _runState, _relicPool, _rng, UnlockService.Instance);
 
             var am = AudioManager.Instance;
             if (am != null) am.PlayIfRegistered(SfxId.UiSelectMajor);

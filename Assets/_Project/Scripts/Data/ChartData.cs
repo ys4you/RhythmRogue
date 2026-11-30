@@ -53,8 +53,7 @@ namespace RhythmRogue.Data
         /// <summary>
         /// Optional enemy-side notes. These play automatically on the enemy highway and damage
         /// the player only while their guard is down (after a Miss). Same shape as notes[]. Most
-        /// charts leave this empty; the onboarding's shield lesson uses it to show the guard
-        /// blocking and then taking hits. Omit the field entirely for a player-only chart.
+        /// charts leave this empty. Omit the field entirely for a player-only chart.
         /// </summary>
         public RawNoteData[] enemyNotes;
 

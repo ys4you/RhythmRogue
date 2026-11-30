@@ -10,7 +10,7 @@ using RhythmRogue.Util;
 namespace RhythmRogue.DevTools
 {
     /// <summary>
-    /// Dev-only cheat panel. Toggle with F10.
+    /// Dev-only cheat panel. Toggle with F9 (F10 is taken by the menu bar on Linux).
     ///
     /// Mutates run and battle state so you can skip the grind while testing: add or spend
     /// currency, own or disown any relic in the pool, heal / hurt / revive the player, instant
@@ -60,7 +60,7 @@ namespace RhythmRogue.DevTools
         private void Update()
         {
             var kb = Keyboard.current;
-            if (kb != null && kb.f10Key.wasPressedThisFrame)
+            if (kb != null && kb.f9Key.wasPressedThisFrame)
             {
                 _visible = !_visible;
                 GameLog.Info($"[DevCheatPanel] {(_visible ? "shown" : "hidden")}");
@@ -112,7 +112,7 @@ namespace RhythmRogue.DevTools
             if (_header == null)
                 _header = new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold, normal = { textColor = Color.yellow } };
 
-            _window = GUILayout.Window(0x5EED, _window, DrawWindow, "DEV CHEATS (F10)");
+            _window = GUILayout.Window(0x5EED, _window, DrawWindow, "DEV CHEATS (F9)");
         }
 
         private void DrawWindow(int id)
@@ -126,7 +126,6 @@ namespace RhythmRogue.DevTools
             DrawMap();
             DrawTime();
             DrawRelics(rs);
-            DrawOnboarding();
 
             GUI.DragWindow(new Rect(0, 0, 100000, 20));
         }
@@ -248,25 +247,6 @@ namespace RhythmRogue.DevTools
             }
             GUILayout.EndScrollView();
             if (GUILayout.Button("Clear all relics")) rs.ActiveRelics.Clear();
-        }
-
-        private void DrawOnboarding()
-        {
-            GUILayout.Space(4);
-            GUILayout.Label("ONBOARDING", _header);
-            GUILayout.Label($"first-launch flag: {(OnboardingState.IsComplete ? "set (won't auto-show)" : "unset (will auto-show)")}");
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Reset (force next launch)"))
-            {
-                OnboardingState.Reset();
-                GameLog.Info("[DevCheatPanel] Onboarding flag cleared; next launch will force the onboarding.");
-            }
-            if (GUILayout.Button("Mark seen"))
-            {
-                OnboardingState.MarkComplete();
-                GameLog.Info("[DevCheatPanel] Onboarding flag set.");
-            }
-            GUILayout.EndHorizontal();
         }
     }
 }

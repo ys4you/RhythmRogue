@@ -142,9 +142,12 @@ namespace RhythmRogue.Util.Events
         public int Delta;
     }
 
+    /// <summary>
+    /// Published by UnlockService when content is unlocked for the first time.
+    /// </summary>
     public struct UnlockAcquiredEvent : IEvent
     {
-        /// <summary>ID of the unlocked item (relic, song, modifier, cosmetic).</summary>
-        public int UnlockId;
+        /// <summary>Stable unlock id of the item, e.g. "relic.lucky_metronome".</summary>
+        public string UnlockId;
     }
 }

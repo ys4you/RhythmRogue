@@ -14,7 +14,7 @@ namespace RhythmRogue.Data
     /// Create via: Assets → Create → RhythmRogue → Data → Relic
     /// </summary>
     [CreateAssetMenu(fileName = "NewRelic", menuName = "RhythmRogue/Data/Relic")]
-    public class RelicData : ScriptableObject
+    public class RelicData : ScriptableObject, IUnlockable
     {
         [Header("Identity")]
         public string relicName = "New Relic";
@@ -61,6 +61,20 @@ namespace RhythmRogue.Data
                 return _placeholderIcon;
             }
         }
+
+        [Header("Unlock")]
+        [Tooltip("Stable save id, e.g. relic.lucky_metronome. Never change it once set. " +
+                 "RhythmRogue > Validate Unlock Ids fills empty ones from the asset name.")]
+        [SerializeField] private string _unlockId = "";
+
+        [Tooltip("If on, this relic never appears in a run until the player unlocks it.")]
+        [SerializeField] private bool _startsLocked;
+
+        /// <inheritdoc/>
+        public string UnlockId => _unlockId;
+
+        /// <inheritdoc/>
+        public bool StartsLocked => _startsLocked;
 
         [Header("Effects")]
         [Tooltip("What this relic does. A relic can have one or more effects, and each effect " +

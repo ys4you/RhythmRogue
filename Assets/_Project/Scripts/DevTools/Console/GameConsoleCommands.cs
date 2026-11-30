@@ -269,6 +269,75 @@ namespace RhythmRogue.DevTools.Console
         }
     }
 
+    /// <summary>Lists, grants or resets permanent unlocks. Every change is saved to the profile right away.</summary>
+    public sealed class UnlockCommand : GameConsoleCommand, IArgumentCompleter
+    {
+        public UnlockCommand(DevConsoleContext ctx) : base(ctx) { }
+        public override string Name => "unlock";
+        public override string Help => "permanent unlocks: list | <id> | all | reset";
+        public override IReadOnlyList<string> Aliases => new[] { "unlocks" };
+
+        protected override string Run(ConsoleArgs a)
+        {
+            List<IUnlockable> lockable = LockableItems();
+            UnlockService service = UnlockService.Instance;
+            string arg = a.Positionals.Count > 0 ? a.Positionals[0] : "list";
+
+            switch (arg.ToLowerInvariant())
+            {
+                case "list":
+                    return Describe(lockable, service);
+                case "all":
+                    return $"unlocked {service.UnlockMany(lockable)} item(s).";
+                case "reset":
+                    service.ResetAll();
+                    return "all unlocks reset.";
+            }
+
+            foreach (var item in lockable)
+            {
+                if (!string.Equals(item.UnlockId, arg, System.StringComparison.OrdinalIgnoreCase)) continue;
+                return service.Unlock(item) ? $"unlocked {item.UnlockId}." : $"{item.UnlockId} is already unlocked.";
+            }
+            return $"no locked item with id '{arg}'. try 'unlock list'.";
+        }
+
+        // Tab-completion: subcommands plus every lockable id.
+        public IEnumerable<string> CompleteArguments(string[] priorArgs, string partial)
+        {
+            if (priorArgs != null && priorArgs.Length > 0) return System.Array.Empty<string>();
+
+            var options = new List<string> { "list", "all", "reset" };
+            foreach (var item in LockableItems()) options.Add(item.UnlockId);
+            return options;
+        }
+
+        private static string Describe(List<IUnlockable> lockable, UnlockService service)
+        {
+            if (lockable.Count == 0) return "nothing starts locked. tick Starts Locked on a relic or event first.";
+
+            var sb = new StringBuilder($"lockable content ({lockable.Count}):");
+            foreach (var item in lockable)
+                sb.Append('\n').Append(service.IsUnlocked(item) ? "  [x] " : "  [ ] ").Append(item.UnlockId);
+            return sb.ToString();
+        }
+
+        // Every relic and event that starts locked and has an id.
+        private List<IUnlockable> LockableItems()
+        {
+            var result = new List<IUnlockable>();
+            if (Ctx.RelicPool != null) AddLockable(Ctx.RelicPool.AllRelics, result);
+            if (Ctx.EventPool != null) AddLockable(Ctx.EventPool.AllEvents, result);
+            return result;
+        }
+
+        private static void AddLockable<T>(IReadOnlyList<T> items, List<IUnlockable> result) where T : Object, IUnlockable
+        {
+            foreach (var item in items)
+                if (item != null && item.StartsLocked && !string.IsNullOrEmpty(item.UnlockId)) result.Add(item);
+        }
+    }
+
     /// <summary>
     /// One place to register every game command. New command = new GameConsoleCommand subclass
     /// above + one line here. Nothing else in the console changes.
@@ -285,6 +354,7 @@ namespace RhythmRogue.DevTools.Console
             console.Register(new LoseCommand(ctx));
             console.Register(new TimeScaleCommand(ctx));
             console.Register(new RelicCommand(ctx));
+            console.Register(new UnlockCommand(ctx));
         }
     }
 }

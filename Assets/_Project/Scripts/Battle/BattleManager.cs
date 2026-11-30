@@ -81,12 +81,6 @@ namespace RhythmRogue.Battle
         private bool _isBoss;
         private PlayerCharacter _playerCharacter;
         private DifficultyContext _difficulty;
-        private string _lessonText;
-        private bool _waitingForLesson;
-        private bool _practice;
-        private float _practiceEndBeat = float.MaxValue;
-        private RhythmRogue.UI.RelicBar _relicBar;
-        private LessonCallout _lessonCallout;
         private bool _completeFired;
         private EnemyModifierRunner _modifiers;
         private BattleContext _modifierContext;
@@ -98,7 +92,6 @@ namespace RhythmRogue.Battle
         public EnemyData CurrentEnemy => _currentEnemy;
         public bool IsElite => _isElite;
         public bool IsBoss => _isBoss;
-        public bool IsPractice => _practice;
         public event System.Action<bool> OnBattleCompleted;
 
         private void Awake()
@@ -118,10 +111,6 @@ namespace RhythmRogue.Battle
             // boss whose HP is tuned below 250 is still labelled correctly.
             _isBoss = _runState?.SelectedNode?.Type == NodeType.Boss
                       || (_currentEnemy != null && _currentEnemy.IsBoss);
-
-            // Onboarding paths attach a lesson to each node; if present it's shown during Intro
-            // (before the song) and the fight waits on a keypress. Null on normal nodes.
-            _lessonText = _runState?.SelectedNode?.TeachingText;
 
             if (_currentEnemy == null)
             {
@@ -147,18 +136,6 @@ namespace RhythmRogue.Battle
             if (!_chart.Success)
                 GameLog.Error("[BattleManager] Chart resolution failed.");
 
-            // Practice (onboarding) mode: the fight can't be lost and ends in a win shortly after
-            // the last chart note, so a first-timer always succeeds no matter how many notes they
-            // hit. Driven by the area flag; the last-note beat comes from the resolved chart.
-            _practice = _runState != null && _runState.CurrentArea != null && _runState.CurrentArea.IsPracticeRun;
-            if (_practice)
-            {
-                float lastBeat = (_chart.IsLegacy && _chart.LegacyChart != null && _chart.LegacyChart.NoteCount > 0)
-                    ? _chart.LegacyChart.Notes[_chart.LegacyChart.NoteCount - 1].BeatPosition
-                    : 0f;
-                _practiceEndBeat = lastBeat > 0f ? lastBeat + 2f : float.MaxValue;
-            }
-
             SetupFSM();
         }
 
@@ -166,19 +143,9 @@ namespace RhythmRogue.Battle
         {
             InitializeBattle();
 
-            // Relic bar on its own overlay canvas, so held relics stay visible during the fight
-            // (and the onboarding's relic lesson has something to point at). Self-contained; shows
-            // nothing when the player holds no relics.
-            if (_runState != null) _relicBar = RhythmRogue.UI.RelicBar.Create(_runState);
-
-            // Onboarding lane focus (dim + spotlight the next note's lane) is held back for now: on
-            // its own, without the guided "freeze on the first note" step, it read as too much. Add
-            // LaneFocus to _highway here (practice-only) when that step lands to bring it back.
-
-            // Lane key labels are tutorial scaffolding: show them in practice (onboarding) only and
-            // hide them in a normal run, where a returning player does not need per-lane reminders.
-            if (_highway != null)
-                _highway.GetComponent<LaneKeyLabels>()?.SetHidden(!_practice);
+            // Relic bar on its own overlay canvas, so held relics stay visible during the fight.
+            // Self-contained; shows nothing when the player holds no relics.
+            if (_runState != null) RhythmRogue.UI.RelicBar.Create(_runState);
 
             _fsm.Start(BattlePhase.Intro);
         }
@@ -314,7 +281,7 @@ namespace RhythmRogue.Battle
 
         /// <summary>
         /// Build the denser chart a modifier may later swap to, or null when none asked. Only the
-        /// procedural beat-map path can escalate: an authored chart (onboarding) is hand-made and
+        /// procedural beat-map path can escalate: an authored chart is hand-made and
         /// has no second version, and the highway refuses to splice one.
         /// </summary>
         private BattleChart PrepareEscalatedChart(float escalation)
@@ -397,41 +364,11 @@ namespace RhythmRogue.Battle
                     _phaseTimer = _introDelay;
                     _battleEnded = false;
 
-                    // If this node carries a lesson (onboarding), show it now and wait for a key
-                    // before counting down. The song hasn't started and no notes move during Intro,
-                    // so the player reads it with the fight frozen behind.
-                    // A lesson that teaches a specific HUD element (shield, relics) uses a coach-mark
-                    // that dims the screen and spotlights that element; the rest use the plain card.
-                    _waitingForLesson = !string.IsNullOrWhiteSpace(_lessonText);
-                    if (_waitingForLesson)
-                    {
-                        RectTransform highlightTarget = ResolveHighlightTarget();
-                        if (highlightTarget != null)
-                        {
-                            if (_lessonCallout == null) _lessonCallout = LessonCallout.Create();
-                            _lessonCallout.Show(_lessonText, highlightTarget);
-                        }
-                        else if (_battleUI != null)
-                        {
-                            _battleUI.ShowLesson(_lessonText);
-                        }
-                    }
-
                     string eliteTag = _isElite ? " [ELITE]" : "";
                     GameLog.Info($"[BattleManager] INTRO{eliteTag} - {_currentEnemy.enemyName} appears!");
                 },
                 update: () =>
                 {
-                    if (_waitingForLesson)
-                    {
-                        if (!AnyAdvancePressedThisFrame()) return;
-                        _waitingForLesson = false;
-                        if (_battleUI != null) _battleUI.HideLesson();
-                        if (_lessonCallout != null) _lessonCallout.Hide();
-                        _phaseTimer = _introDelay; // let the reveal beat + note runway play after dismissing
-                        return;
-                    }
-
                     _phaseTimer -= Time.deltaTime;
                     if (_phaseTimer <= 0f)
                         _fsm.TransitionTo(BattlePhase.Playing);
@@ -455,14 +392,6 @@ namespace RhythmRogue.Battle
                     // scheduling, etc.). No-op when the enemy has none.
                     if (_modifierContext != null) _modifiers.Update(_modifierContext);
 
-                    // Practice mode auto-wins shortly after the last note so the fight always ends
-                    // in victory without waiting out the rest of the song.
-                    if (_practice && _conductor.IsPlaying &&
-                        _conductor.SongPositionInBeats >= _practiceEndBeat)
-                    {
-                        GameLog.Info("[BattleManager] Practice chart complete - auto win.");
-                        EndBattle(true);
-                    }
                 },
                 exit: _ =>
                 {
@@ -527,34 +456,6 @@ namespace RhythmRogue.Battle
 #endif
         }
 
-        // Any-key advance, used to dismiss the onboarding lesson overlay during Intro.
-        private static bool AnyAdvancePressedThisFrame()
-        {
-#if ENABLE_INPUT_SYSTEM
-            var kb = Keyboard.current;
-            if (kb != null && kb.anyKey.wasPressedThisFrame) return true;
-            var gp = Gamepad.current;
-            if (gp != null && (gp.buttonSouth.wasPressedThisFrame || gp.startButton.wasPressedThisFrame)) return true;
-            return false;
-#else
-            return Input.anyKeyDown;
-#endif
-        }
-
-        // Map the current node's onboarding highlight to the HUD element a coach-mark should point
-        // at, or null for a plain lesson. The guard badge lives on the battle HUD; the relic bar is
-        // its own overlay created in Start.
-        private RectTransform ResolveHighlightTarget()
-        {
-            OnboardingHighlight h = _runState?.SelectedNode?.Highlight ?? OnboardingHighlight.None;
-            return h switch
-            {
-                OnboardingHighlight.Shield => _battleUI != null ? _battleUI.GuardRect : null,
-                OnboardingHighlight.Relics => _relicBar != null ? _relicBar.BarRect : null,
-                _ => null
-            };
-        }
-
         private void PauseBattle()
         {
             _conductor.Pause();
@@ -590,7 +491,7 @@ namespace RhythmRogue.Battle
             LogKillTiming();
             EndBattle(true);
         }
-        private void OnPlayerDied() { if (!_battleEnded && !_practice) EndBattle(false); }
+        private void OnPlayerDied() { if (!_battleEnded) EndBattle(false); }
 
         // Dev aid for HP tuning: reports how far into the song the enemy died. Aim for the kill to
         // land around 80% for an average player, leaving a short decisive tail. If it dies very
@@ -607,12 +508,6 @@ namespace RhythmRogue.Battle
         private void OnSongEnded()
         {
             if (_battleEnded) return;
-            if (_practice)
-            {
-                GameLog.Info("[BattleManager] Song ended in practice mode - win.");
-                EndBattle(true);
-                return;
-            }
             if (_enemyHealth.IsAlive)
             {
                 GameLog.Info("[BattleManager] Song ended - enemy survived!");

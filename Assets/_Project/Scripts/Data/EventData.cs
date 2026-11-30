@@ -18,7 +18,7 @@ namespace RhythmRogue.Data
     ///   S - Pure data definition of one event. No selection, application, or UI logic.
     /// </summary>
     [CreateAssetMenu(fileName = "NewEvent", menuName = "RhythmRogue/Data/Event")]
-    public class EventData : ScriptableObject
+    public class EventData : ScriptableObject, IUnlockable
     {
         [Header("Identity")]
         [Tooltip("Event title shown at the top, e.g. 'A Hollow Shrine'.")]
@@ -35,5 +35,19 @@ namespace RhythmRogue.Data
         [Header("Choices")]
         [Tooltip("The choices presented to the player. 1-3 works best on screen.")]
         public EventChoice[] choices = new EventChoice[0];
+
+        [Header("Unlock")]
+        [Tooltip("Stable save id, e.g. event.hollow_shrine. Never change it once set. " +
+                 "RhythmRogue > Validate Unlock Ids fills empty ones from the asset name.")]
+        [SerializeField] private string _unlockId = "";
+
+        [Tooltip("If on, this event never appears in a run until the player unlocks it.")]
+        [SerializeField] private bool _startsLocked;
+
+        /// <inheritdoc/>
+        public string UnlockId => _unlockId;
+
+        /// <inheritdoc/>
+        public bool StartsLocked => _startsLocked;
     }
 }

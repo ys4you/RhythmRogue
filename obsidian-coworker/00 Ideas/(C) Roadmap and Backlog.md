@@ -20,9 +20,10 @@
 - More enemy types with distinct modifiers (Speed, Trick, Chaos). Mostly content, not code, since EnemyData already supports it. This is the fastest way to make map path choices feel meaningful, since right now most fights are the same enemy. Counter-Attack and Last Stand exist now (September).
 - ~~Event nodes: risk/reward choices to break up the battle-to-battle cadence.~~ Done, 8 events.
 - ~~Shop node completion.~~ Done, working shop.
+- Tutorial, later in development, built fresh. The old onboarding was removed on November 30 because it wasn't polished (git history still has it).
 - Calibration screen (GDD prototype scope; JudgmentSystem already reads the offset from PlayerPrefs, so it mainly needs a tap-along UI).
 - Save system, needed for Continue Run and meta-progression.
-- Meta-progression system (Score currency, unlockable relics / songs / pattern packs / cosmetics).
+- Meta-progression system (Score currency, unlockable relics / songs / pattern packs / cosmetics). Worked out November 30 as Isaac-style achievements and unlocks, possibly replacing the currency: [[00 Ideas/(C) Save Files, Achievements and Unlocks]].
 - Boss battles with unique mechanics (tempo changes, lane swaps, multi-phase, counter-attack survival phases).
 - Additional songs, pattern packs, music genres.
 

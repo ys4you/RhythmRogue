@@ -11,13 +11,20 @@ namespace RhythmRogue.Data
 
         public IReadOnlyList<RelicData> AllRelics => _allRelics;
 
-        public List<RelicData> PickOptions(ISeededRandom rng, int count, IReadOnlyList<RelicData> owned)
+        /// <summary>
+        /// Picks up to count unique relics, weighted by rarity. Skips relics the player already
+        /// owns and relics that are still locked.
+        /// </summary>
+        public List<RelicData> PickOptions(ISeededRandom rng, int count, IReadOnlyList<RelicData> owned, IUnlockState unlocks)
         {
+            if (unlocks == null) throw new System.ArgumentNullException(nameof(unlocks));
+
             var eligible = new List<RelicData>();
             foreach (var relic in _allRelics)
             {
                 if (relic == null) continue;
                 if (owned != null && Contains(owned, relic)) continue;
+                if (!unlocks.IsUnlocked(relic)) continue;
                 eligible.Add(relic);
             }
 

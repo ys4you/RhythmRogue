@@ -22,6 +22,7 @@ namespace RhythmRogue.EditorTools
     public class RelicDataEditor : UnityEditor.Editor
     {
         private SerializedProperty _relicName, _description, _flavorText, _rarity, _icon, _effects;
+        private SerializedProperty _unlockId, _startsLocked;
 
         private GUIStyle _describe, _section, _bannerTitle, _bannerSub, _effectTitle, _emptyHint;
         private bool _stylesReady;
@@ -34,6 +35,8 @@ namespace RhythmRogue.EditorTools
             _rarity = serializedObject.FindProperty("rarity");
             _icon = serializedObject.FindProperty("icon");
             _effects = serializedObject.FindProperty("Effects");
+            _unlockId = serializedObject.FindProperty("_unlockId");
+            _startsLocked = serializedObject.FindProperty("_startsLocked");
         }
 
         private void EnsureStyles()
@@ -77,6 +80,13 @@ namespace RhythmRogue.EditorTools
             DrawSection("Display");
             EditorGUILayout.PropertyField(_icon);
             DrawColourPreview();
+
+            EditorGUILayout.Space(8);
+            DrawSection("Unlock");
+            EditorGUILayout.PropertyField(_unlockId, new GUIContent("Unlock Id"));
+            EditorGUILayout.PropertyField(_startsLocked);
+            if (string.IsNullOrWhiteSpace(_unlockId.stringValue))
+                EditorGUILayout.HelpBox("No unlock id. Run RhythmRogue > Validate Unlock Ids to fill it.", MessageType.Warning);
 
             EditorGUILayout.Space(8);
             DrawSection("Effects");

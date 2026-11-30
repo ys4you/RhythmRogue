@@ -30,7 +30,7 @@ namespace RhythmRogue.Data
         /// stay deterministic for a given seed.
         /// </summary>
         /// <returns>A short comma-separated summary of concrete changes, or "" if nothing changed.</returns>
-        public static string Apply(EventChoice choice, RunState runState, RelicPool relicPool, ISeededRandom rng)
+        public static string Apply(EventChoice choice, RunState runState, RelicPool relicPool, ISeededRandom rng, IUnlockState unlocks)
         {
             if (choice == null || choice.Effects == null || runState == null) return "";
 
@@ -55,7 +55,7 @@ namespace RhythmRogue.Data
                         break;
 
                     case EventEffect.EffectKind.GrantRandomRelic:
-                        ApplyRandomRelic(Mathf_Max1(effect.Amount), runState, relicPool, rng, parts);
+                        ApplyRandomRelic(Mathf_Max1(effect.Amount), runState, relicPool, rng, unlocks, parts);
                         break;
 
                     case EventEffect.EffectKind.GrantSpecificRelic:
@@ -124,11 +124,11 @@ namespace RhythmRogue.Data
             }
         }
 
-        private static void ApplyRandomRelic(int count, RunState runState, RelicPool relicPool, ISeededRandom rng, List<string> parts)
+        private static void ApplyRandomRelic(int count, RunState runState, RelicPool relicPool, ISeededRandom rng, IUnlockState unlocks, List<string> parts)
         {
             if (relicPool == null || count <= 0) return;
 
-            List<RelicData> picks = relicPool.PickOptions(rng, count, runState.ActiveRelics);
+            List<RelicData> picks = relicPool.PickOptions(rng, count, runState.ActiveRelics, unlocks);
             foreach (var relic in picks)
             {
                 GrantRelic(relic, runState, parts);

@@ -41,8 +41,8 @@ namespace RhythmRogue.Map
                 return;
             }
 
-            // A run can request a specific area (e.g. the menu launching the onboarding area via
-            // RunState.SelectedArea); otherwise use this scene's default area.
+            // A run can request a specific area via RunState.SelectedArea; otherwise use this
+            // scene's default area.
             Area area = _runState.SelectedArea != null ? _runState.SelectedArea : _area;
 
             if (area == null)
@@ -125,9 +125,8 @@ namespace RhythmRogue.Map
         private void StartBattle(MapNode node)
         {
             _runState.SelectedNode = node;
-            // Onboarding nodes carry their own authored chart; normal nodes leave this null so the
-            // procedural pipeline runs.
-            _runState.SelectedChart = node.ChartAsset;
+            // Map battles always use the procedural chart pipeline.
+            _runState.SelectedChart = null;
 
             GameLog.Info($"[MapScreen] Battle: {node.EnemyData?.enemyName ?? "Unknown"}");
 

@@ -55,14 +55,10 @@ namespace RhythmRogue.Map
                 return new MapData { Seed = seed };
             }
 
-            if (area.onboarding != null && area.onboarding.nodes != null && area.onboarding.nodes.Length > 0)
-                return GenerateScripted(rng, seed, area, area.onboarding);
-
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             DevCacheEnemyNames(area);
 
-            // Dev shortcut, checked after onboarding so an explicitly launched tutorial still
-            // builds its scripted path.
+            // Dev shortcut: a map with only the boss.
             if (DevBossOnly) return GenerateBossOnly(rng, seed, area);
 #endif
 
@@ -109,53 +105,8 @@ namespace RhythmRogue.Map
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (!string.IsNullOrEmpty(DevForcedEnemy))
                 GameLog.Warn($"[MapGenerator] DEV FORCED ENEMY: every battle node is '{DevForcedEnemy}'. " +
-                             "Turn this off in the dev cheat panel (F10).");
+                             "Turn this off in the dev cheat panel (F9).");
 #endif
-            return map;
-        }
-
-        /// <summary>
-        /// Build a map from a scripted onboarding sequence instead of the default branching shape:
-        /// a single-file path with one node per layer, in the sequence's order. Every node shares
-        /// the sequence's enemy/song and carries its own authored chart, teaching card, and optional
-        /// reward relic. The final node is a Boss so the run completes through the normal victory flow.
-        /// </summary>
-        private static MapData GenerateScripted(ISeededRandom rng, string seed, Area area, OnboardingSequence sequence)
-        {
-            var map = new MapData { Seed = seed };
-            int nextId = 0;
-
-            if (sequence.enemy == null)
-                GameLog.Warn($"[MapGenerator] Onboarding sequence on '{area.areaName}' has no enemy set; " +
-                             "battles will fall back to the scene's default enemy.");
-
-            OnboardingSequence.LessonNode[] lessons = sequence.nodes;
-            int totalLayers = lessons.Length; // one node per layer; the last node is the finale
-
-            for (int layerIndex = 0; layerIndex < totalLayers; layerIndex++)
-            {
-                bool isFinal = layerIndex == totalLayers - 1;
-                OnboardingSequence.LessonNode lesson = lessons[layerIndex];
-
-                var node = new MapNode(nextId++, layerIndex, 0, isFinal ? NodeType.Boss : NodeType.Enemy)
-                {
-                    EnemyData = sequence.enemy,
-                    TeachingText = lesson != null ? lesson.lesson : null,
-                    ChartAsset = lesson != null ? lesson.chart : null,
-                    RewardRelic = lesson != null ? lesson.rewardRelic : null,
-                    Highlight = lesson != null ? lesson.highlight : OnboardingHighlight.None
-                };
-
-                map.Layers.Add(new List<MapNode> { node });
-                map.AllNodes.Add(node);
-            }
-
-            AssignPositions(map, rng.Fork("jitter"));
-            for (int i = 0; i < map.Layers.Count - 1; i++)
-                ConnectLayers(map.Layers[i], map.Layers[i + 1], rng);
-            foreach (var node in map.Layers[0]) node.IsAccessible = true;
-
-            GameLog.Info($"[MapGenerator] Generated onboarding sequence for '{area.areaName}': {map.AllNodes.Count} nodes");
             return map;
         }
 
@@ -233,7 +184,7 @@ namespace RhythmRogue.Map
         /// <summary>
         /// DEV ONLY. When set, <see cref="Generate"/> returns a map containing nothing but the
         /// area's boss, so a boss fight is two clicks from the main menu instead of a full run.
-        /// Toggle it from the dev cheat panel (F10).
+        /// Toggle it from the dev cheat panel (F9).
         ///
         /// It does NOT change the fight: boss HP and boss chart difficulty come from the Area
         /// (bossHP / bossDifficulty), not from node depth, so the encounter is identical to the
@@ -242,7 +193,7 @@ namespace RhythmRogue.Map
         ///
         /// Backed by PlayerPrefs so it survives a domain reload and stays on across play
         /// sessions. Every generated boss-only map logs a warning, so it cannot be left on
-        /// silently. A scripted onboarding area ignores this entirely.
+        /// silently.
         /// </summary>
         public static bool DevBossOnly
         {
@@ -280,7 +231,7 @@ namespace RhythmRogue.Map
             AssignPositions(map, rng.Fork("jitter"));
 
             GameLog.Warn($"[MapGenerator] DEV BOSS-ONLY MAP for '{area.areaName}' -> " +
-                         $"{boss?.enemyName ?? "no boss"}. Turn this off in the dev cheat panel (F10).");
+                         $"{boss?.enemyName ?? "no boss"}. Turn this off in the dev cheat panel (F9).");
             return map;
         }
 #endif

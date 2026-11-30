@@ -10,7 +10,7 @@ namespace RhythmRogue.Battle
     /// nothing to wire: the fight keeps playing underneath.
     ///
     /// Self-contained on its own overlay canvas, built lazily on the first announcement, following
-    /// the same Create() pattern as <see cref="LessonCallout"/> and RelicBar. It knows nothing
+    /// the same Create() pattern as RelicBar. It knows nothing
     /// about what triggered it, so any system can use it for any moment.
     ///
     /// Readability first: the banner sits high on the screen and clears the lane area, the flash is
@@ -76,8 +76,8 @@ namespace RhythmRogue.Battle
             _canvasGO.transform.SetParent(transform, false);
             var canvas = _canvasGO.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            // Above the battle HUD (100) and relic bar (120); below the lesson callout (130) and
-            // the pause menu, so a coach-mark or a pause always wins.
+            // Above the battle HUD (100) and relic bar (120); below the pause menu, so a pause
+            // always wins.
             canvas.sortingOrder = 125;
             var canvasRT = _canvasGO.GetComponent<RectTransform>();
 

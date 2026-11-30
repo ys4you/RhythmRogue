@@ -21,22 +21,13 @@ namespace RhythmRogue.UI
         [Header("References")]
         [SerializeField] private RunState _runState;
         [SerializeField] private InputActionAsset _rhythmActions;
-        [Tooltip("The onboarding area launched by the How to Play button: a short, gentle, single-" +
-                 "file path that teaches the basics. Leave unassigned and the button is hidden.")]
-        [SerializeField] private Area _onboardingArea;
-        [Tooltip("If on, a brand-new player (who has never seen the onboarding) is sent into it the " +
-                 "first time they click New Run, instead of straight into a normal run. Skippable: " +
-                 "they can pause and quit back to the menu, and the flag is set the moment they are " +
-                 "routed in, so it only forces once. Needs onboardingArea assigned. Turn off to " +
-                 "disable the gate entirely.")]
-        [SerializeField] private bool _forceOnboardingOnFirstLaunch = true;
         [Header("Version")]
         [SerializeField] private string _versionText = "Prototype v0.1";
 
         private Canvas _canvas;
         private RectTransform _canvasRT;
         private InputField _seedInput;
-        private Button _newRunBtn, _seedGoBtn, _settingsBtn, _quitBtn, _howToPlayBtn;
+        private Button _newRunBtn, _seedGoBtn, _settingsBtn, _quitBtn;
         private SettingsPanel _settings;
         private UIFocusSetter _focusSetter;
         private UICancelHandler _cancelHandler;
@@ -61,18 +52,8 @@ namespace RhythmRogue.UI
 
         private void SetupNavigation()
         {
-            // Vertical chain adapts to whether the optional How to Play button exists.
-            if (_howToPlayBtn != null)
-            {
-                UINavigationHelper.WireVerticalNoWrap(_newRunBtn, _howToPlayBtn, _seedGoBtn, _settingsBtn, _quitBtn);
-                UINavigationHelper.Wire(_seedInput, up: _howToPlayBtn, down: _settingsBtn, right: _seedGoBtn);
-                UISelectableStyle.Apply(_howToPlayBtn);
-            }
-            else
-            {
-                UINavigationHelper.WireVerticalNoWrap(_newRunBtn, _seedGoBtn, _settingsBtn, _quitBtn);
-                UINavigationHelper.Wire(_seedInput, up: _newRunBtn, down: _settingsBtn, right: _seedGoBtn);
-            }
+            UINavigationHelper.WireVerticalNoWrap(_newRunBtn, _seedGoBtn, _settingsBtn, _quitBtn);
+            UINavigationHelper.Wire(_seedInput, up: _newRunBtn, down: _settingsBtn, right: _seedGoBtn);
             UINavigationHelper.AddLink(_seedGoBtn, left: _seedInput);
             _seedInput.onEndEdit.AddListener(_ => { if (!_seedInput.isFocused) _focusSetter.FocusOn(_seedGoBtn.gameObject); });
             UISelectableStyle.Apply(_newRunBtn); UISelectableStyle.Apply(_seedGoBtn);
@@ -103,45 +84,24 @@ namespace RhythmRogue.UI
             _settings.OnCloseRequested += OnSettingsClosed;
         }
 
-        // New Run doubles as the first-timer gate: a player who has never seen the onboarding is
-        // sent there once instead of straight into a normal run. The flag is set at the moment of
-        // routing, so leaving early (pause -> quit back to the menu) still counts and the next
-        // New Run is a normal run. Skippable, never a lock. How to Play remains the manual replay.
-        private void OnNewRun()
-        {
-            if (_forceOnboardingOnFirstLaunch && _onboardingArea != null && !OnboardingState.IsComplete)
-            {
-                OnboardingState.MarkComplete();
-                GameLog.Info("[MainMenu] First New Run: routing into onboarding.");
-                StartRun(null, _onboardingArea);
-                return;
-            }
-            StartRun(null, null);
-        }
+        private void OnNewRun() => StartRun(null);
+
         private void OnSeededRun()
         {
             string seed = _seedInput != null ? _seedInput.text.Trim() : "";
-            StartRun(string.IsNullOrEmpty(seed) ? null : seed, null);
-        }
-        // Manual replay of the onboarding. Also marks it seen, so a first-timer who comes here
-        // instead of New Run is not forced into it again on their next New Run.
-        private void OnHowToPlay()
-        {
-            OnboardingState.MarkComplete();
-            StartRun(null, _onboardingArea);
+            StartRun(string.IsNullOrEmpty(seed) ? null : seed);
         }
 
-        private void StartRun(string seed, Area area)
+        /// <summary>Starts a normal run in the map scene's default area. A null seed rolls a random one.</summary>
+        private void StartRun(string seed)
         {
             if (_runState == null) { GameLog.Error("[MainMenu] No RunState!"); return; }
             if (SceneTransitionManager.Instance != null && SceneTransitionManager.Instance.IsTransitioning) return;
             _runState.Tier = _selectedTier;
-            // null = use the map scene's default area; set = launch that area (e.g. onboarding).
-            // Cleared by EndRun when the previous run finished, so a normal New Run starts clean.
-            _runState.SelectedArea = area;
+            _runState.SelectedArea = null;
             _runState.StartNewRun(seed);
             var ph = PlayerHealth.Instance; if (ph != null) ph.ResetForNewRun();
-            GameLog.Info($"[MainMenu] Starting run. Seed: {_runState.Seed}{(area != null ? $" | area: {area.areaName}" : "")}");
+            GameLog.Info($"[MainMenu] Starting run. Seed: {_runState.Seed}");
             var tm = SceneTransitionManager.Instance;
             if (tm != null) tm.GoToMap();
             else UnityEngine.SceneManagement.SceneManager.LoadScene(SceneTransitionManager.MAP_SCENE);
@@ -196,8 +156,6 @@ namespace RhythmRogue.UI
             float btnW = 400f, btnH = 80f, startY = -462f, gap = 98f;
             _newRunBtn = MakeMenuButton("New Run", startY, btnW, btnH, UIHelpers.RustOrange, OnNewRun);
             int row = 1;
-            if (_onboardingArea != null)
-                _howToPlayBtn = MakeMenuButton("How to Play", startY - gap * row++, btnW, btnH, UIHelpers.AmberOrange, OnHowToPlay);
             CreateSeedEntry(startY - gap * row++, btnW, btnH);
             _settingsBtn = MakeMenuButton("Settings", startY - gap * row++, btnW, btnH, UIHelpers.BgLight, OnSettings);
             _quitBtn = MakeMenuButton("Quit", startY - gap * row++, btnW, btnH, UIHelpers.Shadow, OnQuit);

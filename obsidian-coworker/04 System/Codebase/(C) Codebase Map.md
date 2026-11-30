@@ -144,5 +144,6 @@ Described from commit messages and each file's doc comment, not a full read.
 | Battle | `AchievementFightTracker.cs` | Watches a fight for chorus perfection, guard blocks, clean counter-attacks and boss revives; reports `FightFacts`. |
 | UI | `AchievementToast.cs`, `UnlockablesPanel.cs` | Self-bootstrapping achievement banner, and the main-menu Unlockables screen. |
 | Editor | `UnlockIdValidator.cs`, `AchievementStarterGenerator.cs` | Validate Unlock Ids menu, and the Create Starter Achievements menu. |
+| Editor | `UnlockManagerWindow.cs`, `UnlockManager.uss` | **RhythmRogue > Unlock Manager**: UI Toolkit dashboard with summary tiles and Overview, Content, Achievements and Save tabs. |
 | DevTools | `PlaytestReporter.cs` | Development builds only. F8 writes a bug report (run context, recent log, system info) to the clipboard and to `persistentDataPath`. |
 | Editor | `RelicDataEditor.cs`, `RelicMigration.cs` | Custom relic inspector, and (by its name) a migration tool from the relic refactor. |

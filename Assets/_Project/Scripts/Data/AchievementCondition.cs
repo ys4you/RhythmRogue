@@ -26,6 +26,7 @@ namespace RhythmRogue.Data
         [Tooltip("Off for challenges that count even in a lost fight.")]
         public bool RequireWin = true;
         public bool RequireBoss;
+        public bool RequireElite;
         public bool RequireNoMisses;
         public bool RequireNoRelics;
         public bool RequireNoShopPurchases;
@@ -48,6 +49,7 @@ namespace RhythmRogue.Data
             if (Kind != ConditionKind.Fight) return false;
             if (RequireWin && !f.Victory) return false;
             if (RequireBoss && !f.IsBoss) return false;
+            if (RequireElite && !f.IsElite) return false;
             if (RequireNoMisses && f.Misses > 0) return false;
             if (RequireNoRelics && f.RelicCount > 0) return false;
             if (RequireNoShopPurchases && f.ShopPurchasesThisRun > 0) return false;

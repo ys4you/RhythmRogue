@@ -8,6 +8,7 @@ namespace RhythmRogue.Data
     {
         public bool Victory;
         public bool IsBoss;
+        public bool IsElite;
         public int Misses;
         public int MaxCombo;
         public int RelicCount;

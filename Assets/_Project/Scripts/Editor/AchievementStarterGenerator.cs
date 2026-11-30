@@ -87,7 +87,7 @@ namespace RhythmRogue.EditorTools
             Stat("ach.on_a_roll", "On a Roll", "Reach a 50 combo", LifetimeStat.BestCombo, 50, RewardKind.Relic, "Fever Pitch"),
             Stat("ach.wanderer", "Wanderer", "Finish 5 different events", LifetimeStat.DistinctEvents, 5, RewardKind.Event, "The Gambler's Skull"),
             Fight("ach.sanctum_cleared", "Sanctum Cleared", "Beat the High Priest", c => c.RequireBoss = true, RewardKind.HardTier),
-            Fight("ach.flawless", "Flawless", "Win a fight with no misses", c => c.RequireNoMisses = true, RewardKind.Relic, "Gold Record"),
+            Fight("ach.flawless", "Flawless", "Win an elite fight with no misses", c => { c.RequireElite = true; c.RequireNoMisses = true; }, RewardKind.Relic, "Gold Record"),
             Fight("ach.not_today", "Not Today", "Beat the High Priest without letting it rise", c => { c.RequireBoss = true; c.RequireNoEnemyRevive = true; }),
             Fight("ach.before_final_chorus", "Before the Final Chorus", "Beat the High Priest before the last chorus", c => { c.RequireBoss = true; c.RequireKillBeforeFinalChorus = true; }),
             Fight("ach.empty_pockets", "Empty Pockets", "Win a run without buying anything", c => { c.RequireBoss = true; c.RequireNoShopPurchases = true; }),

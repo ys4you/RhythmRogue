@@ -101,7 +101,7 @@ namespace RhythmRogue.Battle
         }
 
         /// <summary>Stops tracking and reports the fight to AchievementService. Later calls do nothing.</summary>
-        public void Finish(bool victory, bool isBoss, int misses, int maxCombo, RunState runState)
+        public void Finish(bool victory, bool isBoss, bool isElite, int misses, int maxCombo, RunState runState)
         {
             if (_finished) return;
             Tick();
@@ -112,6 +112,7 @@ namespace RhythmRogue.Battle
             {
                 Victory = victory,
                 IsBoss = isBoss,
+                IsElite = isElite,
                 Misses = misses,
                 MaxCombo = maxCombo,
                 RelicCount = runState != null && runState.ActiveRelics != null ? runState.ActiveRelics.Count : 0,

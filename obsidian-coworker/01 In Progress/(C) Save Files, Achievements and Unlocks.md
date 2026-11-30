@@ -124,7 +124,7 @@ Topic: Isaac-style achievements where every unlockable is an achievement, plus c
 | On a Roll | Reach a 50 combo | Fever Pitch |
 | Wanderer | Finish 5 different events | The Gambler's Skull |
 | Sanctum Cleared | Beat the High Priest | Hard difficulty |
-| Flawless | Win a fight with no misses | Gold Record |
+| Flawless | Win an elite fight with no misses | Gold Record |
 | Not Today | Beat the High Priest without letting it rise | |
 | Before the Final Chorus | Beat the High Priest before the last chorus | |
 | Empty Pockets | Win a run without buying anything | |
@@ -151,7 +151,7 @@ Topic: Isaac-style achievements where every unlockable is an achievement, plus c
 
 ## Open after the build
 
-- **Flawless may be too easy.** It was done in the first session, which unlocked the rare Gold Record. Option: require an elite fight ("Win an elite fight with no misses").
+- ~~**Flawless may be too easy.**~~ Changed November 30: it now needs an elite fight (`RequireElite`).
 - **Check the rest in full runs.** Only the menu, First Blood and Flawless have been seen working.
 - **Steam achievements** are not built. The ids are ready to mirror.
 - **Paging** for the Unlockables screen once there are more than 14.

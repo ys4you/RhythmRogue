@@ -524,7 +524,7 @@ namespace RhythmRogue.Battle
         private void EndBattle(bool victory)
         {
             _battleEnded = true;
-            _achievementTracker?.Finish(victory, _isBoss, _accuracyTracker.MissCount, _comboSystem.MaxCombo, _runState);
+            _achievementTracker?.Finish(victory, _isBoss, _isElite, _accuracyTracker.MissCount, _comboSystem.MaxCombo, _runState);
             _fsm.TransitionTo(victory ? BattlePhase.Won : BattlePhase.Lost);
         }
 

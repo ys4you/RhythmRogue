@@ -17,3 +17,8 @@ Decision from the directional-animation research, July 2, 2026. Per-lane sing po
 - Aseprite: one file per character, tag the ranges (idle, singLEFT, and so on), Split-Tags export to PNG + JSON so a T3 to T1 upgrade later is a drop-in, not a rebuild.
 
 Full research with sources is in the chat if the evidence is ever needed.
+
+## Sprite sizes
+
+- Regular enemies (and elites): 32x32 canvas.
+- Bosses: 48x48 canvas, like `HighPriest.png`.

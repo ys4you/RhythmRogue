@@ -20,7 +20,9 @@ The game needs a player sprite that works in every area: the village, the Sanctu
 - **Body:** long traveller's coat, thin scarf wrapped once with one end hanging down, dark boots.
 - **Hands:** empty, half-hidden in the coat sleeves.
 - **Size:** 32x32 canvas, about 20 pixels wide, full 32 pixels tall. Village style: chunky, about 3 heads tall, soft clustered shading with 2 to 3 shades per material, lit from the top left.
-- **Sprite:** `player_idle_pointed_32.png` (concept, needs a hand pass in Aseprite).
+- **Sprite:** concept idle (Dec 1), needs a hand pass in Aseprite. Saved as `06 Attachments/player-concept-32.svg`, pixel for pixel the 32x32 sprite, so it stays crisp at any size.
+
+![[player-concept-32.svg|256]]
 
 ### Considered and dropped
 

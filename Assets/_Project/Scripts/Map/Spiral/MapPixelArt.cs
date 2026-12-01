@@ -5,7 +5,7 @@ namespace RhythmRogue.Map
 {
     /// <summary>
     /// Draws the spiral map's small sprites in code, in the area's 8 colors: node icons, pads,
-    /// selection brackets, candle frames, candle glow, the player figurine and the arrow above it.
+    /// selection brackets, candle frames, candle glow and the arrow above the player.
     ///
     /// Every sprite is built as a pixel map relative to an anchor pixel (y pointing down), and its
     /// pivot sits on that anchor's bottom-left corner. Placing the sprite at
@@ -47,7 +47,6 @@ namespace RhythmRogue.Map
             { NodeType.Rest, new[] { ".....3.....", "....33.....", "....331....", "...33113...", "...31113...", "..3311133..", "..3111113..", "...31113...", ".22.2.2.22.", "..2222222.." } },
         };
 
-        private static readonly string[] PlayerRows = { "..111..", ".11112.", ".1ooo2.", ".o3o3o.", ".1ooo2.", "1111122", "1111122", ".11112.", ".11112.", "1111122", "1111122" };
         private static readonly string[] ArrowRows = { "11111", ".111.", "..1.." };
 
         // Candle: 3 flame rows, a wick and wax. Frames: unlit, spark, small flame, flame A, flame B.
@@ -185,15 +184,6 @@ namespace RhythmRogue.Map
                 return map;
             });
         }
-
-        /// <summary>The player figurine, standing on its anchor pixel.</summary>
-        public Sprite Player => Cached("Player", () =>
-        {
-            var colors = new Dictionary<char, Color32> { ['1'] = _palette.OffWhite, ['2'] = _palette.WarmGold, ['3'] = _palette.AmberOrange, ['o'] = _palette.BgDeep };
-            var map = FromRows(PlayerRows, colors, -(PlayerRows[0].Length / 2), -PlayerRows.Length);
-            Outline(map, _palette.BgDeep);
-            return map;
-        });
 
         /// <summary>The "you are here" arrow; its tip sits on the anchor pixel.</summary>
         public Sprite Arrow => Cached("Arrow", () =>

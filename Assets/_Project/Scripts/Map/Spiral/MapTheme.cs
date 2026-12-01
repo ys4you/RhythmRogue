@@ -54,9 +54,6 @@ namespace RhythmRogue.Map
         [Header("Optional Drawn Sprites (empty = drawn in code)")]
         public NodeIcons[] nodeIcons;
 
-        [Tooltip("Player figurine. Pivot on the bottom-left corner of the pixel it stands on.")]
-        public Sprite playerSprite;
-
         /// <summary>The 8 colors as a MapPixelArt palette.</summary>
         public MapPixelArt.Palette Palette => new()
         {

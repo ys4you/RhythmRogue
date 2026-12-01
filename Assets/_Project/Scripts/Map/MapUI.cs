@@ -108,6 +108,9 @@ namespace RhythmRogue.Map
         /// <summary>True while the node info panel is showing.</summary>
         public bool IsInfoPanelOpen => _infoPanel != null && _infoPanel.activeSelf;
 
+        /// <summary>The player's shared character visual, so the world-space map shows the same figure.</summary>
+        public RhythmRogue.Data.CharacterVisualConfig PlayerVisual => _playerVisual;
+
         /// <summary>Turn world-space map mode on or off. Call before BuildMap.</summary>
         public void SetWorldSpaceMap(bool on) => _worldSpaceMap = on;
 

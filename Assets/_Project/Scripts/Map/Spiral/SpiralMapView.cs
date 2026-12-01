@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using RhythmRogue.Data;
 using RhythmRogue.Util;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -24,7 +25,7 @@ namespace RhythmRogue.Map
     {
         private const int PlayerOrder = 101;
         private const int ArrowOrder = 950;
-        private const int ArrowHeight = 14;
+        private const int ArrowGap = 3;
 
         [Header("Theme")]
         [Tooltip("The area's look: map art, altar frames, palette, tempo and optional drawn sprites.")]
@@ -68,6 +69,7 @@ namespace RhythmRogue.Map
         private Transform _player;
         private SpriteRenderer _playerSprite, _arrow;
         private Vector2Int _playerPixel;
+        private int _arrowHeight;
         private SpiralNodeView _hovered, _selected, _hopTarget;
         private bool _inputLocked;
 
@@ -211,7 +213,11 @@ namespace RhythmRogue.Map
             _player = new GameObject("Player").transform;
             _player.SetParent(NodeRoot, false);
             _playerSprite = _player.gameObject.AddComponent<SpriteRenderer>();
-            _playerSprite.sprite = _theme != null && _theme.playerSprite != null ? _theme.playerSprite : _art.Player;
+
+            // Same figure as in battle (PlayerVisual on MapUI) until the map gets its own player sprite.
+            CharacterVisualConfig visual = _ui != null ? _ui.PlayerVisual : null;
+            _playerSprite.sprite = visual != null ? visual.MapSprite : PlaceholderCharacterArt.PlaceholderSprite;
+            _arrowHeight = Mathf.CeilToInt(_playerSprite.sprite.bounds.max.y * SpiralLayout.PixelsPerUnit) + ArrowGap;
 
             var arrow = new GameObject("Arrow");
             arrow.transform.SetParent(_player, false);
@@ -307,7 +313,7 @@ namespace RhythmRogue.Map
         {
             if (_arrow == null) return;
             _arrow.enabled = _hopTarget == null && !_inputLocked;
-            int height = ArrowHeight + (MapBeat.OnBeat ? 1 : 0);
+            int height = _arrowHeight + (MapBeat.OnBeat ? 1 : 0);
             _arrow.transform.localPosition = new Vector3(0f, height / (float)SpiralLayout.PixelsPerUnit, 0f);
         }
 

@@ -8,7 +8,8 @@ namespace RhythmRogue.Map
 {
     /// <summary>
     /// Generates a branching node map. Deterministic via ISeededRandom.
-    /// Shape: 1 start node -> opener layer (3-4 nodes) -> 3-5 mid layers (2-4 nodes) -> 1 boss.
+    /// Shape: 1 start node -> opener layer (3 nodes) -> 3-5 mid layers (2-3 nodes) -> 1 boss.
+    /// Layers hold at most 3 nodes so they fit the 3 lanes of the spiral map track.
     /// Total layer count varies between MinTotalLayers and MaxTotalLayers inclusive.
     ///
     /// Enemies are selected from the supplied Area's pools, weighted and seeded.
@@ -29,18 +30,18 @@ namespace RhythmRogue.Map
         private static readonly LayerConfig StartLayer =
             new() { MinNodes = 1, MaxNodes = 1, RestChance = 0f, EliteChance = 0f, ShopChance = 0f, EventChance = 0f };
 
-        // Opener layer (layer 2): wider 3-4 node fan-out from the start.
+        // Opener layer (layer 2): 3 node fan-out from the start.
         // No rest, no elite this early - just basic enemies to ease the player in.
         private static readonly LayerConfig OpenerLayer =
-            new() { MinNodes = 3, MaxNodes = 4, RestChance = 0f, EliteChance = 0f, ShopChance = 0f, EventChance = 0f };
+            new() { MinNodes = 3, MaxNodes = 3, RestChance = 0f, EliteChance = 0f, ShopChance = 0f, EventChance = 0f };
 
-        // Mid layer (layer 3+): 2-4 nodes, mixed node types.
+        // Mid layer (layer 3+): 2-3 nodes, mixed node types.
         // Rest, elite, shop, and event chances kick in here so the run gets choice and tension.
         // Chances are checked in priority order in PickNodeType; remainder falls through to Enemy.
         // With these values a typical mid node is roughly: 20% elite, 18% shop, 15% rest,
         // 15% event, ~32% enemy (the checks are sequential so later ones see the leftover share).
         private static readonly LayerConfig MidLayer =
-            new() { MinNodes = 2, MaxNodes = 4, RestChance = 0.15f, EliteChance = 0.2f, ShopChance = 0.18f, EventChance = 0.15f };
+            new() { MinNodes = 2, MaxNodes = 3, RestChance = 0.15f, EliteChance = 0.2f, ShopChance = 0.18f, EventChance = 0.15f };
 
         /// <summary>
         /// Generate a map for the given area. Enemies are picked from area pools
@@ -75,10 +76,10 @@ namespace RhythmRogue.Map
             // Start layer (always 1 node, entry point)
             AddLayer(map, StartLayer, area, rng, enemyRng, totalLayers, ref nextId);
 
-            // Opener layer (3-4 nodes, basic enemies only)
+            // Opener layer (3 nodes, basic enemies only)
             AddLayer(map, OpenerLayer, area, rng, enemyRng, totalLayers, ref nextId);
 
-            // Mid layers (2-4 nodes, mixed types)
+            // Mid layers (2-3 nodes, mixed types)
             for (int i = 0; i < midLayerCount; i++)
                 AddLayer(map, MidLayer, area, rng, enemyRng, totalLayers, ref nextId);
 
@@ -319,7 +320,7 @@ namespace RhythmRogue.Map
 
             // Special case: a 1-node layer (start, boss) is centred. Connect it to a small
             // group of central next-layer nodes rather than fanning to all of them.
-            // For a 3-4 wide next layer this picks the middle 2 nodes; the rest are
+            // For a 3 wide next layer this picks the middle and right nodes; the rest are
             // wired by the orphan-cleanup pass below.
             if (curCount == 1)
             {

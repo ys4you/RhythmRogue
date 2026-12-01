@@ -95,7 +95,21 @@ namespace RhythmRogue.Map
                  "Resources/HUD/currency; if that is missing too, the amount shows as text only.")]
         [SerializeField] private Sprite _currencyIcon;
 
+        [Header("World Space Map")]
+        [Tooltip("When on, the map itself is drawn by SpiralMapView as world-space GameObjects. " +
+                 "MapUI then only draws the HUD (seed, HP, currency) and the node info panel.")]
+        [SerializeField] private bool _worldSpaceMap = false;
+
         public event Action<MapNode> OnNodeConfirmed;
+
+        /// <summary>Raised when the player closes the info panel without confirming (world-space map only).</summary>
+        public event Action OnInfoPanelClosed;
+
+        /// <summary>True while the node info panel is showing.</summary>
+        public bool IsInfoPanelOpen => _infoPanel != null && _infoPanel.activeSelf;
+
+        /// <summary>Turn world-space map mode on or off. Call before BuildMap.</summary>
+        public void SetWorldSpaceMap(bool on) => _worldSpaceMap = on;
 
         /// <summary>
         /// Transform under which future decorative sprites (trees, rocks, candles, etc.)
@@ -224,6 +238,18 @@ namespace RhythmRogue.Map
             _mapData = mapData;
             ClearMap();
             CreateCanvas();
+
+            // World-space mode: SpiralMapView draws the map, so only the HUD and info panel live here.
+            if (_worldSpaceMap)
+            {
+                CreateHUD();
+                CreateInfoPanel();
+                SetupNavigationComponents();
+                _confirmButton.navigation = new UnityEngine.UI.Navigation { mode = UnityEngine.UI.Navigation.Mode.None };
+                UpdateHUD();
+                return;
+            }
+
             CreateScrollArea();
             CreateHUD();
             CreateLines();
@@ -820,8 +846,48 @@ namespace RhythmRogue.Map
         {
             if (_selectedNode == null) return;
             _cancelHandler.Pop();
-            OnNodeConfirmed?.Invoke(_selectedNode);
+            MapNode node = _selectedNode;
+            if (_worldSpaceMap)
+            {
+                _infoPanel.SetActive(false);
+                _selectedNode = null;
+            }
+            OnNodeConfirmed?.Invoke(node);
         }
+
+        /// <summary>
+        /// Show the info panel for a node picked on the world-space map. Replaces a panel that is
+        /// already open, so moving the selection with the keyboard just swaps its contents.
+        /// </summary>
+        public void ShowNodeInfo(MapNode node)
+        {
+            if (node == null || _infoPanel == null) return;
+            if (_infoPanel.activeSelf) _cancelHandler.Pop();
+
+            _selectedNode = node;
+            _infoTitle.text = GetNodeTitle(node);
+            _infoSub.text = GetNodeSubtitle(node);
+            _infoPanel.SetActive(true);
+            _cancelHandler.Push(() =>
+            {
+                _infoPanel.SetActive(false);
+                _selectedNode = null;
+                OnInfoPanelClosed?.Invoke();
+            });
+            _focusSetter.FocusOn(_confirmButton.gameObject);
+        }
+
+        /// <summary>Hide the info panel without confirming. Does not raise OnInfoPanelClosed.</summary>
+        public void HideNodeInfo()
+        {
+            if (_infoPanel == null || !_infoPanel.activeSelf) return;
+            _cancelHandler.Pop();
+            _infoPanel.SetActive(false);
+            _selectedNode = null;
+        }
+
+        /// <summary>Confirm the node in the info panel, the same as clicking Enter.</summary>
+        public void ConfirmSelected() => OnConfirmClicked();
 
         // ============================================================
         // Scrolling
@@ -1049,7 +1115,7 @@ namespace RhythmRogue.Map
             return t;
         }
 
-        private void OnDestroy() { OnNodeConfirmed = null; }
+        private void OnDestroy() { OnNodeConfirmed = null; OnInfoPanelClosed = null; }
 
         private class NodeVisual
         {

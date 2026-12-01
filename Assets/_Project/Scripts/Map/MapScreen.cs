@@ -16,6 +16,8 @@ namespace RhythmRogue.Map
     {
         [Header("References")]
         [SerializeField] private MapUI _mapUI;
+        [Tooltip("World-space spiral map. When set, it draws the map and MapUI only shows the HUD and info panel.")]
+        [SerializeField] private SpiralMapView _spiralView;
         [SerializeField] private RunState _runState;
 
         [Header("Content")]
@@ -73,8 +75,19 @@ namespace RhythmRogue.Map
             }
 
             _mapUI.SetRunState(_runState);
-            _mapUI.BuildMap(_runState.MapData);
-            _mapUI.OnNodeConfirmed += HandleNodeConfirmed;
+            if (_spiralView != null)
+            {
+                // The spiral view plays the player's hop first, then raises its own confirm event.
+                _mapUI.SetWorldSpaceMap(true);
+                _mapUI.BuildMap(_runState.MapData);
+                _spiralView.Build(_runState.MapData, _mapUI);
+                _spiralView.OnNodeConfirmed += HandleNodeConfirmed;
+            }
+            else
+            {
+                _mapUI.BuildMap(_runState.MapData);
+                _mapUI.OnNodeConfirmed += HandleNodeConfirmed;
+            }
 
             // Relic bar: icon strip across the top, hover for name, click for full detail.
             // Self-contained on its own canvas, so it overlays the map HUD without touching
@@ -90,6 +103,8 @@ namespace RhythmRogue.Map
         {
             if (_mapUI != null)
                 _mapUI.OnNodeConfirmed -= HandleNodeConfirmed;
+            if (_spiralView != null)
+                _spiralView.OnNodeConfirmed -= HandleNodeConfirmed;
         }
 
         private void HandleNodeConfirmed(MapNode node)

@@ -11,17 +11,16 @@ namespace RhythmRogue.Map
     [CreateAssetMenu(fileName = "NewMapTheme", menuName = "RhythmRogue/Data/Map Theme", order = 45)]
     public class MapTheme : ScriptableObject
     {
-        /// <summary>Drawn icons for one node type. Empty slots fall back to the generated icon.</summary>
+        /// <summary>
+        /// The drawn icon for one node type, in the area's palette. MapPixelArt makes its locked and
+        /// visited versions by swapping palette colors. Empty slots fall back to the generated icon.
+        /// </summary>
         [System.Serializable]
         public class NodeIcons
         {
             public NodeType type;
-            [Tooltip("Shown when the node can be picked. Pivot one pixel below the icon's bottom center.")]
-            public Sprite reachable;
-            [Tooltip("Shown when the node isn't on the player's path yet.")]
-            public Sprite locked;
-            [Tooltip("Shown after the node is cleared.")]
-            public Sprite visited;
+            [Tooltip("Shown as is when the node can be picked. Import with Pivot Bottom Center and Read/Write on.")]
+            public Sprite sprite;
         }
 
         [Header("Map Art")]
@@ -61,20 +60,12 @@ namespace RhythmRogue.Map
             RustOrange = rustOrange, AmberOrange = amberOrange, WarmGold = warmGold, OffWhite = offWhite,
         };
 
-        /// <summary>The drawn icon for a node type and state, or null to use the generated one.</summary>
-        public Sprite GetIcon(NodeType type, MapPixelArt.IconState state)
+        /// <summary>The drawn icon for a node type, or null to use the generated one.</summary>
+        public Sprite GetIcon(NodeType type)
         {
             if (nodeIcons == null) return null;
             foreach (var set in nodeIcons)
-            {
-                if (set == null || set.type != type) continue;
-                return state switch
-                {
-                    MapPixelArt.IconState.Reachable => set.reachable,
-                    MapPixelArt.IconState.Visited => set.visited,
-                    _ => set.locked,
-                };
-            }
+                if (set != null && set.type == type) return set.sprite;
             return null;
         }
     }

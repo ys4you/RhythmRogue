@@ -124,8 +124,8 @@ namespace RhythmRogue.Map
 
         private Sprite IconSprite(MapPixelArt.IconState state)
         {
-            Sprite drawn = _theme != null ? _theme.GetIcon(Node.Type, state) : null;
-            return drawn != null ? drawn : _art.Icon(Node.Type, state);
+            Sprite drawn = _theme != null ? _theme.GetIcon(Node.Type) : null;
+            return drawn != null ? _art.Icon(drawn, state) : _art.Icon(Node.Type, state);
         }
 
         private SpriteRenderer AddRenderer(string childName, int order, Vector2Int offset)

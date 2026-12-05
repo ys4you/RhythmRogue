@@ -16,6 +16,7 @@
 ## Systems and content
 
 - **New area: Village**, the new start area before the Sanctum. Worked out November 30 (vibe, unlosable first fight, ramp, item pool, Candle8 palette, mockups): [[00 Ideas/(C) New Area - Village]].
+- **Sanctum battle background**, a cult hall with a ritual circle on the floor. Pixel base and Aseprite layers done December 2, DALL-E pass next: [[00 Ideas/(C) Sanctum Battle Background]].
 - Assembly Definition files (planned, roughly a 20-minute task, add when recompile times start to hurt).
 - ~~`ReviveEnemy` on `IBattleContext` for the last-stand modifier.~~ Done with Last Stand, September 22.
 - More enemy types with distinct modifiers (Speed, Trick, Chaos). Mostly content, not code, since EnemyData already supports it. This is the fastest way to make map path choices feel meaningful, since right now most fights are the same enemy. Counter-Attack and Last Stand exist now (September).

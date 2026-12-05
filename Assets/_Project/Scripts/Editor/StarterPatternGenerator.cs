@@ -28,14 +28,17 @@ namespace RhythmRogue.EditorTools
             public int diff;
             public ShapeTag tags;
             public float weight;
+            public bool keepShape;
             public (float off, int lane, float hold)[] notes;
         }
 
         private static readonly Def[] Defs =
         {
-            // --- Sparse / easy ---
+            // Mirroring and lane shifts happen at assembly, so author each shape once (no Up/Down pairs).
+
+            // --- Sparse / easy (levels 1-2) ---
             new Def { name = "Pulse Walk", family = "pulse", length = 4f, diff = 1, tags = ShapeTag.None, weight = 1.0f,
-                notes = new[] { (0f,0,0f), (1f,1,0f), (2f,2,0f), (3f,3,0f) } },
+                notes = new[] { (0f,0,0f), (1f,2,0f), (2f,1,0f), (3f,3,0f) } },
 
             new Def { name = "Backbeat", family = "pulse", length = 4f, diff = 1, tags = ShapeTag.None, weight = 0.8f,
                 notes = new[] { (1f,1,0f), (3f,2,0f) } },
@@ -43,12 +46,22 @@ namespace RhythmRogue.EditorTools
             new Def { name = "Open Hold", family = "hold", length = 4f, diff = 2, tags = ShapeTag.None, weight = 0.7f,
                 notes = new[] { (0f,0,0f), (2f,3,2f) } },
 
-            // --- Medium ---
-            new Def { name = "Stair Up", family = "stair", length = 2f, diff = 3, tags = ShapeTag.Staircase, weight = 1.0f,
+            // Slow repeats: an easy first taste of jacks.
+            new Def { name = "Step Pairs", family = "pair", length = 4f, diff = 2, tags = ShapeTag.Jack, weight = 0.9f,
+                notes = new[] { (0f,1,0f), (1f,1,0f), (2f,2,0f), (3f,2,0f) } },
+
+            new Def { name = "Hold Tap", family = "hold", length = 4f, diff = 2, tags = ShapeTag.None, weight = 0.8f,
+                notes = new[] { (0f,1,1f), (2f,2,0f), (3f,0,0f) } },
+
+            // --- Medium (levels 3-5) ---
+            new Def { name = "Stair Up", family = "stair", length = 2f, diff = 3, tags = ShapeTag.Staircase, weight = 1.0f, keepShape = true,
                 notes = new[] { (0f,0,0f), (0.5f,1,0f), (1f,2,0f), (1.5f,3,0f) } },
 
-            new Def { name = "Stair Down", family = "stair", length = 2f, diff = 3, tags = ShapeTag.Staircase, weight = 1.0f,
-                notes = new[] { (0f,3,0f), (0.5f,2,0f), (1f,1,0f), (1.5f,0,0f) } },
+            new Def { name = "Offbeat Walk", family = "walk", length = 4f, diff = 3, tags = ShapeTag.Skip, weight = 0.9f,
+                notes = new[] { (0f,0,0f), (1f,1,0f), (1.5f,2,0f), (2f,3,0f), (3f,1,0f) } },
+
+            new Def { name = "Call Back", family = "callback", length = 4f, diff = 3, tags = ShapeTag.None, weight = 0.9f,
+                notes = new[] { (0f,0,0f), (0.5f,1,0f), (2f,3,0f), (2.5f,2,0f) } },
 
             new Def { name = "Trill DU", family = "trill", length = 2f, diff = 4, tags = ShapeTag.Trill, weight = 0.9f,
                 notes = new[] { (0f,1,0f), (0.5f,2,0f), (1f,1,0f), (1.5f,2,0f) } },
@@ -56,14 +69,28 @@ namespace RhythmRogue.EditorTools
             new Def { name = "Gallop", family = "gallop", length = 4f, diff = 4, tags = ShapeTag.Skip, weight = 0.9f,
                 notes = new[] { (0f,0,0f), (0.75f,0,0f), (1f,1,0f), (2f,3,0f), (2.75f,3,0f), (3f,2,0f) } },
 
+            // One chord, then quarters: an easy first taste of jumps.
+            new Def { name = "Chord Walk", family = "jump", length = 4f, diff = 4, tags = ShapeTag.Jump, weight = 0.7f,
+                notes = new[] { (0f,0,0f), (0f,3,0f), (1f,1,0f), (2f,2,0f), (3f,1,0f) } },
+
             new Def { name = "Sync Skip", family = "sync", length = 4f, diff = 5, tags = ShapeTag.Skip, weight = 0.8f,
                 notes = new[] { (0f,0,0f), (0.75f,2,0f), (1.5f,1,0f), (2.5f,3,0f), (3f,1,0f) } },
 
-            // --- Dense ---
-            new Def { name = "Stream", family = "stream", length = 4f, diff = 6, tags = ShapeTag.Roll, weight = 0.8f,
-                notes = new[] { (0f,0,0f), (0.5f,1,0f), (1f,2,0f), (1.5f,3,0f), (2f,0,0f), (2.5f,1,0f), (3f,2,0f), (3.5f,3,0f) } },
+            new Def { name = "Dotted Run", family = "dotted", length = 4f, diff = 5, tags = ShapeTag.Skip, weight = 0.8f,
+                notes = new[] { (0f,0,0f), (0.75f,1,0f), (1.5f,2,0f), (2f,1,0f), (2.75f,3,0f), (3.5f,2,0f) } },
 
-            new Def { name = "Burst", family = "burst", length = 2f, diff = 7, tags = ShapeTag.Roll, weight = 0.7f,
+            // Eighth pairs with a breath: the step between light syncopation and a full stream.
+            new Def { name = "Broken Stream", family = "stream", length = 4f, diff = 5, tags = ShapeTag.None, weight = 0.8f,
+                notes = new[] { (0f,0,0f), (0.5f,2,0f), (1f,1,0f), (2f,3,0f), (2.5f,1,0f), (3f,2,0f) } },
+
+            new Def { name = "Hold Ride", family = "hold", length = 4f, diff = 5, tags = ShapeTag.None, weight = 0.7f,
+                notes = new[] { (0f,0,2f), (1f,2,0f), (1.5f,3,0f), (2f,1,0f), (3f,2,0f) } },
+
+            // --- Dense (levels 6-7) ---
+            new Def { name = "Stream", family = "stream", length = 4f, diff = 6, tags = ShapeTag.None, weight = 0.8f,
+                notes = new[] { (0f,0,0f), (0.5f,2,0f), (1f,1,0f), (1.5f,3,0f), (2f,0,0f), (2.5f,2,0f), (3f,1,0f), (3.5f,3,0f) } },
+
+            new Def { name = "Burst", family = "burst", length = 2f, diff = 7, tags = ShapeTag.Roll, weight = 0.7f, keepShape = true,
                 notes = new[] { (0f,0,0f), (0.25f,1,0f), (0.5f,2,0f), (0.75f,3,0f), (1f,2,0f) } },
 
             new Def { name = "Jacks U", family = "jack", length = 2f, diff = 6, tags = ShapeTag.Jack, weight = 0.6f,
@@ -72,7 +99,7 @@ namespace RhythmRogue.EditorTools
             new Def { name = "Jumps", family = "jump", length = 4f, diff = 7, tags = ShapeTag.Jump, weight = 0.7f,
                 notes = new[] { (0f,0,0f), (0f,3,0f), (1f,1,0f), (1f,2,0f), (2f,0,0f), (2f,3,0f), (3f,1,0f), (3f,2,0f) } },
 
-            // --- Hard / chaotic ---
+            // --- Hard / chaotic (level 8) ---
             new Def { name = "Chaos Sync", family = "chaos", length = 4f, diff = 8, tags = ShapeTag.Chaotic, weight = 0.5f,
                 notes = new[] { (0f,0,0f), (0.5f,1,0f), (0.75f,3,0f), (1.5f,2,0f), (2f,0,0f), (2.5f,3,0f), (2.75f,1,0f), (3.5f,2,0f) } },
 
@@ -117,6 +144,7 @@ namespace RhythmRogue.EditorTools
             p.difficulty = d.diff;
             p.tags = d.tags;
             p.weight = d.weight;
+            p.keepShape = d.keepShape;
             p.notes = new List<NotePattern.Note>(d.notes.Length);
             foreach (var n in d.notes) p.notes.Add(new NotePattern.Note(n.off, n.lane, n.hold));
 

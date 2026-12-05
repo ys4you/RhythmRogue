@@ -55,5 +55,9 @@ namespace RhythmRogue.Data
 
         [Tooltip("Boss HP for this area.")]
         [Min(1)] public int bossHP = 380;
+
+        [Header("Battle Background")]
+        [Tooltip("Drawn behind every fight in this area. Empty = no background.")]
+        public BattleBackgroundTheme battleBackground;
     }
 }

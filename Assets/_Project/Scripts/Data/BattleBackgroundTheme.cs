@@ -1,0 +1,60 @@
+using UnityEngine;
+
+namespace RhythmRogue.Data
+{
+    /// <summary>How one battle background layer changes frames.</summary>
+    public enum BackgroundAnimation
+    {
+        Static,
+        BeatLoop,
+        BeatFlash,
+        TimeLoop,
+    }
+
+    /// <summary>
+    /// One area's battle background: a stack of 384x216 layers drawn behind the fight, back to front.
+    /// Layers that move (a rotating sigil, a bobbing crowd, flames) are their own layer with a few
+    /// frames, so animation is a frame swap and every pixel stays on the area's 8 colours. A new area
+    /// is a new asset, not new code. BattleBackground in the Battle layer builds it.
+    /// </summary>
+    [CreateAssetMenu(fileName = "NewBattleBackground", menuName = "RhythmRogue/Data/Battle Background", order = 46)]
+    public class BattleBackgroundTheme : ScriptableObject
+    {
+        /// <summary>Canvas size of every layer, in pixels. Matches the game's native resolution.</summary>
+        public const int Width = 384;
+
+        /// <summary>Canvas size of every layer, in pixels. Matches the game's native resolution.</summary>
+        public const int Height = 216;
+
+        /// <summary>One full-screen layer and how it animates.</summary>
+        [System.Serializable]
+        public class Layer
+        {
+            [Tooltip("Shown in the hierarchy and used by the builder to find this layer again.")]
+            public string name = "Layer";
+
+            [Tooltip("The layer's frames in order. One frame for a static layer.")]
+            public Sprite[] frames;
+
+            [Tooltip("Static: first frame only. Beat Loop: one frame every few beats. Beat Flash: second frame " +
+                     "right after each beat. Time Loop: fixed frame time, ignores the music.")]
+            public BackgroundAnimation animation = BackgroundAnimation.Static;
+
+            [Tooltip("Beat Loop: beats per frame. 1 steps every beat, 2 every other beat.")]
+            [Min(1)] public int beatsPerFrame = 1;
+
+            [Tooltip("Beat Flash: how long the second frame shows after each beat, in beats.")]
+            [Range(0.05f, 1f)] public float flashLength = 0.25f;
+
+            [Tooltip("Time Loop: seconds per frame.")]
+            [Min(0.01f)] public float frameSeconds = 0.15f;
+        }
+
+        [Tooltip("Drawn back to front: the first layer is the furthest back.")]
+        public Layer[] layers;
+
+        [Tooltip("Camera clear colour. Screen shake shows it at the screen edge for a moment, so use the " +
+                 "area's darkest colour to stay on palette.")]
+        public Color edgeColor = new Color32(0x15, 0x0c, 0x21, 0xff);
+    }
+}

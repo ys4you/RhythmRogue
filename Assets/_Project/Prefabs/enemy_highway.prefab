@@ -369,6 +369,7 @@ GameObject:
   m_Component:
   - component: {fileID: 294500258950052936}
   - component: {fileID: 8819391136417678228}
+  - component: {fileID: 6602871943518240937}
   m_Layer: 0
   m_Name: Backdrop
   m_TagString: Untagged
@@ -446,6 +447,19 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &6602871943518240937
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8109371920765220119}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02a703cdd58341346bfaa0eff1a205a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _side: 1
 --- !u!1 &8934733679900123372
 GameObject:
   m_ObjectHideFlags: 0

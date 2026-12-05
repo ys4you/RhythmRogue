@@ -47,6 +47,18 @@ namespace RhythmRogue.Data
             OnChanged?.Invoke();
         }
 
+        /// <summary>
+        /// Copies one side's on/off and colour to the other side, then raises <see cref="OnChanged"/> once.
+        /// </summary>
+        public static void Copy(BackdropSide from, BackdropSide to)
+        {
+            if (from == to) return;
+            PlayerPrefs.SetInt(EnabledKey(to), GetEnabled(from) ? 1 : 0);
+            PlayerPrefs.SetString(ColorKey(to), ColorUtility.ToHtmlStringRGBA(GetColor(from)));
+            PlayerPrefs.Save();
+            OnChanged?.Invoke();
+        }
+
         private static string EnabledKey(BackdropSide side) =>
             side == BackdropSide.Player ? "RhythmRogue_Backdrop_Player_On" : "RhythmRogue_Backdrop_Enemy_On";
 

@@ -66,6 +66,7 @@ namespace RhythmRogue.UI
         private Button _enemyBdToggle, _enemyBdSwatchBtn;
         private Text _enemyBdToggleText;
         private Image _enemyBdSwatch;
+        private Button _syncBdBtn;
 
         // Colour picker popup, shared by both sides and bound to one side while open.
         private GameObject _colorPopup;
@@ -310,17 +311,18 @@ namespace RhythmRogue.UI
             UINavigationHelper.AddLink(_gameplayTabBtn, down: _scrollDirToggle);
             UINavigationHelper.AddLink(_controlsTabBtn, down: _scrollDirToggle);
             UINavigationHelper.AddLink(_displayTabBtn, down: _scrollDirToggle);
-            UINavigationHelper.WireVerticalNoWrap(_scrollDirToggle, _scrollSpeedInput, _playerBdToggle, _enemyBdToggle);
+            UINavigationHelper.WireVerticalNoWrap(_scrollDirToggle, _scrollSpeedInput, _playerBdToggle, _enemyBdToggle, _syncBdBtn);
             UINavigationHelper.AddLink(_scrollDirToggle, up: _gameplayTabBtn);
             UINavigationHelper.AddLink(_playerBdToggle, right: _playerBdSwatchBtn);
             UINavigationHelper.AddLink(_playerBdSwatchBtn, left: _playerBdToggle);
             UINavigationHelper.AddLink(_enemyBdToggle, right: _enemyBdSwatchBtn);
             UINavigationHelper.AddLink(_enemyBdSwatchBtn, left: _enemyBdToggle);
-            UINavigationHelper.AddLink(_enemyBdToggle, down: _settingsCloseBtn);
-            UINavigationHelper.Wire(_settingsCloseBtn, up: _enemyBdToggle);
+            UINavigationHelper.AddLink(_syncBdBtn, down: _settingsCloseBtn);
+            UINavigationHelper.Wire(_settingsCloseBtn, up: _syncBdBtn);
             UISelectableStyle.Apply(_scrollDirToggle); UISelectableStyle.Apply(_scrollSpeedInput);
             UISelectableStyle.Apply(_playerBdToggle); UISelectableStyle.Apply(_playerBdSwatchBtn);
             UISelectableStyle.Apply(_enemyBdToggle); UISelectableStyle.Apply(_enemyBdSwatchBtn);
+            UISelectableStyle.Apply(_syncBdBtn);
             UISelectableStyle.Apply(_settingsCloseBtn);
             if (_focusSetter != null) _focusSetter.FocusOn(_gameplayTabBtn.gameObject);
         }
@@ -388,6 +390,11 @@ namespace RhythmRogue.UI
                 out _playerBdToggle, out _playerBdToggleText, out _playerBdSwatchBtn, out _playerBdSwatch);
             CreateBackdropRow(gpRT, "Enemy Lane Backdrop", rowY - rowGap * 3f, BackdropSide.Enemy,
                 out _enemyBdToggle, out _enemyBdToggleText, out _enemyBdSwatchBtn, out _enemyBdSwatch);
+
+            // Sync: copies the player side's on/off and colour to the enemy side in one press.
+            _syncBdBtn = CreateToggleRow(gpRT, "Sync Enemy To Player", rowY - rowGap * 4f, out Text syncText,
+                onClick: () => { BackdropSettings.Copy(BackdropSide.Player, BackdropSide.Enemy); RefreshGameplayValues(); });
+            syncText.text = "Sync";
 
             _gameplayPanel.SetActive(false);
         }

@@ -22,6 +22,11 @@ namespace RhythmRogue.Data
                  "regeneration needed.")]
         public ChartInstrument chartInstrument = ChartInstrument.All;
 
+        [Tooltip("Chart signature: pattern families this enemy leans toward (or away from). Gives each " +
+                 "enemy its own style without changing difficulty, since only eligible fragments at " +
+                 "the right density can be picked. Empty = no preference.")]
+        public List<PatternFamilyBias> patternBias = new();
+
         [Header("Difficulty flavour (relative to the slot)")]
         [Tooltip("Small tilt added to the position-driven chart difficulty. + = a bit denser than " +
                  "the node's baseline, - = a bit sparser. Keep it small (roughly -0.15..0.15): the " +

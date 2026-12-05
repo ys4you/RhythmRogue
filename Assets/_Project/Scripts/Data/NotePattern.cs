@@ -62,6 +62,11 @@ namespace RhythmRogue.Data
         public ShapeTag tags = ShapeTag.None;
         [Min(0.1f)] public float weight = 1f;
 
+        [Tooltip("Keep the shape readable: the assembler may mirror or slide this fragment, but never " +
+                 "wrap lanes around (a stair 0-1-2-3 never becomes 2-3-0-1). Use for spatial shapes " +
+                 "like stairs and rolls.")]
+        public bool keepShape;
+
         // --- Derived ---
 
         public int NoteCount => notes?.Count ?? 0;
@@ -71,6 +76,31 @@ namespace RhythmRogue.Data
 
         public int StartLane => notes is { Count: > 0 } ? notes[0].lane : -1;
         public int EndLane => notes is { Count: > 0 } ? notes[^1].lane : -1;
+
+        /// <summary>Lowest lane used, or -1 when empty.</summary>
+        public int MinLane
+        {
+            get
+            {
+                if (notes is not { Count: > 0 }) return -1;
+                int min = 3;
+                for (int i = 0; i < notes.Count; i++) min = Mathf.Min(min, notes[i].lane);
+                return min;
+            }
+        }
+
+        /// <summary>Highest lane used, or -1 when empty.</summary>
+        public int MaxLane
+        {
+            get
+            {
+                if (notes is not { Count: > 0 }) return -1;
+                int max = 0;
+                for (int i = 0; i < notes.Count; i++) max = Mathf.Max(max, notes[i].lane);
+                return max;
+            }
+        }
+
         public string EffectiveFamily => !string.IsNullOrEmpty(familyId) ? familyId : name;
 
         public int TransitionDistance(int previousEndLane)

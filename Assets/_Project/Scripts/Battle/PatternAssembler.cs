@@ -32,6 +32,9 @@ namespace RhythmRogue.Battle
     ///      different lanes instead of the same columns every time. The transform is weighted
     ///      toward keeping the first lane near the previous fragment's exit, so the hand keeps
     ///      flowing. The lane-to-key mapping never changes within a fragment, only between them.
+    ///      Fragments marked keepShape (stairs, rolls) only mirror or slide, never wrap around.
+    ///   7. Enemy signatures. An enemy's pattern bias multiplies the weight of chosen families,
+    ///      so each enemy leans toward its own style within the same difficulty and density rules.
     ///
     /// Accent alignment (jumps on crashes, holds on sustains) is left for a later pass; it needs
     /// a per-note accent tag on NotePattern. Not thread-safe (static reusable buffers, main
@@ -81,7 +84,8 @@ namespace RhythmRogue.Battle
             List<BeatMarker> markers, List<SongSection> sections,
             NotePatternLibrary library, ChartInstrument selector, ISeededRandom rng,
             float difficulty, float bpm, float totalBeats,
-            float leadInBeats = 4f, float tailBeats = 2f)
+            float leadInBeats = 4f, float tailBeats = 2f,
+            IReadOnlyList<PatternFamilyBias> patternBias = null)
         {
             if (markers == null || markers.Count == 0) { GameLog.Error("[PatternAssembler] No timing markers."); return null; }
             if (library == null || library.patterns.Count == 0) { GameLog.Error("[PatternAssembler] Pattern library empty."); return null; }
@@ -121,11 +125,11 @@ namespace RhythmRogue.Battle
 
                     if (doPlayer)
                         FillSide(secMarkers, sec.type, sec.startBeat, sec.endBeat, library, globalMaxDiff,
-                                 bpmSafe, targetNps, songAvgPerBeat, sec.intensityScale, leadInBeats,
+                                 bpmSafe, targetNps, songAvgPerBeat, sec.intensityScale, leadInBeats, patternBias,
                                  playerRng, ref playerCtx, playerNotes);
                     if (doEnemy)
                         FillSide(secMarkers, sec.type, sec.startBeat, sec.endBeat, library, globalMaxDiff,
-                                 bpmSafe, targetNps, songAvgPerBeat, sec.intensityScale, leadInBeats,
+                                 bpmSafe, targetNps, songAvgPerBeat, sec.intensityScale, leadInBeats, patternBias,
                                  enemyRng, ref enemyCtx, enemyNotes);
 
                     chartSections.Add(new ChartSection(sec.highway, sec.startBeat, sec.DurationBeats, enemyNotes, playerNotes, null, null));
@@ -137,7 +141,7 @@ namespace RhythmRogue.Battle
                 List<BeatMarker> secMarkers = MarkersInRange(markers, 0f, totalBeats, ChartInstrument.All);
                 var playerNotes = new List<StampedNote>();
                 FillSide(secMarkers, SongSectionType.Verse, 0f, totalBeats, library, globalMaxDiff,
-                         bpmSafe, targetNps, songAvgPerBeat, 0f, leadInBeats, playerRng, ref playerCtx, playerNotes);
+                         bpmSafe, targetNps, songAvgPerBeat, 0f, leadInBeats, patternBias, playerRng, ref playerCtx, playerNotes);
                 chartSections.Add(new ChartSection(SectionType.PlayerOnly, 0f, totalBeats, new List<StampedNote>(), playerNotes, null, null));
             }
 
@@ -212,7 +216,7 @@ namespace RhythmRogue.Battle
         private static void FillSide(
             List<BeatMarker> secMarkers, SongSectionType secType, float secStart, float secEnd,
             NotePatternLibrary library, int globalMaxDiff, float bpm, float targetNps, float songAvgPerBeat,
-            float intensityScale, float leadInBeats,
+            float intensityScale, float leadInBeats, IReadOnlyList<PatternFamilyBias> patternBias,
             ISeededRandom sideRng, ref PickContext ctx, List<StampedNote> output)
         {
             int bar = 0;
@@ -258,7 +262,7 @@ namespace RhythmRogue.Battle
                     // not by a running sequence. Two choruses that land on the same density at
                     // bar 3 therefore draw the same fragment: motif repetition (point 3).
                     ISeededRandom pickRng = sideRng.Fork($"{(int)secType}:{bar}:{sub}:{bucket}");
-                    NotePattern frag = PickPattern(library, maxDiff, targetDensity, remaining, ctx, pickRng);
+                    NotePattern frag = PickPattern(library, maxDiff, targetDensity, remaining, patternBias, ctx, pickRng);
                     if (frag == null) break;
 
                     LaneTransform transform = ChooseTransform(frag, ctx.PreviousEndLane, pickRng);
@@ -279,7 +283,7 @@ namespace RhythmRogue.Battle
 
         private static NotePattern PickPattern(
             NotePatternLibrary library, int maxDiff, float targetDensity, float remaining,
-            PickContext ctx, ISeededRandom pickRng)
+            IReadOnlyList<PatternFamilyBias> patternBias, PickContext ctx, ISeededRandom pickRng)
         {
             int count = library.Query(maxDiff, ShapeTag.None, _queryBuffer);
             if (count == 0)
@@ -302,6 +306,9 @@ namespace RhythmRogue.Battle
 
                 // Closeness of the fragment's density to the bar's real onset density (point 4).
                 float score = c.weight / (1f + 3f * Mathf.Abs(c.Density - targetDensity));
+
+                // Enemy signature (point 7): lean toward this enemy's families.
+                score *= PatternFamilyBias.For(patternBias, c.EffectiveFamily);
 
                 // Soften repeats of a recently used family, but only when there is variety to spare.
                 if (distinctFamilies > 2 && ctx.IsFamilyRecent(c)) score *= 0.15f;
@@ -390,12 +397,10 @@ namespace RhythmRogue.Battle
         /// </summary>
         private static LaneTransform ChooseTransform(NotePattern frag, int previousEndLane, ISeededRandom rng)
         {
-            int start = frag.StartLane;
-
             float total = 0f;
             for (int mi = 0; mi < 2; mi++)
                 for (int shift = 0; shift < 4; shift++)
-                    total += TransformWeight(start, mi == 1, shift, previousEndLane);
+                    total += TransformWeight(frag, mi == 1, shift, previousEndLane);
 
             if (total <= 0f) return new LaneTransform(false, 0);
 
@@ -404,20 +409,38 @@ namespace RhythmRogue.Battle
             for (int mi = 0; mi < 2; mi++)
                 for (int shift = 0; shift < 4; shift++)
                 {
-                    cum += TransformWeight(start, mi == 1, shift, previousEndLane);
+                    cum += TransformWeight(frag, mi == 1, shift, previousEndLane);
                     if (roll < cum) return new LaneTransform(mi == 1, shift);
                 }
             return new LaneTransform(false, 0);
         }
 
-        private static float TransformWeight(int startLane, bool mirror, int shift, int previousEndLane)
+        private static float TransformWeight(NotePattern frag, bool mirror, int shift, int previousEndLane)
         {
+            if (frag.keepShape && WrapsAround(frag, mirror, shift)) return 0f;
+
             // First fragment (no exit lane) or an empty fragment: every transform equally likely.
+            int startLane = frag.StartLane;
             if (previousEndLane < 0 || startLane < 0) return 1f;
             int sl = Mathf.Clamp(startLane, 0, 3);
             int transformedStart = (((mirror ? 3 - sl : sl) + shift) & 3);
             int flowCost = Mathf.Abs(transformedStart - previousEndLane); // 0 (adjacent) .. 3 (far)
             return 1f / (1f + 2f * flowCost); // smooth transitions favored, jumps still possible
+        }
+
+        /// <summary>
+        /// True when this mirror and shift would push a lane off the board and wrap it to the other
+        /// side, which breaks spatial shapes (a stair 0-1-2-3 shifted by 2 becomes 2-3-0-1).
+        /// A shift is a clean slide when every lane stays on the board moving right (shift) or
+        /// moving left (shift - 4).
+        /// </summary>
+        private static bool WrapsAround(NotePattern frag, bool mirror, int shift)
+        {
+            int lo = frag.MinLane;
+            int hi = frag.MaxLane;
+            if (lo < 0) return false;
+            if (mirror) (lo, hi) = (3 - hi, 3 - lo);
+            return hi + shift > 3 && lo + shift - 4 < 0;
         }
 
         // ---- Density helpers (points 2 + 4) ----

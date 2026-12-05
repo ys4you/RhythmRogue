@@ -66,6 +66,10 @@ namespace RhythmRogue.Battle
                  "across the camera is used, so the player still appears without setup.")]
         [SerializeField] private Transform _playerAnchor;
 
+        [Header("Background")]
+        [Tooltip("Used when the run's area has no battle background, e.g. when BattleScene is played directly.")]
+        [SerializeField] private BattleBackgroundTheme _defaultBackground;
+
         [Header("UI")]
         [SerializeField] private BattleUI _battleUI;
         [SerializeField] private PauseMenu _pauseMenu;
@@ -210,6 +214,7 @@ namespace RhythmRogue.Battle
             }
 
             SpawnPlayerCharacter();
+            SpawnBackground();
 
             if (_chart.IsLegacy)
             {
@@ -326,6 +331,14 @@ namespace RhythmRogue.Battle
 
             Vector3 fallback = ComputePlayerFallbackPosition();
             _playerCharacter = PlayerCharacterFactory.Create(_playerVisual, _playerAnchor, fallback, _inputHandler, _conductor);
+        }
+
+        /// <summary>Draws the area's battle background, or the default one when the area has none.</summary>
+        private void SpawnBackground()
+        {
+            Area area = _runState != null ? _runState.CurrentArea : null;
+            BattleBackgroundTheme theme = area != null && area.battleBackground != null ? area.battleBackground : _defaultBackground;
+            BattleBackground.Create(theme, _conductor);
         }
 
         // Fallback player position when no PlayerAnchor is placed: mirror the enemy across the

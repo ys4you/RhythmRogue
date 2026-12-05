@@ -148,3 +148,6 @@ Described from commit messages and each file's doc comment, not a full read.
 | Editor | `EventBuilderWindow.cs`, `EventBuilder.uss` | **RhythmRogue > Event Builder**: create events from templates (asset, id and pool entry automatic), edit choices and effects, live in-game preview and checks. |
 | DevTools | `PlaytestReporter.cs` | Development builds only. F8 writes a bug report (run context, recent log, system info) to the clipboard and to `persistentDataPath`. |
 | Editor | `RelicDataEditor.cs`, `RelicMigration.cs` | Custom relic inspector, and (by its name) a migration tool from the relic refactor. |
+| Data | `BattleBackgroundTheme.cs` | One area's battle background: 384x216 layers back to front, each Static, Beat Loop, Beat Flash or Time Loop. Picked per area by `Area.battleBackground`. |
+| Battle | `BattleBackground.cs` | Builds the background layers behind the fight from a theme and animates them from the Conductor's song position. Spawned by `BattleManager`. |
+| Editor | `BattleBackgroundBuilder.cs` | **RhythmRogue > Build Sanctum Battle Background**: imports the Sanctum layers, fills the theme, links the Sanctum Area and BattleScene. |

@@ -137,7 +137,8 @@ namespace RhythmRogue.Battle
             {
                 float leadInBeats = ComputeLeadInBeats(effectiveBPM);
                 BattleChart patternChart = PatternAssembler.Assemble(
-                    allMarkers, sections, patternLib, enemy.chartInstrument, rng, difficulty, effectiveBPM, totalBeats, leadInBeats);
+                    allMarkers, sections, patternLib, enemy.chartInstrument, rng, difficulty, effectiveBPM, totalBeats, leadInBeats,
+                    patternBias: enemy.patternBias);
                 if (patternChart == null) { GameLog.Error("[ChartProvider] PatternAssembler returned null (beat map)."); return default; }
                 return new ChartResult(patternChart, "pattern", effectiveBPM, beatMap.audioOffsetSeconds);
             }

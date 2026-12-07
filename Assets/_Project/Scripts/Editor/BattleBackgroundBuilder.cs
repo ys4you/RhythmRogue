@@ -15,6 +15,8 @@ namespace RhythmRogue.Editor
     /// (.aseprite or .png, 384x216), fills the Sanctum BattleBackgroundTheme, links it to the Sanctum
     /// Area and sets it as BattleScene's default. Safe to run again after redrawing: it refreshes the
     /// frames and keeps animation settings changed by hand on the theme.
+    /// RhythmRogue > Use Ritual Chamber As Sanctum Background moves the Ritual Chamber from BattleScene
+    /// into a prefab on the same theme, so the Sanctum background comes from its Area.
     /// </summary>
     public static class BattleBackgroundBuilder
     {
@@ -24,6 +26,9 @@ namespace RhythmRogue.Editor
         private const string ThemePath = ThemeFolder + "/SanctumBattleBackground.asset";
         private const string AreaPath = "Assets/_Project/SCO/Enemy/Area_Sanctum/Area_Sanctum.asset";
         private const string ScenePath = "Assets/_Project/Scenes/BattleScene.unity";
+        private const string ChamberMenuName = "Use Ritual Chamber As Sanctum Background";
+        private const string ChamberName = "RitualChamber";
+        private const string ChamberPrefabPath = "Assets/RitualChamber/RitualChamber.prefab";
         private const int PixelsPerUnit = 32;
 
         /// <summary>A layer the builder knows: its file name and the animation it starts with.</summary>
@@ -95,6 +100,47 @@ namespace RhythmRogue.Editor
 
             string found = missing.Count == 0 ? "all layers found" : $"not found in {ArtFolder}: {string.Join(", ", missing)}";
             Debug.Log($"[BattleBackgroundBuilder] Sanctum battle background built ({found}). Save BattleScene to keep it.");
+        }
+
+        /// <summary>
+        /// Saves the RitualChamber in BattleScene as a prefab, puts it on the Sanctum theme and removes it
+        /// from the scene. Run it again after Tools > Ritual Chamber > Build In Scene to refresh the prefab.
+        /// </summary>
+        [MenuItem("RhythmRogue/" + ChamberMenuName)]
+        public static void UseRitualChamber()
+        {
+            if (!OpenBattleScene()) return;
+
+            var scene = EditorSceneManager.GetActiveScene();
+            GameObject chamber = scene.GetRootGameObjects().FirstOrDefault(go => go.name == ChamberName);
+            if (chamber != null)
+            {
+                if (PrefabUtility.SaveAsPrefabAsset(chamber, ChamberPrefabPath) == null)
+                {
+                    Debug.LogError($"[BattleBackgroundBuilder] Could not save {ChamberName} to {ChamberPrefabPath}. BattleScene was not changed.");
+                    return;
+                }
+                Object.DestroyImmediate(chamber);
+            }
+
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(ChamberPrefabPath);
+            if (prefab == null)
+            {
+                Debug.LogError($"[BattleBackgroundBuilder] No {ChamberName} in BattleScene and no prefab at {ChamberPrefabPath}. " +
+                               "Run Tools > Ritual Chamber > Build In Scene first.");
+                return;
+            }
+
+            BattleBackgroundTheme theme = LoadOrCreateTheme();
+            theme.prefab = prefab;
+            EditorUtility.SetDirty(theme);
+            AssetDatabase.SaveAssets();
+
+            LinkArea(theme);
+            LinkScene(theme);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log($"[BattleBackgroundBuilder] Ritual Chamber is now the Sanctum battle background ({ChamberPrefabPath}). BattleScene saved.");
         }
 
         // ------------------------------------------------------------
@@ -198,11 +244,7 @@ namespace RhythmRogue.Editor
         /// <summary>Sets the background as BattleScene's default, so playing the scene directly shows it. False if the user cancelled the scene switch.</summary>
         private static bool LinkScene(BattleBackgroundTheme theme)
         {
-            if (EditorSceneManager.GetActiveScene().path != ScenePath)
-            {
-                if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return false;
-                EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-            }
+            if (!OpenBattleScene()) return false;
 
             var manager = Object.FindFirstObjectByType<BattleManager>(FindObjectsInactive.Include);
             if (manager == null)
@@ -218,6 +260,16 @@ namespace RhythmRogue.Editor
             prop.objectReferenceValue = theme;
             so.ApplyModifiedProperties();
             EditorSceneManager.MarkSceneDirty(manager.gameObject.scene);
+            return true;
+        }
+
+        /// <summary>Makes BattleScene the open scene. False if the user cancelled the switch.</summary>
+        private static bool OpenBattleScene()
+        {
+            if (EditorSceneManager.GetActiveScene().path == ScenePath) return true;
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return false;
+
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             return true;
         }
 

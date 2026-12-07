@@ -14,8 +14,9 @@ namespace RhythmRogue.Data
     /// <summary>
     /// One area's battle background: a stack of 384x216 layers drawn behind the fight, back to front.
     /// Layers that move (a rotating sigil, a bobbing crowd, flames) are their own layer with a few
-    /// frames, so animation is a frame swap and every pixel stays on the area's 8 colours. A new area
-    /// is a new asset, not new code. BattleBackground in the Battle layer builds it.
+    /// frames, so animation is a frame swap and every pixel stays on the area's 8 colours. Parts that
+    /// need their own scripts, like the Ritual Chamber's flickering fires, go in the optional prefab.
+    /// A new area is a new asset, not new code. BattleBackground in the Battle layer builds it.
     /// </summary>
     [CreateAssetMenu(fileName = "NewBattleBackground", menuName = "RhythmRogue/Data/Battle Background", order = 46)]
     public class BattleBackgroundTheme : ScriptableObject
@@ -52,6 +53,11 @@ namespace RhythmRogue.Data
 
         [Tooltip("Drawn back to front: the first layer is the furthest back.")]
         public Layer[] layers;
+
+        [Tooltip("Optional hand-built background, spawned on the camera centre. Use it for parts that need " +
+                 "their own scripts, like the Ritual Chamber's fires. It keeps its own sorting orders; the " +
+                 "layers sit at -1000 and up, so they draw behind it.")]
+        public GameObject prefab;
 
         [Tooltip("Camera clear colour. Screen shake shows it at the screen edge for a moment, so use the " +
                  "area's darkest colour to stay on palette.")]

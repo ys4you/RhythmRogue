@@ -7,9 +7,10 @@ namespace RhythmRogue.Battle
 {
     /// <summary>
     /// Draws an area's battle background behind the fight, built in code from a
-    /// <see cref="BattleBackgroundTheme"/>. All layers sit on the camera centre, snapped to the pixel
-    /// grid, far behind the lanes and characters. Beat layers read the Conductor's song position, so
-    /// they never drift and follow tempo changes; time layers loop on their own clock.
+    /// <see cref="BattleBackgroundTheme"/>: its optional prefab plus its layers. Everything sits on the
+    /// camera centre, snapped to the pixel grid, far behind the lanes and characters. Beat layers read
+    /// the Conductor's song position, so they never drift and follow tempo changes; time layers loop on
+    /// their own clock.
     /// </summary>
     [DisallowMultipleComponent]
     public class BattleBackground : MonoBehaviour
@@ -27,7 +28,8 @@ namespace RhythmRogue.Battle
         /// <summary>Builds the background for <paramref name="theme"/>. Returns null when there is nothing to draw.</summary>
         public static BattleBackground Create(BattleBackgroundTheme theme, IConductor conductor)
         {
-            if (theme == null || theme.layers == null || theme.layers.Length == 0) return null;
+            bool hasLayers = theme != null && theme.layers != null && theme.layers.Length > 0;
+            if (!hasLayers && (theme == null || theme.prefab == null)) return null;
 
             Camera cam = Camera.main;
             if (cam != null) cam.backgroundColor = theme.edgeColor;
@@ -40,11 +42,17 @@ namespace RhythmRogue.Battle
             return view;
         }
 
-        /// <summary>Creates one sprite child per layer, back to front. Layers without frames are skipped.</summary>
+        /// <summary>Spawns the theme's prefab, then one sprite child per layer, back to front. Layers without frames are skipped.</summary>
         private void Build(BattleBackgroundTheme theme, IConductor conductor)
         {
+            if (theme.prefab != null)
+            {
+                GameObject instance = Instantiate(theme.prefab, transform, false);
+                instance.name = theme.prefab.name;
+            }
+
             _conductor = conductor;
-            _layers = theme.layers;
+            _layers = theme.layers ?? new BattleBackgroundTheme.Layer[0];
             _renderers = new SpriteRenderer[_layers.Length];
 
             for (int i = 0; i < _layers.Length; i++)

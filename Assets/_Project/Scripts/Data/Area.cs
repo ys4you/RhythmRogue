@@ -57,7 +57,7 @@ namespace RhythmRogue.Data
         [Min(1)] public int bossHP = 380;
 
         [Header("Battle Background")]
-        [Tooltip("Drawn behind every fight in this area. Empty = no background.")]
+        [Tooltip("Drawn behind every fight in this area. Empty = BattleScene's default background.")]
         public BattleBackgroundTheme battleBackground;
     }
 }

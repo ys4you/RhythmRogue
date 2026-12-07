@@ -189,7 +189,7 @@ MonoBehaviour:
   _mapUI: {fileID: 712571396}
   _spiralView: {fileID: 1959779219}
   _runState: {fileID: 11400000, guid: fd05c793c93cd014e9de44853e693de3, type: 2}
-  _area: {fileID: 11400000, guid: 5b24879524f8f504d97cd390fa1ac265, type: 2}
+  _area: {fileID: 11400000, guid: a049d95fafab356e3aa3e4acef9a08a0, type: 2}
   _forcedSeed: 
   _defaultChart: {fileID: 0}
 --- !u!4 &712571398

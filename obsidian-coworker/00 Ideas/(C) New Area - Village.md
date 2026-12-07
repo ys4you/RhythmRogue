@@ -90,7 +90,7 @@ These come from the real positions in `BattleScene` and `BattleUI.cs`, so they a
 ## Related ideas from the same session (parked)
 
 - **Area choice after a boss** (Shogun Showdown, Isaac's alt floors): a casual path and a high risk, high reward path. Smallest version: the risky path is a variant of an existing area (darker palette, higher band, modifiers, better rewards). Plan for an area pointing to more than one next area; build the content later.
-- **Area transitions:** a title card with the area name and a palette fade is enough for v1.
+- **Area transitions:** worked out December 7 in [[00 Ideas/(C) Area Transitions]], replacing the plan of a title card and a palette fade.
 - **Random palettes** (like Minecraft's splash text): main menu only, never in gameplay, because players read note colors.
 - **Other area ideas:** Catacombs, Bell Tower, Drowned Chapel, Pilgrim's Road, Void Altar.
 

@@ -8,15 +8,16 @@
 
 ## Open PROTO tickets
 
-- **PROTO-025:** Code cleanup and architecture pass. Remove dead code (UsageExamples files, leftover test scripts like MapTest), audit singletons and event subscribe/unsubscribe pairs, finish the BattleConfig -> RunState migration, add `[DisallowMultipleComponent]` where appropriate.
 - **PROTO-026:** In-editor chart authoring tool. A Unity charting editor to create JSON files and place notes and sliders against the map.
-- **PROTO-027:** Rebindable keybinds via the Unity Input System rebinding workflow, stored in PlayerPrefs, for rhythm lanes and UI navigation. **Closed** (`KeybindManager`, confirmed September 22).
-- **PROTO-028:** Full keyboard and gamepad UI navigation across all screens (W/A/S/D or arrow keys), so the mouse is never required. **Closed** (`UI/Navigation`, confirmed September 22).
+- ~~**PROTO-025:** Code cleanup and architecture pass.~~ **Closed** December 5.
+- ~~**PROTO-027:** Rebindable keybinds via the Unity Input System rebinding workflow.~~ **Closed** (`KeybindManager`, confirmed September 22).
+- ~~**PROTO-028:** Full keyboard and gamepad UI navigation across all screens.~~ **Closed** (`UI/Navigation`, confirmed September 22).
 
 ## Systems and content
 
 - **New area: Village**, the new start area before the Sanctum. Worked out November 30 (vibe, unlosable first fight, ramp, item pool, Candle8 palette, mockups): [[00 Ideas/(C) New Area - Village]].
-- **Sanctum battle background**, a cult hall with a ritual circle on the floor. Pixel base and Aseprite layers done December 2, DALL-E pass next: [[00 Ideas/(C) Sanctum Battle Background]].
+- ~~**Sanctum battle background**, a cult hall with a ritual circle on the floor.~~ Done December 5: [[00 Ideas/(C) Sanctum Battle Background]].
+- **Area transitions**, worked out December 7 (every area starts on its map, Note hits as the direction, a playable demo): [[00 Ideas/(C) Area Transitions]]. Builds together with area chaining in Update 2.
 - Assembly Definition files (planned, roughly a 20-minute task, add when recompile times start to hurt).
 - ~~`ReviveEnemy` on `IBattleContext` for the last-stand modifier.~~ Done with Last Stand, September 22.
 - More enemy types with distinct modifiers (Speed, Trick, Chaos). Mostly content, not code, since EnemyData already supports it. This is the fastest way to make map path choices feel meaningful, since right now most fights are the same enemy. Counter-Attack and Last Stand exist now (September).

@@ -80,6 +80,7 @@ namespace RhythmRogue.Map
                 // The spiral view plays the player's hop first, then raises its own confirm event.
                 _mapUI.SetWorldSpaceMap(true);
                 _mapUI.BuildMap(_runState.MapData);
+                _spiralView.SetTheme(area.mapTheme);
                 _spiralView.Build(_runState.MapData, _mapUI);
                 _spiralView.OnNodeConfirmed += HandleNodeConfirmed;
             }

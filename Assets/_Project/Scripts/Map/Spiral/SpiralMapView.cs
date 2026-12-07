@@ -98,6 +98,12 @@ namespace RhythmRogue.Map
             }
         }
 
+        /// <summary>Use an area's look for the next <see cref="Build"/>. Null keeps the theme set in the scene.</summary>
+        public void SetTheme(MapTheme theme)
+        {
+            if (theme != null) _theme = theme;
+        }
+
         /// <summary>
         /// Spawn the map for a run and hook up the info panel. Call after MapUI.BuildMap, with
         /// MapUI in world-space mode so it only draws the HUD and the panel.
@@ -179,6 +185,10 @@ namespace RhythmRogue.Map
                 _mapArt.sprite = _theme.mapSprite;
                 _mapArt.sortingOrder = 0;
             }
+
+            // The camera shows past the map's edge when zoomed out, so match the area's darkest colour.
+            Camera cam = Camera.main;
+            if (cam != null && _theme != null) cam.backgroundColor = _theme.bgDeep;
 
             _altarFrames = _theme != null ? _theme.altarFrames : null;
             if (_altar != null && _theme != null)

@@ -110,6 +110,7 @@ Preview of the table on the real icons (reachable, locked, visited):
 
 ## What's left
 
+- Check the player at the entrance: the first node's icon overlaps his hat, since the entrance is 26 px below the first layer and the player is 32 px tall (found December 7, [[00 Ideas/(C) Area Transitions]]).
 - Play full runs on the new map and check the icon states, especially the shop.
 - Draw the remaining placeholders (pads, candles, brackets, arrow) if the code-drawn ones don't hold up.
 - Add an end-of-area recap shot (a new run already starts on the whole map).

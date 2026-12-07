@@ -1,4 +1,5 @@
 using UnityEngine;
+using RhythmRogue.Map;
 
 namespace RhythmRogue.Data
 {
@@ -59,5 +60,9 @@ namespace RhythmRogue.Data
         [Header("Battle Background")]
         [Tooltip("Drawn behind every fight in this area. Empty = BattleScene's default background.")]
         public BattleBackgroundTheme battleBackground;
+
+        [Header("Map")]
+        [Tooltip("The area's spiral map look: map art, boss landmark, palette and tempo. Empty = MapScene's default theme.")]
+        public MapTheme mapTheme;
     }
 }

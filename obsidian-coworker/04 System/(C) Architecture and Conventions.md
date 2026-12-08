@@ -34,7 +34,7 @@
 
 ## Boss routing
 
-Boss victories skip RewardScene and route directly to SummaryScene.
+Boss victories skip RewardScene. If the area has a next area (`Area.nextAreas`), the player is healed to full and the area transition plays into that area's map (December 8). The last area's boss routes to SummaryScene.
 
 ## Key file locations
 
@@ -43,4 +43,5 @@ Boss victories skip RewardScene and route directly to SummaryScene.
 ## Working on the files (for Claude)
 
 - **With a shell** (Claude Code, or the Claude app with this computer linked): run `git status` and `git log --oneline -10` first, so you know which machine was last active and what is uncommitted.
+- **In the linked-computer shell:** use `git --no-optional-locks` for every git command. A plain `git status` leaves a `.git/index.lock` behind, because deleting files is off in that shell. It also has no Git LFS, so `git status` shows hundreds of LFS files as changed: that's noise, ignore it.
 - **With the Filesystem MCP tools only:** call `list_allowed_directories` first to confirm the machine. If the connection is unresponsive, restart Claude Desktop, then retry. `search_files` needs a recursive glob, for example `**/Filename.cs`. `edit_file` needs an exact `oldText` match including whitespace and indentation; re-read the region after any edit before editing the same area again.

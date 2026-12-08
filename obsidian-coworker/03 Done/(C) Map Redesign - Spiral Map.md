@@ -1,6 +1,6 @@
 # (C) Map Redesign - Spiral Map
 
-> Worked out December 1, 2026. The spiral map was built in Unity the same day (`ee3ed2b`, `7fc03d9`), and drawn node icons were added December 2. Not played in full runs yet.
+> Worked out December 1, 2026. The spiral map was built in Unity the same day (`ee3ed2b`, `7fc03d9`), and drawn node icons were added December 2. The village map followed December 7 (`a933cd1`), and the icons became one shared set of grey keys December 8 (`26e8cc1`). Not played in full runs yet.
 
 ## Why
 
@@ -11,7 +11,7 @@ The map worked, but it looked flat: thin lines on a grey background, small icons
 - **The map is a place, not a menu.** Every area uses the same frame: the layout, node states, player figurine and beat pulse. Each area swaps in its own floor, props, node sprites and palette.
 - **One MapTheme ScriptableObject per area** holds the area's look. SpiralMapView only reads the theme, so a new area is a new asset, not new code.
 - **Sanctum:** a ritual sigil painted on the stone floor. The boss is a burning altar in the center. Cleared nodes get a lit candle, and hooded cultists watch from the dark with glowing eyes.
-- **Village:** the spiral becomes a dirt road winding between houses and trees to the cobbled square. The boss is a bell tower in the center. Cleared nodes get a small waving flag.
+- **Village:** the spiral becomes a dirt road winding between houses and trees to the cobbled square. The boss is a bell tower in the center. Cleared nodes get a small waving flag. (Changed December 7: the boss landmark is the windmill on a hill. In the game, cleared village nodes get the same code-drawn candle as the Sanctum; the flag isn't built.)
 - **Layout: a spiral.** Steps sit along one track that winds inward to the boss, with 1 to 3 lanes per step.
 - **Camera:** follows the player and frames the next choices. A whole-map view (Z) shows everything.
 - **Node and path states:**
@@ -51,7 +51,7 @@ The map worked, but it looked flat: thin lines on a grey background, small icons
 
 The code-drawn placeholder icons are replaced with Yesse's own 16x16 icons for Enemy, Elite, Event, Shop and Rest. The boss has no icon, since the altar is its picture.
 
-- **Files:** `Art/Map/node_<type>_16.png`, next to the old 32x32 icons, which are unchanged. Drawn part at most 13x13, sitting on the bottom row, Sanctum colors only.
+- **Files:** `Art/Map/node_<type>_16.png`, next to the old 32x32 icons, which are unchanged. Replaced on December 8 by the grey keys (see Node icons, December 8). Drawn part at most 13x13, sitting on the bottom row, Sanctum colors only.
 - **Import settings:** Sprite (2D and UI), Single, 32 PPU, Pivot Bottom Center, Point, no compression, Read/Write on. Read/Write is needed for the recoloring; without it the icon shows unchanged in every state and a warning is logged.
 - **One sprite per node type.** `MapTheme.NodeIcons` now holds one `sprite` per type instead of reachable, locked and visited sprites. All five are assigned on the Sanctum theme.
 - **Locked and visited are made in code** by `MapPixelArt`, by swapping palette colors. The reachable state shows the drawn sprite as is. The copies are cached and destroyed in `Release()`.
@@ -72,6 +72,18 @@ Preview of the table on the real icons (reachable, locked, visited):
 ![[(C) map-icons-16-states.png]]
 
 - **Watch:** the shop bag is mostly RustOrange, which turns Shadow in both states, so its locked and visited versions only differ in a few highlight pixels. The visited node still has its lit candle and pad rim, so check in play whether that's enough.
+
+## Village map (December 7)
+
+- `Data/MapThemes/VillageMapTheme.asset`: `village-spiral-map.png`, the windmill (`village-windmill-fx.png`, 4 frames, one per beat) as the boss landmark, the Candle8 colours and 100 BPM.
+- Each Area points to its own theme (`Area.mapTheme`); MapScene's theme is only the fallback.
+- MapScene starts on `Area_Village`, so every run begins on this map.
+
+## Node icons (December 8)
+
+- **One shared set:** `Art/Map/node_<type>_16_key.png`. The December 2 files and the village copies from December 7 are gone.
+- **Grey keys:** each icon is drawn in 8 fixed greys, black to white, one per role. `MapTheme.iconColors` says which of the area's 8 colours fills each grey (Outline, Deep, Dark, Muted, Mid, Light, Highlight, Peak), so every area colours the same icons.
+- **States:** after the fill, locked and visited still swap slots with `IconSwaps` in `MapPixelArt.cs`, as in the table above.
 
 ## Player panel (December 1)
 
@@ -110,7 +122,7 @@ Preview of the table on the real icons (reachable, locked, visited):
 
 ## What's left
 
-- Check the player at the entrance: the first node's icon overlaps his hat, since the entrance is 26 px below the first layer and the player is 32 px tall (found December 7, [[00 Ideas/(C) Area Transitions]]).
+- Check the player at the entrance: the first node's icon overlaps his hat, since the entrance is 26 px below the first layer and the player is 32 px tall (found December 7, [[01 In Progress/(C) Area Transitions]]).
 - Play full runs on the new map and check the icon states, especially the shop.
 - Draw the remaining placeholders (pads, candles, brackets, arrow) if the code-drawn ones don't hold up.
 - Add an end-of-area recap shot (a new run already starts on the whole map).

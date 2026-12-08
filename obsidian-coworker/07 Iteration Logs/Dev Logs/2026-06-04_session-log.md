@@ -1,4 +1,4 @@
-# RhythmRogue Dev Log — 2026-06-04
+# RhythmRogue Dev Log: 2026-06-04
 
 A handoff log for the next chat. Covers everything done this session. Read this first.
 
@@ -22,7 +22,7 @@ A handoff log for the next chat. Covers everything done this session. Read this 
 
 **Symptom:** battles felt like they had an endless intro. Actually they had ZERO player notes for the whole song.
 
-**Root cause:** `BeatMapImporter` declared section `type`/`highway` and marker `type` as `int` in its JSON DTO, but the Python generator writes enum-NAME STRINGS (e.g. `"PlayerOnly"`, `"Snare"`). `JsonUtility` couldn't parse a string into an int field, so it silently left them at `0` — meaning every section imported as `EnemyOnly` and every marker as `Kick`. EnemyOnly sections emit no player notes, so the player never got a single note. It was masked because the beat-map path was active and `_useLegacyChart` is off.
+**Root cause:** `BeatMapImporter` declared section `type`/`highway` and marker `type` as `int` in its JSON DTO, but the Python generator writes enum-NAME STRINGS (e.g. `"PlayerOnly"`, `"Snare"`). `JsonUtility` couldn't parse a string into an int field, so it silently left them at `0`: meaning every section imported as `EnemyOnly` and every marker as `Kick`. EnemyOnly sections emit no player notes, so the player never got a single note. It was masked because the beat-map path was active and `_useLegacyChart` is off.
 
 **Fix:** added `ParseEnum<T>(string, fallback)` (case-insensitive, numeric fallback) to the importer; changed the DTO fields `type`/`highway` from int to string; added `instrument` and `songName` strings. Verified the enum names line up: `SongSectionType {Intro,Verse,Chorus,Bridge,Drop,Break,Outro}`, `SectionType {EnemyOnly,PlayerOnly,Both}`, `MarkerType {Kick,Snare,HiHat,Melodic,Accent,...}`.
 
@@ -36,26 +36,26 @@ A handoff log for the next chat. Covers everything done this session. Read this 
 
 [DECISION] Chose **HPSS** (librosa, no new deps) giving Drums/Bass/Melody over Demucs (deferred: named stems but heavy).
 
-- NEW `Scripts/Data/ChartInstrument.cs` — enum `{ All, Drums, Bass, Melody }`. `All` = selector "use every marker"; markers are tagged Drums/Bass/Melody.
-- `Scripts/Data/BeatMarker.cs` — added `ChartInstrument instrument` field + ctor param (defaults `All`, back-compatible).
-- `Scripts/Data/EnemyData.cs` — added `ChartInstrument chartInstrument = All` (Inspector enum, full tooltip). Change freely, no regeneration needed.
-- `Scripts/Battle/ChartProvider.cs` — `public static List<BeatMarker> FilterByInstrument(markers, instrument)`. `All` passes through; if a selection yields zero markers (untagged/old beat map, or an empty stem) it returns ALL markers and warns, so the chart never silently goes empty.
-- `python/beatmap_generator.py` — FULL REWRITE. HPSS + a scipy butterworth low/high split of the harmonic band → Drums (percussive) / Bass (low harmonic) / Melody (high harmonic); per-stem onset detection tagged with its instrument. `--no-stems` keeps the old blended path (everything tagged `All`). Writes `instrument` per marker, a `stems` flag, `songName`, `totalBeats`.
+- NEW `Scripts/Data/ChartInstrument.cs`: enum `{ All, Drums, Bass, Melody }`. `All` = selector "use every marker"; markers are tagged Drums/Bass/Melody.
+- `Scripts/Data/BeatMarker.cs`: added `ChartInstrument instrument` field + ctor param (defaults `All`, back-compatible).
+- `Scripts/Data/EnemyData.cs`: added `ChartInstrument chartInstrument = All` (Inspector enum, full tooltip). Change freely, no regeneration needed.
+- `Scripts/Battle/ChartProvider.cs`: `public static List<BeatMarker> FilterByInstrument(markers, instrument)`. `All` passes through; if a selection yields zero markers (untagged/old beat map, or an empty stem) it returns ALL markers and warns, so the chart never silently goes empty.
+- `python/beatmap_generator.py`: FULL REWRITE. HPSS + a scipy butterworth low/high split of the harmonic band → Drums (percussive) / Bass (low harmonic) / Melody (high harmonic); per-stem onset detection tagged with its instrument. `--no-stems` keeps the old blended path (everything tagged `All`). Writes `instrument` per marker, a `stems` flag, `songName`, `totalBeats`.
 
 **Note:** Zealot's `chartInstrument` is set to `Melody` (3). For that to actually do anything the beat map must be regenerated with the NEW stem generator. If the user only re-imported the OLD (no-stem) JSONs to get the loop working, Melody currently falls back to all-instruments WITH a console warning. Regenerating unlocks the feature. Not blocking.
 
 ---
 
-## Song ownership moved onto the beat map (REWORK, DONE — partial revert of an earlier mid-session change)
+## Song ownership moved onto the beat map (REWORK, DONE: partial revert of an earlier mid-session change)
 
 [DECISION, user-driven] The beat map owns its audio, NOT the enemy. A beat map and its clip are one generated unit (markers were detected from that exact file), so they should travel together as a single swappable reference. This is what the original code intended (the `song` field was already labelled a fallback); the missing piece was that the importer never populated the clip.
 
-- `Scripts/Data/SongBeatMap.cs` — `public AudioClip clip;` (lives here now). Kept `totalBeats` (stored, used by `TotalBeats` instead of `clip.length` so it's correct before the clip loads).
-- `Scripts/Editor/BeatMapImporter.cs` — `FindAudioClip(songName)` auto-links the clip by name (exact-name match preferred) on import; logs `Clip: <name>` or `Clip: NONE FOUND`. Audio files are named to match song names so all four auto-link.
-- `Scripts/Data/EnemyData.cs` — **removed the `song` field entirely** (user found the fallback confusing). `EffectiveSong => songBeatMap != null ? songBeatMap.clip : null`.
-- `Scripts/Battle/ChartProvider.cs` — **removed `ResolveFromAudioAnalysis` and its branch.** With audio only on the beat map, a beat-map-less enemy has no clip, so that branch was unreachable. An enemy with no beat map now errors cleanly ("Assign the enemy a SongBeatMap").
-- `Scripts/Core/Conductor/Conductor.cs` — added `SetClip(AudioClip)`; `ChartProvider` now uses it instead of three `GetComponent<AudioSource>()` calls (better encapsulation). (`Clip`/`HasClip` were added then removed once the analysis branch was deleted.)
-- `RuntimeBeatAnalyzer` KEPT — the Chart Gym still calls it directly for ad-hoc clips. It's just no longer in the battle flow.
+- `Scripts/Data/SongBeatMap.cs`: `public AudioClip clip;` (lives here now). Kept `totalBeats` (stored, used by `TotalBeats` instead of `clip.length` so it's correct before the clip loads).
+- `Scripts/Editor/BeatMapImporter.cs`: `FindAudioClip(songName)` auto-links the clip by name (exact-name match preferred) on import; logs `Clip: <name>` or `Clip: NONE FOUND`. Audio files are named to match song names so all four auto-link.
+- `Scripts/Data/EnemyData.cs`: **removed the `song` field entirely** (user found the fallback confusing). `EffectiveSong => songBeatMap != null ? songBeatMap.clip : null`.
+- `Scripts/Battle/ChartProvider.cs`: **removed `ResolveFromAudioAnalysis` and its branch.** With audio only on the beat map, a beat-map-less enemy has no clip, so that branch was unreachable. An enemy with no beat map now errors cleanly ("Assign the enemy a SongBeatMap").
+- `Scripts/Core/Conductor/Conductor.cs`: added `SetClip(AudioClip)`; `ChartProvider` now uses it instead of three `GetComponent<AudioSource>()` calls (better encapsulation). (`Clip`/`HasClip` were added then removed once the analysis branch was deleted.)
+- `RuntimeBeatAnalyzer` KEPT: the Chart Gym still calls it directly for ad-hoc clips. It's just no longer in the battle flow.
 - The old `song:` line is now orphaned in the enemy `.asset` files. Harmless; Unity drops it on next save.
 
 **Consequence (important):** re-import is now REQUIRED for audio, not just notes. Until the beat maps carry their clip, battles are silent (the enemy fallback is gone). User confirmed the loop works, so this is presumably done.
@@ -91,7 +91,7 @@ Audio at `Resources/Audio/Songs/` as `Stellar Saga.mp3`, `Neuro-Synth.mp3`, `Cra
 
 ---
 
-## Generator commands (UPDATED — stems on by default, shorter intro)
+## Generator commands (UPDATED: stems on by default, shorter intro)
 
 ```
 cd C:\PersonalProjects\RhythmRogue\python
@@ -109,10 +109,10 @@ python beatmap_generator.py "..\Assets\_Project\Resources\Audio\Songs\Obsidian O
 ## Pending / TODO (carry into next chat)
 
 1. **Commit + push** this session (combined message provided in chat: import enum fix, instrument feature, beat-map-owns-audio, importer GUID fix, boss HP/identity, Chart Gym, this log).
-2. **Regenerate the 4 beat maps with the STEM generator** if not already, then re-import — this is what activates Zealot's Melody following. Confirm each import logs `Clip: <name>` (auto-link working).
+2. **Regenerate the 4 beat maps with the STEM generator** if not already, then re-import: this is what activates Zealot's Melody following. Confirm each import logs `Clip: <name>` (auto-link working).
 3. **`_introDelay` on BattleManager** ~0.5 in BattleScene if the intro still feels long (the real cause was the import bug, so it may already feel fine).
-4. **`ShapeAssembler` chart feel** — the "feels robotic" rework. Needs the user playing it; that's why it waited for the green baseline. NEXT code target.
-5. **Event/lifecycle audit** — subscribe/unsubscribe symmetry across systems (standard Unity leak source). Low risk hardening.
+4. **`ShapeAssembler` chart feel**: the "feels robotic" rework. Needs the user playing it; that's why it waited for the green baseline. NEXT code target.
+5. **Event/lifecycle audit**: subscribe/unsubscribe symmetry across systems (standard Unity leak source). Low risk hardening.
 6. Carry-overs from horizon: save system, events system, relic viewing screen, real relic art, battle background.
 7. **Recurring:** cut a Windows build, get to 3 testers (GDD success criterion; every precondition is met).
 
@@ -120,13 +120,13 @@ python beatmap_generator.py "..\Assets\_Project\Resources\Audio\Songs\Obsidian O
 
 ## Architecture reminders (unchanged unless noted)
 
-- SOLID, ScriptableObject configs, seeded determinism (`SeededRandom` / `ISeededRandom`), code-generated UI (no prefabs), two-layer events (C# + EventBus), `GameLog` (Info/Warn/Error — NOT Warning), `[Conditional]` so zero release overhead.
+- SOLID, ScriptableObject configs, seeded determinism (`SeededRandom` / `ISeededRandom`), code-generated UI (no prefabs), two-layer events (C# + EventBus), `GameLog` (Info/Warn/Error: NOT Warning), `[Conditional]` so zero release overhead.
 - RunState (SO) = canonical cross-scene store at `Assets/_Project/SCO/RunState.asset`.
-- **Active Input Handling = "Input System Only"** — legacy `UnityEngine.Input` is DEAD; read `Keyboard.current` etc. under `#if ENABLE_INPUT_SYSTEM`. (Bit the Chart Gym this session.)
-- **Generator/importer enum contract is via STRINGS** (new this session) — importer DTO enum fields must be string + `ParseEnum`, never int.
-- **Beat map owns its audio** (new this session) — `SongBeatMap.clip`, auto-linked by name on import; there is no enemy-side song fallback anymore.
-- **Importer updates assets in place** (new this session) — preserves GUID; never delete+recreate a referenced asset.
-- Data layer is already DOP-leaning and that's deliberate: `NoteData`/`StampedNote` are `readonly struct`, `BeatMarker`/`SongSection` are structs in contiguous lists, transformers (`ShapeAssembler`, `RuntimeBeatAnalyzer`) are static functions over arrays, immutable data is kept separate from per-frame state (on `NoteView`). NO ECS/DOTS rewrite — wrong scale, no perf need.
+- **Active Input Handling = "Input System Only"**: legacy `UnityEngine.Input` is DEAD; read `Keyboard.current` etc. under `#if ENABLE_INPUT_SYSTEM`. (Bit the Chart Gym this session.)
+- **Generator/importer enum contract is via STRINGS** (new this session): importer DTO enum fields must be string + `ParseEnum`, never int.
+- **Beat map owns its audio** (new this session): `SongBeatMap.clip`, auto-linked by name on import; there is no enemy-side song fallback anymore.
+- **Importer updates assets in place** (new this session): preserves GUID; never delete+recreate a referenced asset.
+- Data layer is already DOP-leaning and that's deliberate: `NoteData`/`StampedNote` are `readonly struct`, `BeatMarker`/`SongSection` are structs in contiguous lists, transformers (`ShapeAssembler`, `RuntimeBeatAnalyzer`) are static functions over arrays, immutable data is kept separate from per-frame state (on `NoteView`). NO ECS/DOTS rewrite: wrong scale, no perf need.
 - `RectTransform` has no `SetActive`/`activeSelf` → use `.gameObject`. `RhythmRogue.Core.Audio.AudioSettings` vs `UnityEngine.AudioSettings` → fully-qualify.
 - Palette: BgDeep #150C21, BgSurface #332232, BgLight #703C67, Shadow #5A2D2A, RustOrange #B15B35, AmberOrange #EAA44A, WarmGold #F0CE6E, OffWhite #FCF8F4. NO red. Dark/occult/gothic (Castlevania-to-Inscryption), NOT FNF-styled.
 - Working style: terse, iterative, tests in-engine and reports back; prefers full file rewrites but minimal output when simple; decision fatigue → Claude picks a direction and provides commit messages.

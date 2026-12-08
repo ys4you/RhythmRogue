@@ -4,7 +4,7 @@
 
 ## Why
 
-Today a boss win ends the run (`BattleResultHandler` routes bosses to SummaryScene). Once the village sits before the Sanctum, the game needs a moment between areas that tells the player the world changed, without dead time on repeat runs.
+Until December 8 a boss win ended the run (`BattleResultHandler` routed bosses to SummaryScene); now only the last area's boss does. Once the village sits before the Sanctum, the game needs a moment between areas that tells the player the world changed, without dead time on repeat runs.
 
 ## Decided (December 7)
 
@@ -157,4 +157,4 @@ Full report: [[06 Attachments/(C) Research - Area Transitions]]. The patterns th
 
 ## Scope check
 
-This is polish on area chaining, so it moves toward v1.0 only once chaining exists (Update 2). The self playtest and the external playtest still come first.
+This is polish on area chaining, which exists since December 8 (Update 2 work), so it now moves toward v1.0. The self playtest and the external playtest still come first.

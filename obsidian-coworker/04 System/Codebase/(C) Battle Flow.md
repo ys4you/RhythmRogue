@@ -41,7 +41,7 @@ Three triggers, all guarded by `_battleEnded` so only the first fires:
 - `OnPlayerDied` (player HP hits 0) -> Lost.
 - `OnSongEnded` (song finishes with the enemy still alive) -> Lost.
 
-`EndBattle(victory)` transitions the FSM. After the end delay, `OnBattleComplete` unsubscribes the death handlers and fires `OnBattleCompleted`, which `BattleResultHandler` uses to route: bosses to SummaryScene, everyone else to RewardScene.
+`EndBattle(victory)` transitions the FSM. After the end delay, `OnBattleComplete` unsubscribes the death handlers and fires `OnBattleCompleted`, which `BattleResultHandler` uses to route: everyone else to RewardScene, bosses to SummaryScene. Since December 8, a boss win in an area with a next area goes on instead: `BattleTransitionHandoff` clears the screen, the player is healed to full, `RunState.EnterNextArea` runs and the area transition plays into the next area's map.
 
 ## Health and the retry bug
 

@@ -15,11 +15,11 @@ A rhythm roguelike on the premise "what if Friday Night Funkin' had roguelike el
 
 ## Aesthetic
 
-Dark, occult, gothic. Warm 8-color palette from BgDeep `#150C21` to OffWhite `#FCF8F4`. No red in the palette.
+Every area has exactly 8 colours, the player has his own fixed 8, and the lane arrows are the only other exception (rules from November 30 and December 1). The Sanctum is dark, occult, gothic: a warm 8-color palette from BgDeep `#150C21` to OffWhite `#FCF8F4`, no red. The village is calm and warm at golden hour, in Jehkoba's Candle8.
 
 ## Architecture principles (non-negotiable)
 
-- Code generation over prefabs for all UI and visuals. The project does not hand-author `.prefab` assets; visuals are built in code so there is a single swap point per element.
+- Code generation over prefabs for all UI and visuals. The project does not hand-author `.prefab` assets; visuals are built in code so there is a single swap point per element. Exceptions in the repo today: `Prefabs/` holds `Main Camera`, `note`, `player_highway` and `enemy_highway`, and since December 7 the parts of a battle background with their own scripts go in a prefab on its theme (`RitualChamber.prefab`).
 - SOLID throughout.
 - Dependency direction points one way: Data <- Battle <- UI. Lower layers never reference higher ones.
 - ScriptableObjects for all config data.
@@ -48,6 +48,7 @@ The game repo is synced across two machines via git push and pull.
 
 - Laptop: `C:\PersonalProjects\RhythmRogue`
 - Desktop: `C:\Users\Computerpilot\Documents\Github\RhythmRogue`
+- Linux (NixOS): `/home/yesse/Documents/personal_repos/RhythmRogue`
 
 Check `git status` and `git log` before editing, so you know which machine was last active and what is uncommitted. A Nix flake (`flake.nix`, November 20) provides a dev shell for working on Linux or NixOS.
 

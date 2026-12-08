@@ -49,4 +49,4 @@ Note: the December 1 player panel ranked rule-changing relics above more enemies
 
 ## Mock-up
 
-Interactive preview of all three modes (plus a "Play sloppy" toggle): `06 Attachments/(C) modifier-preview.html`. Open it in a browser.
+Interactive preview of all three modes (plus a "Play sloppy" toggle): `06 Attachments/(C) modifier-preview.html`. Open it in a browser. (Not in the vault: the file was never saved to the repo, December 8.)

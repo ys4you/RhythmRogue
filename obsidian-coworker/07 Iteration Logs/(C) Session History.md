@@ -90,5 +90,26 @@ Vault made single-project and moved into the repo as `obsidian-coworker/`. Playt
 Unlockable relics and events with a JSON profile save (`ProfileStore`, `UnlockService`) and a **Validate Unlock Ids** menu. The onboarding was removed completely (code, practice mode, assets) because it wasn't polished, and the dev cheat panel moved to F9, since F10 opens the menu bar on Linux. Then 14 Isaac-style achievements (5 milestones, 2 progress, 7 challenges), tracked per fight by `AchievementFightTracker`, with a toast, an Unlockables menu on the main menu, and Hard locked behind beating the High Priest. Also: the player-panel skill, `git-lfs` added to the flake, and the December 13 date dropped. Compiles, and the Unlockables menu and unlock list work in play mode; full runs with the new systems not played yet.
 - Commits: `a3632ef`, `0b88c68`, `d0666d5` (plus `0116f38`, the November 23 vault and playtest tooling)
 
-## December 7: Area transitions (design, no code)
-Player panel and a research report on area transitions, then a playable demo with six options on the real village, map and player art. Decided: the village leads straight to the Sanctum, every area starts on its map, and Note hits is the direction (title card and enter half still open). Also tested the CL8UDS palette as a dream-area candidate. [[00 Ideas/(C) Area Transitions]].
+## November 30 (later): Unlock Manager, Event Builder, fixes
+After the wrap: the Unlock Manager rebuilt as a UI Toolkit dashboard, a new Event Builder window, the Hollow Choir id and Mirror Pool title fixed, and Flawless made elite-only.
+- Commits: `9f5a215` (the wrap), `291eebd`, `66f38f1`, `47bc29e`
+
+## December 1: Spiral map, village concepts, player concept
+The beat-synced spiral map built in Unity, with **RhythmRogue > Build Spiral Map**, showing the player visual. The November 30 village work committed: concepts for Wren, the Baker, the Blacksmith, the Town Crier and the Mayor. Player character concept (a traveller with his own pastel palette) and a player panel on what the game is missing. Unity's Linux toolchain package added.
+- Commits: `cbefa8a`, `ee3ed2b`, `7fc03d9`, `0dc547d`, `88c9e21`
+
+## December 2: Map node icons, Sanctum background design
+Drawn 16x16 node icons with locked and visited states made by palette swaps. The Sanctum battle background worked out (cult hall, ritual circle) with a DALL-E pass. The Sanctum basic enemy pool restored.
+- Commits: `c69ec0e`, `a08c53c`
+
+## December 5: Chart signatures, Ritual Chamber, modifiers parked
+Pattern library reworked to 21 fragments, and each enemy got its own chart style (`patternBias`). The battle background system (written December 3) plus the Ritual Chamber as the Sanctum background, with flickering fires. Speed, Trick and Chaos parked: [[08 Archive/(C) Enemy Modifiers - Speed Trick Chaos]]. Also the png-to-aseprite skill and a backdrop Sync button in Settings.
+- Commits: `927e469`
+
+## December 7: Village area, per-area backgrounds, area transitions design
+Each Area now picks its own battle background and map theme, and the Ritual Chamber moved into a prefab on the Sanctum theme. The village became the start area of every run, with the windmill spiral map and the Village Square battle background, on the Sanctum enemy pools for now. Then a player panel and a research report on area transitions, and a playable demo with six options on the real village, map and player art. Decided: the village leads straight to the Sanctum, every area starts on its map, and Note hits is the direction (title card and enter half still open). Also tested the CL8UDS palette as a dream-area candidate. [[01 In Progress/(C) Area Transitions]].
+- Commits: `b0d4a7f`, `a933cd1`
+
+## December 8: Wren and Bea, area chaining, Note hits in Unity
+Wren the Busker and Bea the Baker in the village basic pool. Area chaining: a village boss win heals you and plays the Note hits transition into the Sanctum map. The transition's exit reworked so the pixels build the dither at the top of the lane. Map node icons became shared grey keys coloured by each area. Yesse played the transition through `nextarea`: "correct-ish, not 100% yet". Then a vault cleanup: four notes moved by stage and the status notes brought up to date.
+- Commits: `26e8cc1`

@@ -2,7 +2,7 @@
 
 > A navigable index of the RhythmRogue script codebase. Read from the desktop machine on July 1, 2026, at `Assets\_Project\Scripts`. About 150 source files across nine top-level areas. Roles for files marked (read) were confirmed by opening the file; the rest are described from names, signatures, and prior session context. `.meta` files omitted throughout.
 >
-> **Updated November 23, 2026:** the scripts folder now has 229 `.cs` files. Files added since July 1 (and a few the first pass missed) are in [[#Added since July 1]] at the bottom.
+> **Updated November 23 and December 8, 2026:** the scripts folder now has 262 `.cs` files, plus 2 in `Assets/RitualChamber`. Files added since July 1 (and a few the first pass missed) are in [[#Added since July 1]] at the bottom.
 
 ## Dependency direction
 
@@ -43,8 +43,8 @@ Generic, reusable, ships no game-specific enums.
 |---|---|
 | `Conductor/Conductor.cs` (read) | Central beat clock. Tracks song position in beats via `AudioSettings.dspTime`, `PlayScheduled` start, pause/resume with drift correction, BPM changes, and `OnBeat`/`OnHalfBeat`/`OnBpmChanged`/`OnSongFinished` events. `[DefaultExecutionOrder(-100)]`. |
 | `Conductor/IConductor.cs`, `Conductor/ConductorDebugOverlay.cs` | Conductor interface and an F-key debug overlay. |
-| `RunState.cs` (read) | The run's cross-scene state as a ScriptableObject: seed, RunSeed, MapData, SelectedNode, SelectedChart, ActiveRelics, currency (Beats) with AddCurrency/TrySpendCurrency, and run stats. Runtime fields are `[NonSerialized]` to avoid stale data between Editor sessions. |
-| `SceneTransitionManager.cs` | Scene loading and the scene-name constants for the six scenes. |
+| `RunState.cs` (read) | The run's cross-scene state as a ScriptableObject: seed, RunSeed, MapData, SelectedNode, SelectedChart, ActiveRelics, currency (Beats) with AddCurrency/TrySpendCurrency, and run stats. Runtime fields are `[NonSerialized]` to avoid stale data between Editor sessions. Since December 8 also `CurrentArea`, `AreaIndex` and `EnterNextArea` (relics, HP, currency and stats carry over into the next area). |
+| `SceneTransitionManager.cs` | Scene loading and the scene-name constants for seven scenes. |
 | `KeybindManager.cs` | Keybinding state. |
 | `GlobalPauseManager.cs` | Global pause coordination outside battle. |
 | `Audio/AudioManager.cs`, `Audio/MusicManager.cs`, `Audio/MusicTrack.cs`, `Audio/SfxLibrary.cs`, `Audio/SfxId.cs`, `Audio/AudioSettings.cs`, `Audio/UISelectableSounds.cs` | SFX and music playback, cross-scene music continuity, the calibration offset (`AudioSettings.CalibrationOffsetSeconds`), and UI selection sounds. Note the `RhythmRogue.Core.Audio.AudioSettings` vs `UnityEngine.AudioSettings` name clash. |
@@ -62,7 +62,7 @@ Generic, reusable, ships no game-specific enums.
 | Economy | `EconomyService.cs` | Pure economy service alongside EconomyConfig. |
 | Relics | `RelicData.cs`, `RelicEffect.cs`, `RelicRarity.cs`, `RelicPool.cs`, `RelicApplier.cs`, `RelicEffectAggregator.cs`, `RelicEffectHandler.cs`, `RelicModifiers.cs` | Relic system: pure-data relics, weighted pool by rarity, and the aggregator that folds active relics into a `RelicModifiers` struct consumed by the battle systems. |
 | Events (map node) | `EventData.cs`, `EventChoice.cs`, `EventPool.cs`, `EventOutcomeApplier.cs` | Data for Event nodes: choices and their risk/reward outcomes. |
-| Area | `Area.cs` | Area definition (music genre, enemy style, difficulty band). |
+| Area | `Area.cs` | Area definition: enemy pools (basic, elite, boss), difficulty band and enemy HP, and since December its battle background, map theme and next areas (`nextAreas`, first entry used). |
 | Scroll settings | `ScrollSpeedSetting.cs`, `ScrollDirectionSetting.cs` | Player-facing scroll speed (units per second) and direction. |
 
 ## Battle (the rhythm fight)
@@ -80,16 +80,16 @@ Generic, reusable, ships no game-specific enums.
 | Health | `HealthComponent.cs` (read), `PlayerHealth.cs`, `EnemyHealth.cs` | Pure-C# HP pool wrapped by the player (persists across battles) and enemy (full each battle). The death-latch clear lives here. |
 | Feedback | `HitFeedback.cs`, `HitParticles.cs` | Judgment text, screen shake, and hit particles. |
 | UI and pause | `BattleUI.cs`, `PauseMenu.cs` | The battle HUD and the pause overlay. |
-| Flow types | `BattlePhase.cs`, `BattleResultHandler.cs`, `BattleStats.cs` | The FSM phase enum, post-battle routing (bosses to Summary, else Reward), and the stats struct. |
+| Flow types | `BattlePhase.cs`, `BattleResultHandler.cs`, `BattleStats.cs` | The FSM phase enum, post-battle routing (Reward after a normal fight; after a boss, the next area with the transition, or Summary when there is none), and the stats struct. |
 | Debug | `BattleDebugOverlay.cs`, `JudgmentDebugOverlay.cs` | F-key debug overlays. |
 
 ## Map
 
 | File | Role |
 |---|---|
-| `MapGenerator.cs` | Seeded procedural map generation (branching nodes). |
+| `MapGenerator.cs` | Seeded procedural map generation (branching nodes). At most 3 nodes per layer since December 1. |
 | `MapData.cs`, `MapNode.cs`, `NodeType.cs` | Map graph, node model, and the node-type enum (Enemy, Elite, Event, Shop, Rest, Boss). |
-| `MapScreen.cs`, `MapUI.cs` | The map screen controller and its code-generated UI (including the player marker, the reskin target for the player character system). |
+| `MapScreen.cs`, `MapUI.cs` | The map screen controller and its code-generated UI (including the player marker, the reskin target for the player character system). MapScreen builds the current area's map (the village on a new run, from its `_area` slot) and hands it to the spiral view; MapUI has a world-space mode that only draws the HUD and the info panel. |
 | `RestScreen.cs` | The Rest node screen. |
 
 ## UI
@@ -151,7 +151,18 @@ Described from commit messages and each file's doc comment, not a full read.
 | Data | `BattleBackgroundTheme.cs` | One area's battle background: 384x216 layers back to front, each Static, Beat Loop, Beat Flash or Time Loop, plus an optional prefab for parts with their own scripts (the Ritual Chamber). Picked per area by `Area.battleBackground`. |
 | Battle | `BattleBackground.cs` | Spawns the theme's prefab and builds its layers behind the fight, animating the layers from the Conductor's song position. Spawned by `BattleManager`. |
 | Editor | `BattleBackgroundBuilder.cs` | **RhythmRogue > Build Sanctum Battle Background**: imports the Sanctum layers, fills the theme, links the Sanctum Area and BattleScene. **RhythmRogue > Use Ritual Chamber As Sanctum Background**: saves BattleScene's RitualChamber as a prefab on the Sanctum theme and removes it from the scene. |
-| Map | `Transition/AreaTransition.cs` | Plays the Note hits transition between two areas and hands over to the new area's map (December 8). See [[00 Ideas/(C) Area Transitions]]. |
+| Map | `Transition/AreaTransition.cs` | Plays the Note hits transition between two areas and hands over to the new area's map (December 8). See [[01 In Progress/(C) Area Transitions]]. |
 | Map | `Transition/NoteHitsEffect.cs` | The transition's drawing: exit flights, lane build, swap, enter swirl, notes and receptors, into CPU pixel buffers. |
 | Map | `Transition/TransitionCapture.cs` | Takes the transition's pictures with a temporary render-texture camera, snapped to an area's 8 colours, with the player kept apart. |
 | Battle | `BattleTransitionHandoff.cs` | Clears the battle screen before the area transition (HUD fades, receptors glide into place) and says what the transition's first picture keeps. |
+| Map | `Spiral/SpiralLayout.cs` | The spiral's geometry in map pixels: the track winds inward to the altar, layers spread along it, nodes in lanes across it. |
+| Map | `Spiral/SpiralMapView.cs` | Draws the run map on the painted spiral (nodes, paths, player figure, animated landmark), handles picking and the player's hop, then tells MapScreen which node was confirmed. |
+| Map | `Spiral/SpiralNodeView.cs`, `Spiral/SpiralPathView.cs` | One node (pad, icon, candle once cleared, brackets) and one path (solid, marching dashes or faint dots by state). |
+| Map | `Spiral/SpiralMapCamera.cs` | Follows the player in whole-number zoom steps, whole-map view on Z, and `HoldWholeMap` for the area transition. |
+| Map | `Spiral/MapBeat.cs` | The map's beat clock from the audio clock, at the MapTheme's BPM. |
+| Map | `Spiral/MapTheme.cs`, `Spiral/MapPixelArt.cs` | One area's map look (map art, landmark frames, 8 colours, tempo, grey key icons and which colour fills each grey), and the code-drawn placeholder sprites plus the icon recolouring. |
+| Editor | `SpiralMapBuilder.cs` | **RhythmRogue > Build Spiral Map**: imports the Sanctum map art and altar sheet, creates the Sanctum MapTheme and wires MapScene. Safe to run again. |
+| Editor | `PlaytestBuilder.cs` | **RhythmRogue > Build Playtest**. See [[04 System/(C) Tools and Resources]]. |
+| Data | `PatternFamilyBias.cs` | One entry of `EnemyData.patternBias`: a pattern family and how much more (or less) likely its fragments are. |
+| Editor | `RitualChamberBuilder.cs` | **Tools > Ritual Chamber > Build In Scene**: builds the Ritual Chamber and its fires from `RitualChamber_Manifest.json`. No namespace. |
+| Outside `_Project` | `Assets/RitualChamber/Scripts/FireFlicker.cs`, `Assets/RitualChamber/Editor/RitualChamberImporter.cs` | One fire's flame loop and glow flicker, and the import settings for that folder. No namespace, and FireFlicker uses `UnityEngine.Random` (visual only, but against the SeededRandom rule). |

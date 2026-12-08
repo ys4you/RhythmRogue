@@ -2,6 +2,8 @@
 
 > **Update November 23, 2026.** Two things here are out of date. (1) Steps 1 and 2 of the revised order are done: Last Stand (September 22, on the High Priest) and Counter-Attack (September 25, on the Cultist rather than the High Priest). The "zero implementations" finding no longer holds. (2) **Part 2 item 8 was wrong when written.** Two external playtests had already happened (June 6 and June 13), but their reports sat in `Playtesting/` outside the vault and this audit missed them. They now live in `02 Playtesting`. Current state: [[01 In Progress/(C) Update 1 - Variety and Encounters]].
 
+> **Update December 8, 2026.** The second area (the village, December 7), area chaining (December 8) and persistence (the profile save, November 30) exist now, so the one line summary below no longer holds.
+
 > Written September 22, 2026 after a roughly three month gap, then **re-verified the same day against a fresh `git pull`**. The pull fast-forwarded past the July 3 commit and brought in one thing only: a lane backdrop system (`HighwayBackdrop`, `LaneBackdropFactory`, `BackdropSettings`). Every gap listed in Part 2 was re-checked after the pull and all of them still stand. This audit read the live desktop codebase and asset files directly, not memory. It supersedes the July 1 status in [[01 In Progress/(C) Update 1 - Variety and Encounters|(C) Update 1 - Variety and Encounters]] where the two disagree.
 
 ## One line summary

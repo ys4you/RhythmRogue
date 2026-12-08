@@ -1,6 +1,6 @@
-# Player Character
+# (C) Player Character
 
-Status: idea, design direction picked. Not scheduled.
+> Status: idea, design direction picked. Not scheduled. No player art in the game yet: `PlayerVisual` has no clips, so battle and the map show the white placeholder.
 
 ## Why
 

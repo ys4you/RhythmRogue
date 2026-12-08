@@ -1,6 +1,6 @@
 # (C) Sanctum Battle Background
 
-> Worked out with Yesse on December 2, 2026. The pixel base is done; next is a DALL-E pass for lighting and framing, then a palette lock. The background code is in Unity since December 3 (see below).
+> Worked out with Yesse on December 2, 2026. In the game since December 5 as the **Ritual Chamber**: the cleaned DALL-E plate with flickering fires, on the Sanctum theme as a prefab since December 7 (see In the game). Not played in full runs yet.
 
 ## Why
 
@@ -26,7 +26,7 @@ The characters and HUD in the mockups are stand-ins: a hooded cultist drawn for 
 
 ## Files
 
-All in `06 Attachments` for now; move them into the Unity project (next to the map art) when the battle background gets built.
+The December 2 pixel base. Copies are in `Art/Battle/Sanctum`, but the game doesn't use them anymore: the Sanctum theme has no layers since the Ritual Chamber replaced them (see In the game).
 
 | File | Contents | Animation |
 |---|---|---|
@@ -39,7 +39,7 @@ All in `06 Attachments` for now; move them into the Unity project (next to the m
 - Every file is RGBA, 384x216, with a palette of the 8 Sanctum colours named by their `UIHelpers` slots.
 - Import like the map files: PPU 32, Point filter, no compression, Import Mode Merge Frame. Put all four at the same position with a centre pivot, sorted bg, sigil, crowd, flames.
 - The animated layers never cover a prop, so they can sit on top of the merged background.
-- Fits the plan in [[00 Ideas/(C) New Area - Village]]: one ScriptableObject per area lists its layers and sort order.
+- Fits the plan in [[01 In Progress/(C) New Area - Village]]: one ScriptableObject per area lists its layers and sort order.
 
 ## DALL-E pass
 
@@ -72,9 +72,9 @@ Yesse likes it. Converted to 384x216 and the 8 Sanctum colours (straight box res
 - **Floor problem:** DALL-E made the floor dark, and the receptors almost vanish on it (see the lanes check). Fix options: lighten the floor strip behind the receptors (about the bottom third) to BgLight like the pixel base (Claude's pick, art only), or give receptors a light backing in code (changes them in every area). Not decided.
 - **Clean up in Aseprite:** stray purple specks on the side walls and floor, the back wall cultists turned into soft blobs.
 - **The star changed** from eight points to a different star. Still an original design, fine to keep.
-- **Still one flat image.** Next step: pick the floor fix, then split it back into Walls, Floor and Props, with the sigil, crowd and flames layers on top. The native file is `sanctum-battle-dalle-native.png`.
+- **Still one flat image.** Next step: pick the floor fix, then split it back into Walls, Floor and Props, with the sigil, crowd and flames layers on top. The native file is `sanctum-battle-dalle-native.png`. (Done differently on December 5: the plate stayed one base sprite with the fires cut out on top. See In the game.)
 
-## Idea: flickering light (parked, December 2)
+## Idea: flickering light (December 2, option 2 built December 5)
 
 The DALL-E lighting is baked in. URP 2D lights and see-through glows break the 8-colour rule, so a flicker has to stay inside the palette. Three options, simple to most work:
 
@@ -88,7 +88,7 @@ Extra: flash the ritual circle's lines from AmberOrange to WarmGold on every bea
 
 ## Built in Unity (December 3)
 
-The battle background system is in code, for every area. Not compiled or played yet.
+The battle background system is in code, for every area. Committed December 5.
 
 - **`BattleBackgroundTheme`** (Data, ScriptableObject): a list of layers, back to front. Each layer has its frames and one animation: Static, Beat Loop (a frame every N beats), Beat Flash (second frame right after each beat) or Time Loop (fixed frame time). Plus an edge colour for the camera, since screen shake shows 1 or 2 pixels of it at the edge.
 - **`BattleBackground`** (Battle): builds one sprite per layer on the camera centre, snapped to the pixel grid, at sorting order -1000 and up, behind the lane backdrop, characters and receptors. Beat layers read the Conductor's song position, so they never drift and follow the Mayor's tempo change for free.
@@ -97,10 +97,21 @@ The battle background system is in code, for every area. Not compiled or played 
 - **Placeholder art:** the four December 2 pixel-base files are copied into `Art/Battle/Sanctum`. Overwrite them with the new art under the same names.
 - **Art rules:** every layer and frame is 384x216, transparent where empty. Animated parts get their own file with frames. No rotation in code: rotating pixel art off 90 degrees breaks the grid, and a 4-blade windmill turned a quarter looks the same, so the village windmill is 2 frames (+ and x).
 - **Lane backdrop:** the 62% dark lane panel still draws over the middle of the background. Turn it off in Settings to judge the art.
+- **Since December 7** a theme can also hold a **prefab** for parts with their own scripts. **RhythmRogue > Use Ritual Chamber As Sanctum Background** saved BattleScene's RitualChamber as a prefab on the Sanctum theme and removed it from the scene.
+
+## In the game (December 5 and 7)
+
+- **Ritual Chamber** in `Assets/RitualChamber/` (outside `_Project`):
+  - `RitualChamber_Base.png`: 384x216, 7 of the 8 Sanctum colours, 93% the same pixels as `sanctum-battle-dalle-native.png`, so the cleaned DALL-E plate.
+  - `Fires/`: 15 fires (two braziers, two lanterns, the altar, ten candles), each with 4 flame frames and 3 glow sizes (two circle candles have no glow), placed from `RitualChamber_Manifest.json`.
+  - `FireFlicker` loops each flame at 5 to 10 fps (set per fire on the prefab) and steps its glow between the sizes at random times. It runs on time, not on the beat, and uses `UnityEngine.Random` (visual only).
+  - **Tools > Ritual Chamber > Build In Scene** builds it from the manifest. `RitualChamberImporter` sets 32 PPU, Point and no compression for everything in that folder.
+- **The theme:** `Data/BattleBackgrounds/SanctumBattleBackground.asset` has an empty layer list and the `RitualChamber.prefab`. It is also BattleScene's default background.
+- **Not in:** the beat-synced sigil and crowd layers, and the ritual circle flash on the beat.
 
 ## Open
 
-- Compile, run the builder, play BattleScene, and check the layers line up and animate.
+- **Floor under the receptors:** still dark. The bottom third of the plate is 84% the two darkest colours, so the floor fix from the DALL-E result (lighter floor, or a receptor backing in code) wasn't done.
 - Check it with the real Sanctum enemies in front of it (Acolyte, Cultist, Zealot, High Priest).
 - Decide whether the lane backdrop goes away for good (the village mockup already drops it).
 

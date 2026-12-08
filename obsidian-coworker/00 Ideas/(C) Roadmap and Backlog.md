@@ -1,6 +1,6 @@
 # (C) Roadmap and Backlog
 
-> What is on the horizon. Pulled from past sessions and open PROTO tickets. Not committed work, a menu of what is next. Updated November 23, 2026.
+> What is on the horizon. Pulled from past sessions and open PROTO tickets. Not committed work, a menu of what is next. Updated December 8, 2026.
 
 ## Immediate
 
@@ -15,17 +15,17 @@
 
 ## Systems and content
 
-- **New area: Village**, the new start area before the Sanctum. Worked out November 30 (vibe, unlosable first fight, ramp, item pool, Candle8 palette, mockups): [[00 Ideas/(C) New Area - Village]].
-- ~~**Sanctum battle background**, a cult hall with a ritual circle on the floor.~~ Done December 5: [[00 Ideas/(C) Sanctum Battle Background]].
-- **Area transitions**, worked out December 7 (every area starts on its map, Note hits as the direction, a playable demo): [[00 Ideas/(C) Area Transitions]]. Built in Unity on December 8 together with area chaining (village to Sanctum), not tested yet.
+- **New area: Village**, the new start area before the Sanctum. Worked out November 30 (vibe, unlosable first fight, ramp, item pool, Candle8 palette, mockups): [[01 In Progress/(C) New Area - Village]]. Being built since December 7: start area, map, battle background, Wren and Bea are in. Not in yet: the Blacksmith, the Town Crier, the Mayor, the can't-lose rule and the village songs.
+- ~~**Sanctum battle background**, a cult hall with a ritual circle on the floor.~~ Done December 5: [[03 Done/(C) Sanctum Battle Background]].
+- **Area transitions**, worked out December 7 (every area starts on its map, Note hits as the direction, a playable demo): [[01 In Progress/(C) Area Transitions]]. Built in Unity on December 8 together with area chaining (village to Sanctum), not tested yet.
 - Assembly Definition files (planned, roughly a 20-minute task, add when recompile times start to hurt).
 - ~~`ReviveEnemy` on `IBattleContext` for the last-stand modifier.~~ Done with Last Stand, September 22.
-- More enemy types with distinct modifiers (Speed, Trick, Chaos). Mostly content, not code, since EnemyData already supports it. This is the fastest way to make map path choices feel meaningful, since right now most fights are the same enemy. Counter-Attack and Last Stand exist now (September).
+- More enemy types with distinct modifiers (Speed, Trick, Chaos). **Parked December 5:** [[08 Archive/(C) Enemy Modifiers - Speed Trick Chaos]]. Mostly content, not code, since EnemyData already supports it. This is the fastest way to make map path choices feel meaningful, since right now most fights are the same enemy. Counter-Attack and Last Stand exist now (September).
 - ~~Event nodes: risk/reward choices to break up the battle-to-battle cadence.~~ Done, 8 events.
 - ~~Shop node completion.~~ Done, working shop.
 - Tutorial, later in development, built fresh. The old onboarding was removed on November 30 because it wasn't polished (git history still has it).
 - Calibration screen (GDD prototype scope; JudgmentSystem already reads the offset from PlayerPrefs, so it mainly needs a tap-along UI).
-- Save system, needed for Continue Run and meta-progression.
+- Mid-run save, needed for Continue Run. The profile save (unlocks, achievements, stats) is built, November 30.
 - Meta-progression system (Score currency, unlockable relics / songs / pattern packs / cosmetics). Worked out November 30 as Isaac-style achievements and unlocks, possibly replacing the currency: [[01 In Progress/(C) Save Files, Achievements and Unlocks]].
 - Boss battles with unique mechanics (tempo changes, lane swaps, multi-phase, counter-attack survival phases).
 - Additional songs, pattern packs, music genres.

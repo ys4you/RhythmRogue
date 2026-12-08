@@ -9,6 +9,7 @@ This vault lives inside the repo (`obsidian-coworker/`), so any Claude that can 
 - **Claude Code** started in the repo or in the vault folder picks up the context automatically: the repo-root `CLAUDE.md` pulls in this vault's `CLAUDE.md`. It can run git and read the code directly.
 - **The Claude app with your computer linked** reaches the repo through the linked folder and can run git there too.
 - **The old setup (March to September)** was Claude Desktop with the Filesystem MCP tools only, no git. The tips in [[04 System/(C) Architecture and Conventions]] still apply when using those tools.
+
 ## Audio analysis (Claude's bash)
 
 Claude's own bash environment has `ffprobe`, `ffmpeg`, and `librosa` available (`pip install librosa --break-system-packages`). Claude can analyze uploaded `.mp3` files from `/mnt/user-data/uploads/` directly. This is the preferred path for audio work such as tempo and onset analysis for beatmaps. Seven synthwave battle tracks were analyzed this way and assigned per enemy.
@@ -19,6 +20,7 @@ Claude's own bash environment has `ffprobe`, `ffmpeg`, and `librosa` available (
 - `Tools/beat_analyzer.py` analyzes a song: `python Tools/beat_analyzer.py song.ogg`.
 - `Editor/BeatMapImporter.cs` imports the JSON into a `SongBeatMap` asset in Unity.
 - With Nix: `nix develop` gives a shell with Python, librosa and ffmpeg. `nix run .#beat-analyzer -- song.ogg` and `nix run .#beatmap-generator -- <args>` run the scripts directly.
+
 ## GitHub to Discord webhook
 
 - Configured with a `/github` suffix on the Discord webhook URL (`https://discord.com/api/webhooks/<id>/<token>/github`).
@@ -34,6 +36,7 @@ Claude's own bash environment has `ffprobe`, `ffmpeg`, and `librosa` available (
 ## GitHub repo to Claude Project sync
 
 Obsolete: Claude now reads the repo directly. (In April, syncing the repo into a Claude Project hung for 30-plus minutes; pasting files into chat was the workaround.)
+
 ## Task tracking
 
 Everything lives in this vault (decided November 23, 2026): the active update's checklist in `01 In Progress`, the backlog in `00 Ideas`, bugs and feedback in `02 Playtesting`. Notion is no longer used. The PROTO-xxx numbers in older notes came from the old Notion board.
@@ -47,6 +50,7 @@ In Unity, **RhythmRogue > Build Playtest** (`Editor/PlaytestBuilder.cs`) makes a
 ## Session start check (Claude Code)
 
 `.claude/settings.json` runs `.claude/hooks/vault-check.sh` when a Claude Code session starts in the repo. If the vault's **Last documented commit** is behind `git log`, or there are uncommitted changes under `Assets`, it tells Claude to offer the session-wrap skill. It prints nothing when the vault is up to date. Runs under Git Bash on Windows.
+
 ## Discord playtest server
 
 A community server for the game with playtesters: roles, a bug report forum, a feedback template, a session-notes template, and drafted server rules covering conduct, bug report standards, and playtest build redistribution. Copy bug reports and feedback from Discord into `02 Playtesting` so everything is in one place.

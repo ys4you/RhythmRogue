@@ -1,6 +1,6 @@
 # (C) Save Files, Achievements and Unlocks
 
-> Idea from Yesse, November 30, 2026. Status: unlockables and achievements built November 30, not yet compiled or played in Unity. Slot was Update 2; Yesse pulled unlockables forward (see [[04 System/(C) Decision Log]]).
+> Idea from Yesse, November 30, 2026. Status: unlockables and achievements built November 30. They compile, and the menu, First Blood and Flawless have been seen working in play mode; not played in full runs yet. Slot was Update 2; Yesse pulled unlockables forward (see [[04 System/(C) Decision Log]]).
 
 ## The idea
 
@@ -91,7 +91,7 @@ Ship the next playtest build with nothing locked if you want results comparable 
 
 1. Isaac model (no currency) replaces the Score currency? Claude's pick: yes.
 2. The first version saves the profile only, and Continue Run is a separate task? Claude's pick: yes.
-3. Stays in Update 2, after the December 13 playtest? Claude's pick: yes.
+3. ~~Stays in Update 2, after the December 13 playtest? Claude's pick: yes.~~ Settled November 30: pulled forward and built, and the December 13 date was dropped (see [[04 System/(C) Decision Log]]).
 
 ## Player panel (2026-11-30)
 

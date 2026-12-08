@@ -75,7 +75,7 @@ Prime directive: keep this project moving toward a content-complete v1.0 on Stea
 5. Improve based on what they find
 6. Repeat
 
-This is a loop, not a straight line. Ideas start in `00 Ideas`, move to `01 In Progress` while being worked out and implemented, go to `02 Playtesting` for feedback and iteration, and land in `03 Done` once locked in.
+This is a loop, not a straight line. Ideas start in `00 Ideas`, move to `01 In Progress` while being worked out and implemented, and land in `03 Done` once they're built in the game, playtested or not. Feedback and iteration go in `02 Playtesting`.
 
 
 ## Key People
@@ -94,13 +94,14 @@ obsidian-coworker/
 ├── 01 In Progress       ← The active update and its scope anchor
 ├── 02 Playtesting       ← Playtest reports, known bugs, the test plan
 │   └── Templates        ← Playtest forms (solo and in person)
-├── 03 Done              ← Shipped systems, locked in
+├── 03 Done              ← Built in the game, playtested or not
 ├── 04 System            ← Overview, architecture, decision log, art scope, tools
 │   └── Codebase         ← How the live code works (codebase map, battle flow, charting)
-├── 05 Skills            ← session-wrap, weekly-update, pixel-art-conversion
+├── 05 Skills            ← session-wrap, weekly-update, pixel-art-conversion, player-panel, png-to-aseprite
 ├── 06 Attachments       ← Images, screenshots, reference docs
-└── 07 Iteration Logs    ← Session history, audits, weekly reviews
-    └── Dev Logs         ← Detailed session handoff logs (June 2026)
+├── 07 Iteration Logs    ← Session history, audits, weekly reviews
+│   └── Dev Logs         ← Detailed session handoff logs (June 2026)
+└── 08 Archive           ← Parked and outdated notes
 ```
 
 
@@ -117,14 +118,16 @@ obsidian-coworker/
 
 ## Current Status
 
-> **Last updated:** November 30, 2026
-> **Last documented commit:** `d0666d5` (November 30, Add achievements, unlockables menu and locked Hard difficulty)
+> **Last updated:** December 8, 2026
+> **Last documented commit:** `26e8cc1` (December 8, Add village enemies Wren and Bea the Baker, Note hits transition into the Sanctum, shared key map node icons)
 
-**Where the game is:** a complete, playable roguelike loop. One area (Sanctum) with four enemies (Acolyte, Cultist, Zealot, and the High Priest boss), 9 relics, 8 events, shop, rest and economy. Two enemy modifiers are live: Counter-Attack on the Cultist and Last Stand on the High Priest. Unlockable relics and events, 14 achievements, an Unlockables menu, and Hard locked behind beating the High Priest (November 30; compiles, not yet played in full runs). The onboarding was removed November 30; a new tutorial comes later. No second area yet. Full list: [[03 Done/(C) Shipped Systems]].
+**Where the game is:** a complete, playable roguelike loop over two areas. Every run starts in the village (spiral map with the windmill, Village Square battle background) and moves on to the Sanctum (Acolyte, Cultist, Zealot and the High Priest, Ritual Chamber battle background) through the Note hits area transition. The village has two enemies of its own, Wren the Busker and Bea the Baker, both on borrowed Sanctum songs. Its elites and boss are still Sanctum stand-ins, so the High Priest is the boss of both areas. Wren's "can't lose" rule isn't built: he can beat you like any other enemy. Each enemy has its own chart style (21 pattern fragments since December 5). 9 relics, 8 events, shop, rest and economy. Two enemy modifiers: Counter-Attack on the Cultist and Last Stand on the High Priest. Unlockable relics and events, 14 achievements, an Unlockables menu, and Hard locked behind beating the High Priest. The onboarding was removed November 30; a new tutorial comes later. Nothing since November 30 has been played in a full run. The area transition was played through the `nextarea` console command on December 8 ("correct-ish, not 100% yet"). Full list: [[03 Done/(C) Shipped Systems]].
 
-**What playtesters said in June:** two testers, both would play again (Wendy rated it 4/5). Both hit a difficulty wall at the second enemy, ignored the enemy side and the guard, and didn't understand relics. You answered with a difficulty rework and onboarding (June 14 to 21, onboarding removed November 30), then the character system (July) and both modifiers (September). **Nobody has tested any of that yet.** Details: [[02 Playtesting/(C) Known Bugs and Playtest Plan]].
+**What playtesters said in June:** two testers, both would play again (Wendy rated it 4/5). Both hit a difficulty wall at the second enemy, ignored the enemy side and the guard, and didn't understand relics. You answered with a difficulty rework and onboarding (June 14 to 21, onboarding removed November 30), then the character system (July) and both modifiers (September). **Nobody has tested any of that yet,** or any of the December work (village, spiral map, area chaining). Details: [[02 Playtesting/(C) Known Bugs and Playtest Plan]].
 
 **Next playtest:** not scheduled yet. December 13 was only a placeholder.
+
+**Since November 30** the work went into Update 2 content (the village, the map, area chaining). Task 1 below still hasn't happened, and a full run is now the village plus the Sanctum.
 
 **Next tasks, one evening each:**
 1. Open Unity, confirm it compiles, and play 3 full runs as if you'd never seen the game. Copy the solo form to `02 Playtesting/<date>_self.md` and fill it in, with the seed of each run. Note which achievements pop and whether any feel too easy. Don't fix anything yet.
@@ -132,10 +135,11 @@ obsidian-coworker/
 3. When you have testers lined up, run **RhythmRogue > Build Playtest** and send the zip plus the solo form to 2 or 3 testers. Ask Wendy again.
 4. Put the returned forms in `02 Playtesting` and say "wrap up".
 
-**Active scope:** [[01 In Progress/(C) Update 1 - Variety and Encounters]]. Also active: [[01 In Progress/(C) Save Files, Achievements and Unlocks]].
+**Active scope:** [[01 In Progress/(C) Update 1 - Variety and Encounters]]. Also active: [[01 In Progress/(C) Save Files, Achievements and Unlocks]], [[01 In Progress/(C) New Area - Village]] and [[01 In Progress/(C) Area Transitions]].
 
 **Where things are:**
 - Reference: [[04 System/(C) Project Overview]], [[04 System/(C) Architecture and Conventions]], [[04 System/(C) Decision Log]], [[04 System/(C) Tools and Resources]]
 - Code: [[04 System/Codebase/(C) Codebase Map]], [[04 System/Codebase/(C) Battle Flow]], [[04 System/Codebase/(C) Chart Generation]]
+- Built in December: [[03 Done/(C) Map Redesign - Spiral Map]], [[03 Done/(C) Sanctum Battle Background]]
 - Backlog: [[00 Ideas/(C) Roadmap and Backlog]]
 - History: [[07 Iteration Logs/(C) Session History]]

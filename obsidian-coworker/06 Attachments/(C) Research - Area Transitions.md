@@ -1,6 +1,6 @@
 # (C) Research - Area Transitions
 
-> Research report from December 7, 2026: how NES games, retro-style games, roguelites and rhythm games move the player into the next part of the game, and what fits RhythmRogue. Used for [[00 Ideas/(C) Area Transitions]]. The numbers in brackets point to the sources at the bottom.
+> Research report from December 7, 2026: how NES games, retro-style games, roguelites and rhythm games move the player into the next part of the game, and what fits RhythmRogue. Used for [[01 In Progress/(C) Area Transitions]]. The numbers in brackets point to the sources at the bottom.
 
 ## Summary
 

@@ -1,6 +1,6 @@
 # (C) Update 1 - Variety and Encounters
 
-> The active update and the scope anchor. If work drifts, come back here. Spine chosen July 1, 2026, re-planned September 22, updated November 23.
+> The active update and the scope anchor. If work drifts, come back here. Spine chosen July 1, 2026, re-planned September 22, updated November 23 and December 8.
 
 ## Goal (definition of done)
 
@@ -14,8 +14,8 @@ Two consecutive runs feel meaningfully different from each other: enemies that b
 - [ ] **Play it yourself.** First thing back: open Unity, confirm it compiles, play 3 full runs. See [[02 Playtesting/(C) Known Bugs and Playtest Plan]].
 - [ ] **External playtest round 2.** Not scheduled yet. 2 to 3 testers on a build from **RhythmRogue > Build Playtest**. Main question: is the early difficulty wall gone?
 - [x] **Enemy chart signatures and pattern rework** (December 5): each enemy leans toward its own pattern families, and the library grew from 14 to 21 fragments. See [[04 System/Codebase/(C) Chart Generation]].
-- [ ] **Lane mirror** (the "Trick" enemy). **Rethink first (December 5):** the assembler already mirrors every fragment at random, so mirroring a generated chart at assembly time is invisible to the player. The Trick needs something the player can see, like a mid-song lane swap with a clear warning.
-- [ ] **Decide:** ship Update 1, or add a Speed enemy (pure config: a fast, dense song) first.
+- [ ] **Lane mirror** (the "Trick" enemy). **Rethink first (December 5):** the assembler already mirrors every fragment at random, so mirroring a generated chart at assembly time is invisible to the player. The Trick needs something the player can see, like a mid-song lane swap with a clear warning. **Parked December 5** with Speed and Chaos: [[08 Archive/(C) Enemy Modifiers - Speed Trick Chaos]].
+- [ ] **Decide:** ship Update 1, or add a Speed enemy (pure config: a fast, dense song) first. (The Speed enemy is parked too, December 5.)
 
 Neither modifier has been played by anyone but you yet.
 

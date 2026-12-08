@@ -22,14 +22,14 @@ Sometimes
 Lettertype was hard to read. 
 
 
-## 1. OBSERVE (while they play — stay quiet, just watch)
+## 1. OBSERVE (while they play: stay quiet, just watch)
 
 > Note what they DO, not what they say. This is the most valuable section.
 
 **On the beat or flailing?**
 - 
 
-**Eyes — did they ever look at the enemy highway (right side)?**
+**Eyes: did they ever look at the enemy highway (right side)?**
 - Yes, they did. 
 
 **Moments they hesitated / looked lost (where, doing what):**
@@ -44,7 +44,7 @@ Lettertype was hard to read.
 **Shop + currency behaviour (walked past / bought instantly / agonised):**
 - Walked passed shop, wrather healed thereselfs 
 
-**Difficulty spikes — where did their body language or miss-rate change?**
+**Difficulty spikes: where did their body language or miss-rate change?**
 - The game was A little hard 
 
 **Any bug they hit but did NOT mention:**
@@ -58,7 +58,7 @@ Lettertype was hard to read.
 
 ---
 
-## 2. DURING (sparingly — neutral prompts, then shut up)
+## 2. DURING (sparingly: neutral prompts, then shut up)
 
 > Only when it won't disrupt. Never lead the answer.
 
@@ -72,7 +72,7 @@ Lettertype was hard to read.
 **"Did that feel fair?"** (after a reacted-to Miss)
 - misses get know to late. It distracts me 
 
-**"What do you think that does?"** (point at enemy highway / relic / icon — do NOT explain after)
+**"What do you think that does?"** (point at enemy highway / relic / icon: do NOT explain after)
 -  The enemies try to kill me. He is better at the beats then me. It does not kill me. He just exists. while I try to kill him. 
 
 **Other things they said unprompted:**
@@ -80,7 +80,7 @@ Lettertype was hard to read.
 
 ---
 
-## 3. AFTER (debrief — broad first, then specific)
+## 3. AFTER (debrief: broad first, then specific)
 
 ### Open (let them talk first, don't lead)
 
@@ -103,7 +103,7 @@ Lettertype was hard to read.
 
 ### Targeted (the real unknowns)
 
-**How did the difficulty feel? (too easy / right / too hard — and WHERE it changed)**
+**How did the difficulty feel? (too easy / right / too hard, and WHERE it changed)**
 - acryle: right 
 - zealot: to fast, hard. 
 - high priest: to fast, hard;
@@ -112,7 +112,7 @@ Lettertype was hard to read.
 **Did the hits feel fair? Any time you were sure you hit but it didn't count?**
 - Did not notice, probably right but just felt weird. For sliders- If I hitted the slider later there was no idication it did hit or not. 
 
-**What did you think was happening on the right side of the screen?** (enemy highway — neutral)
+**What did you think was happening on the right side of the screen?** (enemy highway: neutral)
 - Feels like a watcher, he protects the boss, he might as wel be not there 
 
 **Did you have enough Beats? Did the shop feel worth it?**

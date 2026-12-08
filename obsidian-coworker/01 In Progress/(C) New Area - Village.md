@@ -1,6 +1,6 @@
 # (C) New Area - Village
 
-> Idea, not started. Worked out with Yesse on November 30, 2026, through brainstorming, player panel checks and mockups. Not scheduled yet.
+> Worked out with Yesse on November 30, 2026, through brainstorming, player panel checks and mockups. Being built since December 7: the village is the start area of every run, with its map, battle background, Wren the Busker and Bea the Baker. The rest of the roster isn't in yet (see Enemy roster). Not played in full runs yet.
 
 ## Why
 
@@ -16,7 +16,7 @@ The Sanctum is full of cultists, which isn't a friendly first impression. The bi
 - **Ramp:** 4 or 5 nodes that get steadily harder, up to where the Sanctum starts. Use a low `DifficultyCurve` area band.
 - **Good play means clearing faster, not harder enemies.** Give clean or fast clears a small reward, or skill means nothing in a roguelike.
 - **Its own enemies,** not recolored Sanctum enemies.
-- **Item pool:** simple common relics that each do one obvious thing (Perfect Lens, Power Chord, Combo Crown, Rhythm Heart fit). A pick of 3 before leaving the village. Rare and synergy relics start in the Sanctum. One guaranteed shop node.
+- **Item pool:** simple common relics that each do one obvious thing (Perfect Lens, Power Chord, Combo Crown, Rhythm Heart fit; of those only Power Chord is still a relic in the game). A pick of 3 before leaving the village. Rare and synergy relics start in the Sanctum. One guaranteed shop node.
 - **Boss:** needs a big, showy moment, since the area has to carry itself.
 
 ## Art
@@ -77,6 +77,8 @@ Only split the houses into separate sprites if the village layout should change 
 
 One ScriptableObject per area lists its layers and their sort order, matching the existing rules (config in ScriptableObjects, visuals built in code). The Sanctum and later areas use the same setup.
 
+**In the game (December 7):** `VillageBattleBackground` has three layers, Back, Sails and Front (`Art/Battle/Village`), all static for now, so the sails don't turn on the beat yet. Rotation in code was dropped on December 3, since rotating pixel art breaks the grid: the windmill gets 2 frames (+ and x) instead. See [[03 Done/(C) Sanctum Battle Background]].
+
 ## Layout issues found while mocking up
 
 These come from the real positions in `BattleScene` and `BattleUI.cs`, so they affect the Sanctum too:
@@ -90,17 +92,17 @@ These come from the real positions in `BattleScene` and `BattleUI.cs`, so they a
 ## Related ideas from the same session (parked)
 
 - **Area choice after a boss** (Shogun Showdown, Isaac's alt floors): a casual path and a high risk, high reward path. Smallest version: the risky path is a variant of an existing area (darker palette, higher band, modifiers, better rewards). Plan for an area pointing to more than one next area; build the content later.
-- **Area transitions:** worked out December 7 in [[00 Ideas/(C) Area Transitions]], replacing the plan of a title card and a palette fade.
+- **Area transitions:** worked out December 7 in [[01 In Progress/(C) Area Transitions]], replacing the plan of a title card and a palette fade.
 - **Random palettes** (like Minecraft's splash text): main menu only, never in gameplay, because players read note colors.
 - **Other area ideas:** Catacombs, Bell Tower, Drowned Chapel, Pilgrim's Road, Void Altar.
 
 ## Open questions
 
 - The rival is Wren the Busker, a street musician. Still open: personality and final look.
-- The village enemy roster and boss.
+- The rest of the village roster and the boss (only Wren and Bea are in).
 - Which three relics go in the opening pick.
 - The reward for a clean or fast clear.
-- How the unlosable first fight works: today a fight is lost when the song ends with the enemy alive (`OnSongEnded`), so it needs its own rule or very low enemy HP.
+- How the unlosable first fight works: today a fight is lost when the song ends with the enemy alive (`OnSongEnded`), so it needs its own rule or very low enemy HP. Not built yet (December 8).
 
 ## Player panel (November 30)
 
@@ -126,6 +128,8 @@ Suggested by the panel, not decided. Every fight adds one new thing; enemies are
 | Elite | The Town Crier | Watching the enemy side: he calls, you answer | New modifier |
 | Boss | The Mayor (owns the windmill) | Phase 2: the windmill and the song speed up | Mid-song BPM change and a Last Stand style chart splice |
 
+**In the game today (December 8):** only Wren and Bea, in `BasicEnemies_Village`. The village's elite and boss pools are still the Sanctum's (`BasicEnemies_Sanctum` and `BossEnemies_Sanctum`), so village elites are Sanctum enemies and the village boss is the High Priest. The Blacksmith, the Town Crier, the Mayor and the can't-lose rule aren't built.
+
 - **Boss:** the panel suggested the Miller; he and the Mayor are combined into one boss, the Mayor, who owns the windmill.
 - **Sprite sizes:** the Busker, Baker, Blacksmith and Town Crier are 32x32; the Mayor, as a boss, is 48x48. See [[04 System/(C) Character Art Scope]].
 - **Verdict:** Build the Busker, Baker, Blacksmith and Mayor. Tweak first on the Town Crier (needs a new modifier).
@@ -144,6 +148,7 @@ The first village enemy and the friendly rival. A young street musician: friendl
 - **Feature guide:** the DALL-E "upgrade" shows what to add (eyes and smile, hat band, cream sleeves, belt buckle, knee patch, boot highlights). Shrunk to 32x32 it loses those details, because DALL-E draws him about 49 pixels tall, so they need to be placed by hand.
 - **Poses:** idle plus left, right, up and down. Every pose is the idle plus one change (arms, head, lute, a lean of at most 2 pixels); the boots stay on the same pixels so any pose can follow any other. Draw all four sides: flipping turns him away from the player and swaps his lute hand.
 - **If poses come from DALL-E:** generate large from the first concept, then shrink every pose with the same scale as the idle, feet on the bottom row, and the same 8-color lock. `pixelify.py` crops each image on its own, which would shift him between poses.
+- **In the game (December 8):** sprite `Art/Enemies/wren.png`, EnemyData `SCO/Enemy/Enemies_data/Wren.asset` ("Wren the Busker"), in `BasicEnemies_Village` at weight 1. `minDepthT` 0, so he can take the opener. Chart leans on `pulse` and `walk` (x2 each), with a lower difficulty (-0.1) and HP (x0.8) flavour. Song is a stand-in: `stellar_saga` (the Acolyte's), bpmModifier 0.8. **No can't-lose rule yet:** he has no modifier, so you can lose to him like any other enemy.
 
 ![[wren-idle-32-big.png]]
 ![[wren-concept-dalle.png]]
@@ -159,7 +164,7 @@ The second village enemy; teaches hold notes. A young village baker girl: warm a
 - **Headscarf:** DALL-E dropped it. If wanted, add it by hand: one row of `#9a5552` with a `#42333c` line above and below.
 - **Rolling pin:** stays `#cd8769`. In the final sprite, give it a clear rolling-pin silhouette: a thick body with a thin handle at each end and a dark outline, so it doesn't blend into her hand.
 - **Plan:** Yesse makes the final version in Aseprite, like Wren.
-- **In the game (December 8):** final sprite `Art/Enemies/baker.png` (source `baker.aseprite` in the art folder, split into layers), EnemyData `SCO/Enemy/Enemies_data/Baker.asset` ("Bea the Baker"), in `BasicEnemies_Village` next to Wren at weight 1. Chart leans on the `hold` family (x3) and `pulse` (x1.5). `minDepthT` 0.25 keeps her out of the opener, so fight 1 is always Wren and her hold fragments (difficulty 2) can unlock. Song is a stand-in: `neuro_synth` (the Cultist's), bpmModifier 0.8.
+- **In the game (December 8):** final sprite `Art/Enemies/baker.png` (source `baker.aseprite`, split into layers; it isn't in the repo), EnemyData `SCO/Enemy/Enemies_data/Baker.asset` ("Bea the Baker"), in `BasicEnemies_Village` next to Wren at weight 1. Chart leans on the `hold` family (x3) and `pulse` (x1.5). `minDepthT` 0.25 keeps her out of the opener, so fight 1 is always Wren and her hold fragments (difficulty 2) can unlock. Song is a stand-in: `neuro_synth` (the Cultist's), bpmModifier 0.8.
 
 ![[baker-concept-32-big.png]]
 ![[baker-concept-dalle.png]]

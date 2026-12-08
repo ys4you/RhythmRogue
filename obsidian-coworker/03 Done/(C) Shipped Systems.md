@@ -1,6 +1,6 @@
 # (C) Shipped Systems
 
-> What is built and working, organized by area. Written June 29, 2026. Updated November 30 with everything since, in the last section.
+> What is built and working, organized by area. Written June 29, 2026. Updated November 30 and December 8 with everything since, in the last two sections. Built means in the game; most of it has not been played in a full run or by a tester yet, and each entry says so.
 
 ## Core rhythm engine
 
@@ -18,7 +18,7 @@
 
 ## Game flow and scenes
 
-- FSM game flow across nine scenes (MainMenu, Map, Battle, Rest, Shop, Event, Reward, Summary, plus the ChartGym test scene). Full loop is wired: MainMenu -> Map -> Battle -> Reward -> Map -> Boss -> Summary.
+- FSM game flow across nine scenes (MainMenu, Map, Battle, Rest, Shop, Event, Reward, Summary, plus the ChartGym test scene). Full loop is wired: MainMenu -> Map -> Battle -> Reward -> Map -> Boss -> Summary. Since December 8 a boss win in an area with a next area plays the area transition into that area's map instead: village Map -> village Boss -> Note hits -> Sanctum Map -> Sanctum Boss -> Summary.
 
 ## Enemy systems
 
@@ -31,7 +31,7 @@
 
 - **Relic system:** `RelicData` (SO per relic), `RelicEffect` (enum of modifier types), `RelicPool` (weighted random by rarity), `RelicApplier` (aggregates active relics into modifier values). BattleManager calls `RelicApplier.ComputeModifiers()` at start and feeds values to JudgmentSystem, DamagePipeline, ComboSystem.
 - **RewardPickScreen:** code-generated reward pick UI with relic cards.
-- Starter relics referenced: Perfect Lens (wider window), Power Chord, Combo Crown, Rhythm Heart.
+- Starter relics referenced in April: Perfect Lens (wider window), Power Chord, Combo Crown, Rhythm Heart. Only Power Chord is still a relic. The 9 today: Bass Boost, Fever Pitch, Gold Record, Golden Touch, Groove Goggles, Power Chord, Second Wind, Soft Rock and Sound Barrier.
 - Shop node with Beats currency, working (confirmed September 22). 9 relics as of September.
 
 ## Chart generation
@@ -54,7 +54,7 @@ Pipeline (confirmed against live code, see [[04 System/Codebase/(C) Chart Genera
 
 ## Editor tooling
 
-- `StarterChartGenerator` editor tool (note: an older variant tied to `PatternData` may be flagged for deletion, see chart generation uncertainty above).
+- `StarterPatternGenerator` and `StarterShapeGenerator` make the starter assets for the two charting families. There is no `StarterChartGenerator` in the code today.
 - `SpriteImportDefaults` editor script auto-sets Point filter and no compression on imported sprites.
 
 ## Added since June 29 (plus June work this note missed)
@@ -72,3 +72,13 @@ Pipeline (confirmed against live code, see [[04 System/Codebase/(C) Chart Genera
 - **Unlockables and profile save** (November 30): relics, events and unlock flags can start locked, and the pools skip locked items. Unlocks, achievements and lifetime stats save to `profile.json` with a backup. `unlock` console command and a **Validate Unlock Ids** menu.
 - **Achievements** (November 30): 14 achievements, and every locked item is unlocked by one. Fight tracking for perfect choruses, clean counter-attacks, guard blocks and boss revives. A toast on completion, an Unlockables screen on the main menu, and Hard locked behind beating the High Priest. `achievement` console command and a **Create Starter Achievements** menu. Details: [[01 In Progress/(C) Save Files, Achievements and Unlocks]].
 - **Dev cheat panel on F9** (November 30): F10 opens the menu bar on Linux.
+
+## Added since November 30
+
+- **Unlock Manager and Event Builder** (November 30): **RhythmRogue > Unlock Manager** is a UI Toolkit dashboard (Overview, Content, Achievements and Save tabs). **RhythmRogue > Event Builder** creates events from templates and edits their choices and effects, with a live preview. Also fixed: the Hollow Choir id and the Mirror Pool title; Flawless now needs an elite fight.
+- **Spiral map** (December 1 and 2, village December 7, icons December 8): one track that winds in to the boss, a beat pulse on the map tempo, a camera that follows the player and a whole-map view (Z). Each area has its own `MapTheme` (`Area.mapTheme`). Node icons are one shared set of grey keys that each area colours. Not played in full runs yet. See [[03 Done/(C) Map Redesign - Spiral Map]].
+- **Battle backgrounds per area** (December 3 to 7): `Area.battleBackground` picks a `BattleBackgroundTheme` (layers plus an optional prefab). The Sanctum uses the Ritual Chamber (the cleaned DALL-E plate with 15 flickering fires), the village the Village Square (3 static layers). See [[03 Done/(C) Sanctum Battle Background]].
+- **Enemy chart signatures** (December 5): `EnemyData.patternBias` gives each enemy its own pattern families, and the library grew from 14 to 21 fragments. See [[04 System/Codebase/(C) Chart Generation]].
+- **Lane backdrop sync** (December 5): a Sync button in Settings copies the player side's backdrop to the enemy side.
+- **The village** (December 7 and 8): the start area of every run, with its own difficulty band, map and battle background, and two enemies, Wren the Busker and Bea the Baker. Its elites and boss are still the Sanctum pools, and Wren's "can't lose" rule isn't built. See [[01 In Progress/(C) New Area - Village]].
+- **Area chaining and the Note hits transition** (December 8): `Area.nextAreas` (first entry used), the village leads into the Sanctum, a boss win with a next area heals to full and plays the transition (`AreaTransition`, `NoteHitsEffect`, `TransitionCapture`, `BattleTransitionHandoff`). `nextarea` console command to test it. Played once by Yesse, not in a full run. See [[01 In Progress/(C) Area Transitions]].

@@ -1,6 +1,6 @@
 # (C) Known Bugs and Playtest Plan
 
-> What playtesters found, what was done about it, and the plan for the next round. Updated November 23, 2026.
+> What playtesters found, what was done about it, and the plan for the next round. Updated December 8, 2026.
 
 ## Playtests so far
 
@@ -30,7 +30,13 @@ Session logs from the fixes in between: [[07 Iteration Logs/Dev Logs/2026-06-08_
 | Didn't realise a map path can't be undone | Wendy | No commit addresses it | No |
 | Rest didn't heal to full (frustrating) | P1 | Design choice, unchanged | n/a |
 
-**Known blocking bugs right now:** none on record. The game hasn't been played since June, so treat that as unknown until you play it.
+**Known blocking bugs right now:** none on record. Nobody has played a full run since June, so treat that as unknown until you play it.
+
+## Known issues (found in the code, not by testers)
+
+- **Sanctum Cleared pops at the village boss.** Its condition is "win any boss fight", and the village boss is the High Priest stand-in, so Sanctum Cleared (and with it Hard) unlocks after the first area. The same goes for Not Today, Before the Final Chorus and Unarmed. Once the Mayor exists they would pop on him instead.
+- **The High Priest is fought twice per run** (village boss and Sanctum boss) until the village has its own boss.
+- **The first map node overlaps the player's hat** at the map entrance (26 px apart, the player is 32 px tall). See [[03 Done/(C) Map Redesign - Spiral Map]].
 
 ## Next round
 
@@ -43,10 +49,12 @@ Session logs from the fixes in between: [[07 Iteration Logs/Dev Logs/2026-06-08_
    - With no onboarding, do players notice the enemy side and the guard?
    - Do they know what their relics do?
    - Do the Cultist's counter-attack and the High Priest's last stand read as the enemy fighting back?
+   - Does the village's ramp get them past the old wall at enemy 2? More questions in [[01 In Progress/(C) New Area - Village]].
 
 ## Build and distribution
 
 In Unity, run **RhythmRogue > Build Playtest**. It makes a Windows development build (so testers get F8 bug reports from `PlaytestReporter`), names it after the version, date and commit, adds a `BUILD.txt` with tester instructions, zips it, and opens the folder. Send the zip with the solo form, and ask testers to copy the build name into the form's Build version field. It warns you first if there are uncommitted changes, since that build can't be traced to a commit.
+
 ## Architecture notes
 
 - The death latch in `HealthComponent` is what caused the restart bug. Last Stand (Sept 22) now revives through a controlled path on top of it, so any change to the latch should be tested against both.

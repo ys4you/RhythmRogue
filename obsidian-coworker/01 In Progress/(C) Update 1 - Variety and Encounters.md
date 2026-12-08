@@ -25,7 +25,7 @@ Reordered November 23. The September plan was lane mirror, then playtest. But bo
 
 ## Moved to Update 2
 
-- Second area and area chaining (a boss win currently ends the run).
+- Second area and area chaining (a boss win currently ends the run). Chaining built December 8 (village to Sanctum, with the Note hits transition), not tested yet.
 - Boss mechanics beyond Last Stand (tempo change, lane swap, multi-phase).
 - ~~Save system plus meta-progression, built together.~~ Pulled forward and built November 30: [[01 In Progress/(C) Save Files, Achievements and Unlocks]].
 

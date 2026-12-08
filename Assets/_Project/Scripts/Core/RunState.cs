@@ -39,8 +39,15 @@ namespace RhythmRogue.Core
 
         /// <summary>Optional area chosen at run start. When set, MapScreen builds the map from this
         /// instead of its own serialized default. Null for a normal run. Set by the launcher before
-        /// StartNewRun; cleared by EndRun so the next run returns to the default area.</summary>
+        /// StartNewRun, and by EnterNextArea when the run moves on; cleared by EndRun so the next run
+        /// returns to the default area.</summary>
         [System.NonSerialized] public Area SelectedArea;
+
+        /// <summary>How many times the run has moved on to a next area. 0 in the first area. Seeds each area's map.</summary>
+        [System.NonSerialized] public int AreaIndex;
+
+        /// <summary>True from a boss win that moves the run on until MapScreen has built the new area's map.</summary>
+        [System.NonSerialized] public bool EnteringNextArea;
 
         /// <summary>Run-level forgiveness tier (chosen at run start). Defaults to Normal.</summary>
         [System.NonSerialized] public DifficultyTier Tier = DifficultyTier.Normal;
@@ -85,9 +92,30 @@ namespace RhythmRogue.Core
             ActiveRelics = new List<RelicData>();
             LastBattleWasElite = false;
             ShopPurchasesThisRun = 0;
+            AreaIndex = 0;
+            EnteringNextArea = false;
             Currency = Economy != null ? Economy.StartingCurrency : 0;
 
             GameLog.Info($"[RunState] New run started. Seed: {Seed} Currency: {Currency}");
+        }
+
+        /// <summary>
+        /// Moves the run on to <paramref name="next"/> after a boss win. Relics, HP, currency and stats
+        /// carry over; the map scene then builds the new area's map instead of starting a new run.
+        /// </summary>
+        public void EnterNextArea(Area next)
+        {
+            if (next == null) return;
+            SelectedArea = next;
+            CurrentArea = next;
+            AreaIndex++;
+            EnteringNextArea = true;
+            MapData = null;
+            SelectedNode = null;
+            SelectedChart = null;
+            CurrentNodeId = -1;
+            LastBattleWasElite = false;
+            GameLog.Info($"[RunState] Moving on to area {AreaIndex + 1}: {next.areaName}");
         }
 
         public void RecordBattleResult(bool won, int score, float accuracy, int maxCombo)

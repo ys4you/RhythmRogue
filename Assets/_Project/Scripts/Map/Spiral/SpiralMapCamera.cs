@@ -49,6 +49,19 @@ namespace RhythmRogue.Map
         /// <summary>Show the whole map, or go back to following the player.</summary>
         public void SetOverview(bool on) => _overview = on;
 
+        /// <summary>While true the camera stays on the whole map. The area transition holds it there until it hands over.</summary>
+        public static bool HoldWholeMap { get; set; }
+
+        /// <summary>True once the camera sits on its widest zoom level.</summary>
+        public bool IsShowingWholeMap => _started && _zoomLevels != null && _level == _zoomLevels.Length - 1;
+
+        /// <summary>Map pixels the widest zoom level shows.</summary>
+        public Vector2Int WholeMapResolution =>
+            _zoomLevels != null && _zoomLevels.Length > 0 ? _zoomLevels[_zoomLevels.Length - 1] : new Vector2Int(960, 540);
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => HoldWholeMap = false;
+
         private void Awake()
         {
             _camera = GetComponent<Camera>();
@@ -67,7 +80,7 @@ namespace RhythmRogue.Map
             }
 
             ReadToggle();
-            bool wide = _overview || Time.unscaledTime < _introEnd;
+            bool wide = _overview || HoldWholeMap || Time.unscaledTime < _introEnd;
             Vector2 center = wide ? MapCenter : FocusCenter(out _);
             int targetLevel = wide ? _zoomLevels.Length - 1 : FitLevel();
 

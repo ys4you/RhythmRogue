@@ -120,7 +120,7 @@ function setDest(d) { dest = d; D = DESTS[d]; PS = steps(D.pal, SAN_DARK); }
 const LANE32 = LANES.map(u32);
 
 const OPTIONS = [
-  { id:'notes', tag:'Your idea', name:'Note hits', text:'A note falls in each lane and gets hit on the beat. Each hit pulls two colours off the village: their pixels swirl into the note and fill its lane as a scrolling dither. On the title card the lanes turn into Sanctum colours, and four more hits throw them out onto the map.', unity:'Needs: a particle per pixel for the swirl, a Bayer dither on the lanes and the per-colour palette switch.' },
+  { id:'notes', tag:'Your idea', name:'Note hits', text:'A note falls in each lane and gets hit on the beat. Each hit lifts two colours off the village: a quarter of their pixels fly up to the top of the lane and build a scrolling dither there, which flows down to the receptor. The rest of the village steps down a shade on the first hit. On the title card the lanes turn into Sanctum colours, and four more hits throw them out onto the map.', unity:'Needs: a particle for every 4th pixel, one darken step, a Bayer dither on the lanes and the per-colour palette switch.' },
   { id:'colour', tag:'Your idea', name:'Colour by colour', text:'The village gives up its colours one per beat, darkest first, until only the lights are left. Then the plum swaps to the Sanctum\'s dark, the name comes up, and the map gets its colours back one per beat: the floor first, the fires last.', unity:'Needs: a palette lookup with an on or off switch per colour slot.' },
   { id:'classic', name:'Classic fade', text:'Everything steps down one shade per beat, a dark title card, then the map steps up. The plain NES version.', unity:'Needs: a darken lookup on the whole screen.' },
   { id:'lone', name:'Lone traveller', text:'The world fades, he doesn\'t. He stays lit next to the title card, and the map appears around him.', unity:'Needs: the darken lookup on the world layers only.' },
@@ -281,13 +281,68 @@ function particles(list, tx, ty) {
   list.forEach(([x, y, c], j) => { P.x[j] = x; P.y[j] = y; P.c[j] = c; P.r[j] = Math.hypot(x - tx, y - ty); P.a[j] = Math.atan2(y - ty, x - tx); P.d[j] = ((Math.imul(j + 1, 2654435761) >>> 0) % 1000) / 1000 * 0.25; });
   return P;
 }
-// Exit: pixels leave their place and swirl into the receptor.
-function flyIn(P, t, pal, spin) {
-  for (let j = 0; j < P.n; j++) {
-    const p = (t - P.d[j]) / DUR; if (p >= 1) continue;
-    const e = ease(p), r = P.r[j] * (1 - e), ai = (((P.a[j] + spin * e) * A2I) | 0) & (LUT - 1);
-    const x = (P.tx + r * COS[ai]) | 0, y = (P.ty + r * SIN[ai]) | 0;
-    if (x >= 0 && y >= 0 && x < VW && y < VH) vb[y * VW + x] = pal[P.c[j]];
+// ---------- Exit: the pixels fly up into the top of their lane and build the dither there ----------
+// The dither streams down from the top at SCROLL px/s. Pixels land in the top BAND px, and every lane cell
+// lights when its pixel lands, so the lane builds from the top down. The stream starts TS after the hit,
+// timed so its front reaches the receptor (y 198) exactly 3 beats after the hit.
+const SCROLL = 180, BAND = 24, ROWS = 216 + BAND, TS = 3 * BEAT - 198 / SCROLL;
+// Only this share of the pair's pixels flies; the rest just disappear on the hit, so you see streams instead of dust.
+const FLY_SHARE = 0.25;
+const hash01 = n => ((Math.imul(n + 1, 2654435761) >>> 0) % 10000) / 10000;
+function buildExit(k, list) {
+  let bars = 0; for (const [n, b] of planFor('notes', false)) { if (n === 'Exit') break; bars += b; }
+  const H = bars * BAR + k * BEAT, lx = 96 * k, ys0 = Math.floor(-SCROLL * (H + TS)), ph = k * 0.37, pair = V_PAIRS[k];
+  // Landing time of every cell in the first ROWS rows of the stream, and which of the pair's two colours it shows.
+  const land = new Float32Array(96 * ROWS), cells = [[], []];
+  for (let r = 0; r < ROWS; r++) {
+    const ys = ys0 - r, g = tri(ys / 108 + ph), row = (ys & 7) * 8;
+    for (let x = 0; x < 96; x++) { const i = r * 96 + x; land[i] = TS + (r + hash01(i * 4 + k) * BAND) / SCROLL; cells[g > BAYER[row + (x & 7)] ? 1 : 0].push(i); }
+  }
+  // Pixels nearest the top of the lane land first. In small windows the leftmost pixel takes the leftmost cell, so the paths don't cross.
+  const parts = [[], []], out = [];
+  list = list.filter(([x, y]) => hash01(x * 7919 + y * 104729) < FLY_SHARE);
+  list.forEach(([x, y, c]) => parts[c === pair[0] ? 0 : 1].push({ x, y, c, d: Math.hypot(x - lx - 48, y) }));
+  for (let s = 0; s < 2; s++) {
+    const ps = parts[s].sort((a, b) => a.d - b.d), cs = cells[s].sort((a, b) => land[a] - land[b]), N = ps.length, C = cs.length;
+    for (let w = 0; w < N && C; w += 48) {
+      const win = ps.slice(w, w + 48), tg = win.map((_, i) => cs[Math.floor((w + i) * C / N)]);
+      win.sort((a, b) => a.x - b.x); tg.sort((a, b) => a % 96 - b % 96);
+      win.forEach((p, i) => out.push([p, tg[i]]));
+    }
+  }
+  const n = out.length, E = { k, n, lx, ys0, land, hx: new Int16Array(n), hy: new Int16Array(n), c: new Uint8Array(n),
+    tx: new Float32Array(n), ty: new Float32Array(n), cx: new Float32Array(n), cy: new Float32Array(n), dep: new Float32Array(n), arr: new Float32Array(n) };
+  out.forEach(([p, cell], j) => {
+    const r = (cell / 96) | 0, tx = lx + cell % 96, ty = Math.round(ys0 - r + SCROLL * (H + land[cell]));
+    E.hx[j] = p.x; E.hy[j] = p.y; E.c[j] = p.c; E.tx[j] = tx; E.ty[j] = ty;
+    // A gentle arc: the Bezier control point sits off the straight line, to the other side in every other lane.
+    const bend = (k % 2 ? -1 : 1) * (0.12 + 0.1 * hash01(j * 3));
+    E.cx[j] = (p.x + tx) / 2 - (ty - p.y) * bend; E.cy[j] = (p.y + ty) / 2 + (tx - p.x) * bend;
+    // They leave in a wave from the lane outward, starting on the hit; pixels further out get longer flights.
+    E.arr[j] = land[cell]; E.dep[j] = 0.65 * (land[cell] - TS) + 0.04 * hash01(j * 3 + 1);
+  });
+  return E;
+}
+// Pixels that haven't left yet are still part of the picture, under the lanes.
+function exitHome(E, tr, pal) {
+  for (let j = 0; j < E.n; j++) if (tr < E.dep[j]) vb[E.hy[j] * VW + E.hx[j]] = pal[E.c[j]];
+}
+// Pixels in flight, over the lanes, on a smooth curve from home to their cell. They leave fast and slow down as they land.
+function exitFly(E, tr, pal) {
+  for (let j = 0; j < E.n; j++) {
+    const d = E.dep[j], a = E.arr[j]; if (tr < d || tr >= a) continue;
+    const e = ease((tr - d) / (a - d)), u = 1 - e;
+    const x = (u * u * E.hx[j] + 2 * u * e * E.cx[j] + e * e * E.tx[j]) | 0, y = (u * u * E.hy[j] + 2 * u * e * E.cy[j] + e * e * E.ty[j]) | 0;
+    if (x >= 0 && y >= 0 && x < VW && y < VH) vb[y * VW + x] = pal[E.c[j]];
+  }
+}
+// The lane's dither, drawn only where pixels have landed. Rows past the built stretch are always lit.
+function laneBuild(E, t, tr, A, B) {
+  const ph = E.k * 0.37;
+  for (let y = 0; y < 216; y++) {
+    const ys = Math.floor(y - SCROLL * t), r = E.ys0 - ys; if (r < 0) continue;
+    const g = tri(ys / 108 + ph), row = (ys & 7) * 8, base = y * VW + E.lx, m = r < ROWS ? r * 96 : -1;
+    for (let x = 0; x < 96; x++) { if (m >= 0 && E.land[m + x] > tr) continue; vb[base + x] = g > BAYER[row + (x & 7)] ? B : A; }
   }
 }
 // Enter: pixels leave the receptor and swirl out to their place on the map.
@@ -300,13 +355,13 @@ function flyOut(P, t, pal, spin) {
     if (x >= 0 && y >= 0 && x < VW && y < VH) vb[y * VW + x] = pal[P.c[j]];
   }
 }
-let EX = null, EN = null;
+let EX = null, EN = null, DIM = true;
 function buildNotes() {
   EX = V_PAIRS.map((pair, k) => {
     const list = [], vp = art.vil.px;
     for (let i = 0; i < vp.length; i++) if (pair.includes(vp[i])) list.push([i % 384, (i / 384) | 0, vp[i]]);
     const m = art.mayor; for (let i = 0; i < m.px.length; i++) if (pair.includes(m.px[i])) list.push([MX + i % m.w, MY + ((i / m.w) | 0), m.px[i]]);
-    return particles(list, 48 + 96 * k, 198);
+    return buildExit(k, list);
   });
   const w = 960, h = 540, ox = -94, oy = -42, idx = new Uint8Array(w * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const mx = x + ox, my = y + oy; idx[y*w+x] = (mx < 0 || my < 0 || mx >= MW || my >= MH) ? 0 : mapIdx[my*MW+mx]; }
@@ -336,22 +391,28 @@ function notesScene(t, ph, tl, bob) {
   const P = Object.fromEntries(plan.map(p => [p.name, p]));
   const hitX = k => P.Exit.start * BAR + k * BEAT, hitE = k => P.Enter.start * BAR + k * BEAT;
   const spin = k => (k % 2 ? -1 : 1) * SPIN;
-  if (ph.name === 'Village' || ph.name === 'Exit') {
-    const rel = k => t >= hitX(k), voidC = rel(3) ? PS[0][0] : PV[0][0];
-    const pal = PV[0].map((c, i) => V_PAIRS.some((pr, k) => rel(k) && pr.includes(i)) ? voidC : c);
+  if (ph.name !== 'Enter') {
+    // The last lanes are still building during the title card, so it draws on top of the exit.
+    const onCard = ph.name === 'Title card', rel = k => t >= hitX(k), voidC = rel(3) ? PS[0][0] : PV[0][0];
+    // From the first hit the picture steps down one shade, so the flying pixels, in full colour, stand out against it.
+    const base = DIM && rel(0) ? PV[1] : PV[0];
+    const pal = base.map((c, i) => V_PAIRS.some((pr, k) => rel(k) && pr.includes(i)) ? voidC : c);
     village(pal, null, bob);
-    for (let k = 0; k < 4; k++) if (rel(k)) { const h = Math.round(216 * ease((t - hitX(k)) / 0.5)); ditherLane(k, k * 96, k * 96 + 96, 216 - h, 216, PV[0][V_PAIRS[k][0]], PV[0][V_PAIRS[k][1]], t); }
-    for (let k = 0; k < 4; k++) if (rel(k)) flyIn(EX[k], t - hitX(k), PV[0], spin(k));
-    if (t >= hitX(0) - 2 * BEAT) receptors(1, PV[0][0], k => t - hitX(k));
-    for (let k = 0; k < 4; k++) note(k, t - (hitX(k) - BEAT), 1, PV[0][0]);
-    spr(art.pl, PX, PY - bob, PP[0]);
-  } else if (ph.name === 'Title card') {
-    useView(384, 216);
-    for (let k = 0; k < 4; k++) { const f = tl >= k * BEAT, pal = f ? PS[0] : PV[0], pr = f ? S_PAIRS[k] : V_PAIRS[k]; ditherLane(k, k * 96, k * 96 + 96, 0, 216, pal[pr[0]], pal[pr[1]], t); }
-    receptors(1, PS[0][0], k => tl - k * BEAT);
-    fill(110, 60, 274, 112, PS[0][0]);
-    text('AREA 2', 192, 68, 1, PS[0][D.sub]); text(D.name, 192, 82, 2, PS[0][D.title]);
-    note(0, t - (hitE(0) - BEAT), 1, PS[0][0]);
+    for (let k = 0; k < 4; k++) if (rel(k)) exitHome(EX[k], t - hitX(k), base);
+    for (let k = 0; k < 4; k++) if (rel(k)) {
+      const sw = onCard && tl >= k * BEAT, lp = sw ? PS[0] : PV[0], pr = sw ? S_PAIRS[k] : V_PAIRS[k];
+      laneBuild(EX[k], t, t - hitX(k), lp[pr[0]], lp[pr[1]]);
+    }
+    for (let k = 0; k < 4; k++) if (rel(k)) exitFly(EX[k], t - hitX(k), PV[0]);
+    if (onCard) {
+      receptors(1, PS[0][0], k => tl - k * BEAT);
+      fill(110, 60, 274, 112, PS[0][0]);
+      text('AREA 2', 192, 68, 1, PS[0][D.sub]); text(D.name, 192, 82, 2, PS[0][D.title]);
+      note(0, t - (hitE(0) - BEAT), 1, PS[0][0]);
+    } else {
+      if (t >= hitX(0) - 2 * BEAT) receptors(1, PV[0][0], k => t - hitX(k));
+      for (let k = 0; k < 4; k++) note(k, t - (hitX(k) - BEAT), 1, PV[0][0]);
+    }
     spr(art.pl, PX, PY - bob, PP[0]);
   } else {
     useView(960, 540); vb.fill(PS[0][0]);

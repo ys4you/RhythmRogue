@@ -12,7 +12,7 @@ namespace RhythmRogue.Map
     /// pivot sits on that anchor's bottom-left corner. Placing the sprite at
     /// <see cref="SpiralLayout.PixelToWorld"/> of a map pixel therefore lines it up exactly with the
     /// map art. These are placeholders: any of them can be replaced with drawn art in the MapTheme.
-    /// Drawn node icons get their locked and visited versions here, by swapping palette colors.
+    /// Drawn node icons are grey keys: their greys are filled with the area's colors here, per node state.
     /// Sprites are cached; call <see cref="Release"/> when the map is torn down.
     /// </summary>
     public class MapPixelArt
@@ -65,9 +65,8 @@ namespace RhythmRogue.Map
             { NodeType.Rest, new[] { ".....3.....", "....33.....", "....331....", "...33113...", "...31113...", "..3311133..", "..3111113..", "...31113...", ".22.2.2.22.", "..2222222.." } },
         };
 
-        // How drawn node icons are recolored, per palette slot: (drawn, locked, visited). Tune here.
-        // Pixels that match no palette color stay as they are.
-        private static readonly (PaletteSlot drawn, PaletteSlot locked, PaletteSlot visited)[] IconSwaps =
+        // How node icons change color per state, per palette slot: (reachable, locked, visited). Tune here.
+        private static readonly (PaletteSlot reachable, PaletteSlot locked, PaletteSlot visited)[] IconSwaps =
         {
             (PaletteSlot.OffWhite,    PaletteSlot.BgLight,   PaletteSlot.RustOrange),
             (PaletteSlot.WarmGold,    PaletteSlot.BgLight,   PaletteSlot.RustOrange),
@@ -93,13 +92,30 @@ namespace RhythmRogue.Map
 
         private static readonly Vector2Int[] Neighbours = { Vector2Int.right, Vector2Int.left, Vector2Int.up, Vector2Int.down };
 
+        // The greys of the key icons, black to white. Each one stands for a color role (see MapTheme.IconColors).
+        private static readonly byte[] KeyGreys = { 0, 36, 73, 109, 146, 182, 219, 255 };
+
+        // Default role colors, used without a theme: each grey takes the slot at the same index.
+        private static readonly PaletteSlot[] DefaultIconRoles =
+        {
+            PaletteSlot.BgDeep, PaletteSlot.BgSurface, PaletteSlot.Shadow, PaletteSlot.BgLight,
+            PaletteSlot.RustOrange, PaletteSlot.AmberOrange, PaletteSlot.WarmGold, PaletteSlot.OffWhite,
+        };
+
         private readonly Palette _palette;
+        private readonly PaletteSlot[] _iconRoles;
         private readonly Dictionary<string, Sprite> _cache = new();
         private readonly Dictionary<(Sprite, IconState), Sprite> _recolored = new();
         private readonly List<Object> _created = new();
         private Sprite[] _candleFrames;
 
-        public MapPixelArt(Palette palette) => _palette = palette;
+        /// <summary>Create the art for one area's palette.</summary>
+        /// <param name="iconRoles">The palette slot for each key grey, black to white (8 entries). Null uses the defaults.</param>
+        public MapPixelArt(Palette palette, PaletteSlot[] iconRoles = null)
+        {
+            _palette = palette;
+            _iconRoles = iconRoles != null && iconRoles.Length == KeyGreys.Length ? iconRoles : DefaultIconRoles;
+        }
 
         /// <summary>The colors these sprites are drawn in.</summary>
         public Palette Colors => _palette;
@@ -144,12 +160,11 @@ namespace RhythmRogue.Map
         }
 
         /// <summary>
-        /// A drawn node icon in a state: the sprite itself when reachable, otherwise a cached copy
-        /// with its palette colors swapped (see IconSwaps). The sprite needs Read/Write on.
+        /// A grey key node icon in a state: a cached copy with each grey filled with its role's color,
+        /// swapped for the state (see IconSwaps). The sprite needs Read/Write on.
         /// </summary>
         public Sprite Icon(Sprite drawn, IconState state)
         {
-            if (state == IconState.Reachable) return drawn;
             if (_recolored.TryGetValue((drawn, state), out Sprite sprite)) return sprite;
 
             sprite = Recolor(drawn, state);
@@ -289,19 +304,22 @@ namespace RhythmRogue.Map
             return sprite;
         }
 
-        /// <summary>Copy a drawn sprite with the IconSwaps colors for a state, keeping its size and pivot.</summary>
+        /// <summary>
+        /// Copy a grey key sprite with its greys filled for a state, keeping its size and pivot.
+        /// Pixels that are not one of the key greys stay as they are.
+        /// </summary>
         private Sprite Recolor(Sprite source, IconState state)
         {
             if (!source.texture.isReadable)
             {
-                GameLog.Warn($"[MapPixelArt] Turn on Read/Write for '{source.name}' to get its locked and visited icons. Showing it unchanged.");
+                GameLog.Warn($"[MapPixelArt] Turn on Read/Write for '{source.name}' to color its key. Showing it unchanged.");
                 return source;
             }
 
-            // Look up by the source color, so a swap is never applied twice (RustOrange -> Shadow -> BgSurface).
-            var swaps = new Dictionary<int, Color32>();
-            foreach (var (drawn, locked, visited) in IconSwaps)
-                swaps.TryAdd(Rgb(_palette[drawn]), _palette[state == IconState.Locked ? locked : visited]);
+            // Key grey -> role -> palette slot -> the slot for this state.
+            var fills = new Dictionary<byte, Color32>();
+            for (int i = 0; i < KeyGreys.Length; i++)
+                fills[KeyGreys[i]] = _palette[StateSlot(_iconRoles[i], state)];
 
             Rect rect = source.rect;
             int w = (int)rect.width, h = (int)rect.height;
@@ -310,7 +328,9 @@ namespace RhythmRogue.Map
             for (int i = 0; i < pixels.Length; i++)
             {
                 Color32 c = pixels[i];
-                data[i] = c.a > 0 && swaps.TryGetValue(Rgb(c), out Color32 to) ? new Color32(to.r, to.g, to.b, c.a) : c;
+                if (c.a > 0 && c.r == c.g && c.g == c.b && fills.TryGetValue(c.r, out Color32 to))
+                    c = new Color32(to.r, to.g, to.b, c.a);
+                data[i] = c;
             }
 
             string name = $"{source.name}_{state}";
@@ -328,8 +348,14 @@ namespace RhythmRogue.Map
             return sprite;
         }
 
-        /// <summary>A color's RGB as one int, so lookups ignore alpha.</summary>
-        private static int Rgb(Color32 c) => (c.r << 16) | (c.g << 8) | c.b;
+        /// <summary>The slot a color slot turns into for a node state (see IconSwaps).</summary>
+        private static PaletteSlot StateSlot(PaletteSlot slot, IconState state)
+        {
+            if (state == IconState.Reachable) return slot;
+            foreach (var (reachable, locked, visited) in IconSwaps)
+                if (reachable == slot) return state == IconState.Locked ? locked : visited;
+            return slot;
+        }
 
         private static Dictionary<Vector2Int, Color32> FromRows(string[] rows, Dictionary<char, Color32> colors, int offsetX, int offsetY)
         {

@@ -143,6 +143,28 @@ namespace RhythmRogue.DevTools.Console
         }
     }
 
+    /// <summary>Wins the current fight as if it were the area's boss, so the run moves on to the next area with the area transition.</summary>
+    public sealed class NextAreaCommand : GameConsoleCommand
+    {
+        public NextAreaCommand(DevConsoleContext ctx) : base(ctx) { }
+        public override string Name => "nextarea";
+        public override string Help => "win this fight as the area's boss and play the transition to the next area";
+
+        protected override string Run(ConsoleArgs a)
+        {
+            var area = Ctx.RunState != null ? Ctx.RunState.CurrentArea : null;
+            if (area == null || area.NextArea == null) return "this area has no next area (set Next Areas on its Area asset).";
+
+            var handler = UnityEngine.Object.FindFirstObjectByType<BattleResultHandler>();
+            var en = Ctx.Enemy;
+            if (handler == null || en == null || en.Health == null) return "not in a battle.";
+
+            handler.DevTreatAsBoss = true;
+            en.TakeDamage(en.CurrentHP);
+            return $"enemy down. Moving on to {area.NextArea.areaName} after the victory pause.";
+        }
+    }
+
     /// <summary>Kills the player (instant loss).</summary>
     public sealed class LoseCommand : GameConsoleCommand
     {
@@ -428,6 +450,7 @@ namespace RhythmRogue.DevTools.Console
             console.Register(new HealCommand(ctx));
             console.Register(new HurtCommand(ctx));
             console.Register(new WinCommand(ctx));
+            console.Register(new NextAreaCommand(ctx));
             console.Register(new LoseCommand(ctx));
             console.Register(new TimeScaleCommand(ctx));
             console.Register(new RelicCommand(ctx));

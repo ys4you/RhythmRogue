@@ -17,7 +17,7 @@
 
 - **New area: Village**, the new start area before the Sanctum. Worked out November 30 (vibe, unlosable first fight, ramp, item pool, Candle8 palette, mockups): [[00 Ideas/(C) New Area - Village]].
 - ~~**Sanctum battle background**, a cult hall with a ritual circle on the floor.~~ Done December 5: [[00 Ideas/(C) Sanctum Battle Background]].
-- **Area transitions**, worked out December 7 (every area starts on its map, Note hits as the direction, a playable demo): [[00 Ideas/(C) Area Transitions]]. Builds together with area chaining in Update 2.
+- **Area transitions**, worked out December 7 (every area starts on its map, Note hits as the direction, a playable demo): [[00 Ideas/(C) Area Transitions]]. Built in Unity on December 8 together with area chaining (village to Sanctum), not tested yet.
 - Assembly Definition files (planned, roughly a 20-minute task, add when recompile times start to hurt).
 - ~~`ReviveEnemy` on `IBattleContext` for the last-stand modifier.~~ Done with Last Stand, September 22.
 - More enemy types with distinct modifiers (Speed, Trick, Chaos). Mostly content, not code, since EnemyData already supports it. This is the fastest way to make map path choices feel meaningful, since right now most fights are the same enemy. Counter-Attack and Last Stand exist now (September).
@@ -59,6 +59,6 @@ Still open from June: shop visibility and map commitment (Wendy).
 - **Biggest risk:** the plan is mostly content for the rhythm side, while the roguelike side stays "pick a number".
 - **Smallest version:** 3 relics that change a rule, each with a visible flash when it fires. Built on systems that exist: hold notes heal while held; while guarded, Perfects deal double but a Miss costs double; counter-attack notes you hit are reflected as damage.
 - **Scope check:** relics, calibration and one-line dialogue are small and move toward v1.0. Music is required for v1.0 anyway. A daily seed (Rae) can be parked.
-- **Dependency:** the village sits before the Sanctum, which needs area chaining, which is in Update 2.
+- **Dependency:** the village sits before the Sanctum, which needs area chaining. Built December 8, not tested yet.
 - **Verdict:** Tweak first. Add rule-changing relics and a music plan to the roadmap before building the village roster. The self-playtest still comes first.
 - **Ask real testers:** name one relic you have and what it does; which song do you remember; did any hit feel early or late?

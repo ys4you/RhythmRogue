@@ -12,15 +12,35 @@ namespace RhythmRogue.Map
     public class MapTheme : ScriptableObject
     {
         /// <summary>
-        /// The drawn icon for one node type, in the area's palette. MapPixelArt makes its locked and
-        /// visited versions by swapping palette colors. Empty slots fall back to the generated icon.
+        /// The grey key icon for one node type. MapPixelArt fills its greys with the area's colors
+        /// (see <see cref="iconColors"/>) for each node state. Empty slots fall back to the generated icon.
         /// </summary>
         [System.Serializable]
         public class NodeIcons
         {
             public NodeType type;
-            [Tooltip("Shown as is when the node can be picked. Import with Pivot Bottom Center and Read/Write on.")]
+            [Tooltip("Grey key icon. Import with Pivot Bottom Center, Read/Write on and no compression.")]
             public Sprite sprite;
+        }
+
+        /// <summary>
+        /// Which palette color fills each grey of the key icons. The keys use 8 fixed greys, black to
+        /// white, one per role, so every area can color the same icons with its own palette.
+        /// </summary>
+        [System.Serializable]
+        public class IconColors
+        {
+            [Tooltip("Grey 0 (black)")] public MapPixelArt.PaletteSlot outline = MapPixelArt.PaletteSlot.BgDeep;
+            [Tooltip("Grey 36")] public MapPixelArt.PaletteSlot deep = MapPixelArt.PaletteSlot.BgSurface;
+            [Tooltip("Grey 73")] public MapPixelArt.PaletteSlot dark = MapPixelArt.PaletteSlot.Shadow;
+            [Tooltip("Grey 109")] public MapPixelArt.PaletteSlot muted = MapPixelArt.PaletteSlot.BgLight;
+            [Tooltip("Grey 146")] public MapPixelArt.PaletteSlot mid = MapPixelArt.PaletteSlot.RustOrange;
+            [Tooltip("Grey 182")] public MapPixelArt.PaletteSlot light = MapPixelArt.PaletteSlot.AmberOrange;
+            [Tooltip("Grey 219")] public MapPixelArt.PaletteSlot highlight = MapPixelArt.PaletteSlot.WarmGold;
+            [Tooltip("Grey 255 (white)")] public MapPixelArt.PaletteSlot peak = MapPixelArt.PaletteSlot.OffWhite;
+
+            /// <summary>The slots in key order, from black (index 0) to white (index 7).</summary>
+            public MapPixelArt.PaletteSlot[] ToArray() => new[] { outline, deep, dark, muted, mid, light, highlight, peak };
         }
 
         [Header("Map Art")]
@@ -52,6 +72,10 @@ namespace RhythmRogue.Map
 
         [Header("Optional Drawn Sprites (empty = drawn in code)")]
         public NodeIcons[] nodeIcons;
+
+        [Header("Node Icon Colors")]
+        [Tooltip("Which of the 8 colors fills each grey of the key icons, from black (Outline) to white (Peak).")]
+        public IconColors iconColors = new();
 
         /// <summary>The 8 colors as a MapPixelArt palette.</summary>
         public MapPixelArt.Palette Palette => new()

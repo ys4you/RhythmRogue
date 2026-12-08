@@ -57,6 +57,9 @@ namespace RhythmRogue.Map
         /// <summary>The pixel the player stands on.</summary>
         public Vector2Int PlayerPixel => _playerPixel;
 
+        /// <summary>The player figure on the map, with its arrow. The area transition keeps it in its own colours.</summary>
+        public Transform PlayerMarker => _player;
+
         private readonly List<SpiralNodeView> _nodes = new();
         private readonly Dictionary<int, SpiralNodeView> _nodesById = new();
         private readonly List<SpiralPathView> _paths = new();
@@ -125,7 +128,9 @@ namespace RhythmRogue.Map
             if (_theme == null)
                 GameLog.Warn("[SpiralMapView] No MapTheme assigned. Using the Sanctum palette and no map art.");
 
-            _art = new MapPixelArt(_theme != null ? _theme.Palette : MapPixelArt.SanctumPalette);
+            _art = _theme != null
+                ? new MapPixelArt(_theme.Palette, _theme.iconColors?.ToArray())
+                : new MapPixelArt(MapPixelArt.SanctumPalette);
             SetupStaticArt();
 
             var beat = GetComponent<MapBeat>();
@@ -163,7 +168,7 @@ namespace RhythmRogue.Map
             if (_map == null) return;
             AnimateAltar();
             AnimateArrow();
-            if (_hopTarget != null || _inputLocked) return;
+            if (_hopTarget != null || _inputLocked || AreaTransition.IsPlaying) return;
             HandlePointer();
             HandleButtons();
         }

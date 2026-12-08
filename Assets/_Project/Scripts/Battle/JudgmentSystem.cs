@@ -18,7 +18,6 @@ namespace RhythmRogue.Battle
         public event Action<JudgmentResult> OnJudgment;
 
         private IEventBus _eventBus;
-        private float _calibrationOffsetMs;
         private float _relicBonusPerfectMs;
         // Run forgiveness tier: multiplies every hit window. Relaxed widens (>1), Hard tightens
         // (<1), Normal leaves it at 1. Set once at battle start from RunState.Tier.
@@ -26,7 +25,6 @@ namespace RhythmRogue.Battle
 
         private void Awake()
         {
-            _calibrationOffsetMs = PlayerPrefs.GetFloat("audioOffset", 0f);
             if (_config == null) _config = Resources.Load<JudgmentConfig>("Configs/DefaultJudgment");
             if (_config == null) GameLog.Error("[JudgmentSystem] No JudgmentConfig found!");
             if (EventBusProvider.Instance != null) _eventBus = EventBusProvider.Instance.Bus;
@@ -50,9 +48,13 @@ namespace RhythmRogue.Battle
         /// <summary>Apply the run's forgiveness tier as a multiplier on all hit windows.</summary>
         public void ApplyTier(DifficultyTier tier) => _tierWindowScale = DifficultyTierConfig.WindowScale(tier);
 
+        /// <summary>
+        /// Judge a hit from its timing offset. The offset already includes the player's audio
+        /// calibration, because the Conductor applies it to the beat clock that NoteMatcher reads.
+        /// </summary>
         public Judgment Judge(float rawDeltaMs)
         {
-            float adjusted = Mathf.Abs(rawDeltaMs - _calibrationOffsetMs);
+            float adjusted = Mathf.Abs(rawDeltaMs);
             if (_config == null) return Judgment.Miss;
             if (adjusted <= (_config.perfectWindowMs + _relicBonusPerfectMs) * _tierWindowScale) return Judgment.Perfect;
             if (adjusted <= _config.goodWindowMs * _tierWindowScale) return Judgment.Good;
@@ -62,9 +64,8 @@ namespace RhythmRogue.Battle
 
         private void HandleNoteHit(NoteMatchResult match)
         {
-            float adjustedMs = match.OffsetMs - _calibrationOffsetMs;
             Judgment judgment = Judge(match.OffsetMs);
-            FireJudgment(new JudgmentResult(judgment, adjustedMs, match.OffsetMs, match.Lane, false, match.Note));
+            FireJudgment(new JudgmentResult(judgment, match.OffsetMs, match.OffsetMs, match.Lane, false, match.Note));
         }
 
         public void AutoMiss(NoteView note)
@@ -78,14 +79,10 @@ namespace RhythmRogue.Battle
             _eventBus?.Publish(new NoteJudgedEvent { Judgment = (int)result.Judgment, Lane = result.Lane, OffsetMs = result.AdjustedOffsetMs });
         }
 
-        public void SetCalibrationOffset(float offsetMs)
-        {
-            _calibrationOffsetMs = offsetMs;
-            PlayerPrefs.SetFloat("audioOffset", offsetMs);
-            PlayerPrefs.Save();
-        }
+        /// <summary>Set the audio calibration. Saved in AudioSettings; the Conductor applies it from the next song start.</summary>
+        public void SetCalibrationOffset(float offsetMs) => RhythmRogue.Core.Audio.AudioSettings.CalibrationOffsetMs = offsetMs;
 
-        public float CalibrationOffsetMs => _calibrationOffsetMs;
+        public float CalibrationOffsetMs => RhythmRogue.Core.Audio.AudioSettings.CalibrationOffsetMs;
         public JudgmentConfig Config => _config;
         public void SetConfig(JudgmentConfig config) => _config = config;
         public float PerfectWindowMs => ((_config != null ? _config.perfectWindowMs : 35f) + _relicBonusPerfectMs) * _tierWindowScale;

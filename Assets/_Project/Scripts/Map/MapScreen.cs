@@ -57,7 +57,15 @@ namespace RhythmRogue.Map
             // node depth) to set each fight's difficulty band and HP.
             _runState.CurrentArea = area;
 
-            if (!_runState.IsRunActive || _runState.MapData == null)
+            if (_runState.IsRunActive && _runState.EnteringNextArea)
+            {
+                // A boss win moved the run on: build the new area's map and keep everything else.
+                // Each area gets its own map stream, so it isn't a copy of the first area's layout.
+                _runState.EnteringNextArea = false;
+                ISeededRandom areaRng = _runState.RunSeed.GetRandom(RandomDomain.Map, _runState.AreaIndex);
+                _runState.MapData = MapGenerator.Generate(areaRng, _runState.Seed, area);
+            }
+            else if (!_runState.IsRunActive || _runState.MapData == null)
             {
                 string seed = !string.IsNullOrWhiteSpace(_forcedSeed)
                     ? _forcedSeed
@@ -110,6 +118,8 @@ namespace RhythmRogue.Map
 
         private void HandleNodeConfirmed(MapNode node)
         {
+            if (AreaTransition.IsPlaying) return;
+
             if (SceneTransitionManager.Instance != null &&
                 SceneTransitionManager.Instance.IsTransitioning)
                 return;

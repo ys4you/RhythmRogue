@@ -151,7 +151,7 @@ The first village enemy and the friendly rival. A young street musician: friendl
 
 ## The Baker (November 30)
 
-The second village enemy; teaches hold notes. A young village baker girl: warm and cheerful, proud of her bread and a little competitive. Blonde hair with a bun on the side, teal dress with rolled sleeves, wide cream apron, dark shoes, a rolling pin on her shoulder. Musical identity: a steady 4/4 groove with long holds, like kneading dough; her down pose can be pressing the dough. 32x32, Candle8 colors only. Name still open (ideas: Femke, Lotte, Bea).
+The second village enemy; teaches hold notes. A young village baker girl: warm and cheerful, proud of her bread and a little competitive. Blonde hair with a bun on the side, teal dress with rolled sleeves, wide cream apron, dark shoes, a rolling pin on her shoulder. Musical identity: a steady 4/4 groove with long holds, like kneading dough; her down pose can be pressing the dough. 32x32, Candle8 colors only. Name: **Bea the Baker** (December 8).
 
 - **Concept (chosen):** `baker-concept-32.png`, a DALL-E concept shrunk to 32x32 the same way as Wren and locked to the 8 colors.
 - **Scale:** drawn at 94% of Wren's scale, so the bun fits the 32x32 canvas.
@@ -159,6 +159,7 @@ The second village enemy; teaches hold notes. A young village baker girl: warm a
 - **Headscarf:** DALL-E dropped it. If wanted, add it by hand: one row of `#9a5552` with a `#42333c` line above and below.
 - **Rolling pin:** stays `#cd8769`. In the final sprite, give it a clear rolling-pin silhouette: a thick body with a thin handle at each end and a dark outline, so it doesn't blend into her hand.
 - **Plan:** Yesse makes the final version in Aseprite, like Wren.
+- **In the game (December 8):** final sprite `Art/Enemies/baker.png` (source `baker.aseprite` in the art folder, split into layers), EnemyData `SCO/Enemy/Enemies_data/Baker.asset` ("Bea the Baker"), in `BasicEnemies_Village` next to Wren at weight 1. Chart leans on the `hold` family (x3) and `pulse` (x1.5). `minDepthT` 0.25 keeps her out of the opener, so fight 1 is always Wren and her hold fragments (difficulty 2) can unlock. Song is a stand-in: `neuro_synth` (the Cultist's), bpmModifier 0.8.
 
 ![[baker-concept-32-big.png]]
 ![[baker-concept-dalle.png]]

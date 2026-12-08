@@ -1,6 +1,6 @@
 # (C) Area Transitions
 
-> Idea, worked out with Yesse on December 7, 2026 through a player panel, a research report and a playable demo. Not in Unity yet. It builds on area chaining, which is in Update 2. Replaces the November 30 plan of "a title card and a palette fade is enough for v1".
+> Idea, worked out with Yesse on December 7, 2026 through a player panel, a research report and a playable demo. Exit reworked on December 8. Built in Unity on December 8 with area chaining, not tested yet (see In Unity). Replaces the November 30 plan of "a title card and a palette fade is enough for v1".
 
 ## Why
 
@@ -17,6 +17,11 @@ Today a boss win ends the run (`BattleResultHandler` routes bosses to SummarySce
   - If the first thing in an area should be a fight, give that map's first layer a single enemy node.
 - **Direction: Note hits** (below). Yesse: "this feels correct". The exit half is the part he wanted; the title card is not what he wants, and the enter half is a placeholder.
 
+## Decided (December 8)
+
+- **Exit: the pixels fly up to the top of the lane and build the dither there.** Replaces the swirl into the receptor. The built dither streams down the lane and reaches the receptor 3 beats after the hit. The enter half stays the same for now.
+- **Less mess:** the first version looked like a sandstorm, with about 31,000 pixels in the air on the first hit. Now only 1 in 4 of the pair's pixels flies and the rest disappear on the hit, and the rest of the village steps down one shade on the first hit, so the full-colour pixels stand out. Both are cheap and match how Unity would do it anyway.
+
 ## The flow
 
 Boss win, then heal and boss reward, then the transition, then the next area's map on the whole-map view, then the camera steps in to the player.
@@ -28,8 +33,8 @@ Yesse's idea, built on the lane wipe: notes fall, get hit on the beat, and each 
 | Bar (100 BPM) | Phase | What happens |
 |---|---|---|
 | 1 | Village | The receptors appear. The first note starts falling on beat 4. |
-| 2 | Exit | One note per beat, left to right. On each hit two village colours peel off the picture: every pixel of those colours swirls into the receptor, leaving holes. The lane fills from the bottom with a scrolling two-colour dither. After 4 hits all 8 colours are gone and the screen is four scrolling lanes. The traveller stays lit on top in his own palette. |
-| 3 | Swap (title card for now) | On each beat one lane switches from its village pair to the next area's pair. The name sits on a dark plate in the middle. |
+| 2 | Exit | One note per beat, left to right. On the first hit the village steps down one shade. On each hit two village colours lift off the picture, leaving holes: 1 in 4 of their pixels flies on a smooth arc up into the top of the lane, in a wave that starts near the top of the lane, and the rest just disappear. Each pixel lands on a cell of the lane's dither, so the dither builds at the top and streams down the lane, reaching the receptor 3 beats after the hit. After 4 hits all 8 colours are gone. The traveller stays lit on top in his own palette. |
+| 3 | Swap (title card for now) | The last two lanes are still building when this bar starts. On each beat one lane switches from its village pair to the next area's pair; every lane is full by then. The name sits on a dark plate in the middle. |
 | 4 | Enter (placeholder) | Four more notes. Each hit throws its lane's pair out of the lane onto the map, where the pixels land in their places. Floor first, fires last. |
 | 5 | Map | The camera steps in to the traveller. |
 
@@ -44,10 +49,15 @@ Yesse's idea, built on the lane wipe: notes fall, get hit on the beat, and each 
 
 - **Holes:** pixels that left show plum, and the next area's darkest colour once plum is gone.
 - **Dither:** a gradient down each lane, colour A blending into colour B and back (a triangle wave with a 108 px period), ordered with an 8x8 Bayer matrix, scrolling down at 180 px per second like a hold note. Each lane starts at a different phase. Yesse picked the gradient over an even 50/50 mix.
-- **Swirl:** every pixel waits 0 to 0.25 s, then flies 0.45 s along a spiral into the receptor (out of it on the enter). The spiral turns the other way in every other lane.
+- **Exit flight (December 8):** 1 in 4 pixels flies (picked by a hash of the position), drawn in full colour over the dimmed picture. The dither streams down from the top at 180 px per second. Its front enters the top 0.7 s after the hit, so it reaches the receptor (y 198) exactly 3 beats after the hit, and the lane is full about 1.9 s after the hit. Every cell of the lane lights somewhere in the top 24 px, at a random moment, so the top edge looks like it's assembling; the flying pixels land on those cells. Pixels nearest the top of the lane land first, the furthest last. They leave in a wave from the hit up to about 1 s later, so pixels further out fly longer (0.7 to 1.2 s). The path is a quadratic Bezier with a gentle arc that bends the other way in every other lane, eased out: fast off the picture, soft landing. In small groups the leftmost pixel takes the leftmost cell, so the paths don't cross.
+- **Enter swirl:** every pixel waits 0 to 0.25 s, then flies 0.45 s along a spiral out of the receptor to its place on the map. The spiral turns the other way in every other lane.
 - **Sound:** a short blip per hit, pitched per lane.
 
 ![[(C) transition-note-hits.png]]
+
+The December 8 exit, half a beat, 1.75 beats, 2.8 beats and 4.2 beats after the first hit:
+
+![[(C) transition-note-hits-exit.png]]
 
 ### Open
 
@@ -56,7 +66,7 @@ Yesse's idea, built on the lane wipe: notes fall, get hit on the beat, and each 
   2. The lanes spell it: the name is cut out of the four lanes in the new area's darkest colour and scrolls with the dither.
   3. The name as notes: the letters fall down the lanes and land on the receptors on the beat.
 - **Enter half.** The mirror version is a placeholder; Yesse has no idea for it yet.
-- **Cost.** The most expensive option to build. The plum pair alone is about 24,000 flying pixels, the Sanctum floor about 140,000. In Unity: GPU particles from a sampled set (for example every 4th pixel) should look almost the same. The demo moves every pixel and still draws a frame in under 9 ms.
+- **Cost.** The most expensive option to build. The exit flies about 21,000 pixels (1 in 4 of the village's 84,000), the Sanctum floor about 140,000. In Unity: GPU particles from a sampled set (for example every 4th pixel) should look almost the same. For the exit, the lane is a shader that reads a per-cell landing time texture, so it doesn't depend on the particles at all. The demo moves every pixel and draws an exit frame in under 5 ms.
 
 ## Other options in the demo
 
@@ -80,15 +90,22 @@ Yesse's idea, built on the lane wipe: notes fall, get hit on the beat, and each 
 
 ![[(C) transition-note-hits-cl8uds.png]]
 
-## Building it in Unity
+## In Unity (December 8)
 
-- **Area chaining:** give the Area ScriptableObject a `nextAreas` list. After a boss win, `BattleResultHandler` goes to the first area in it; an empty list goes to SummaryScene as today. One entry is the automatic transition, and the area choice can come back later without a rewrite.
-- **Before the transition:** heal the player and give the boss reward.
-- **Palette effects without breaking the 8-colour rule:** author sprites in palette indices and sample a small palette texture in a URP 2D shader (8 columns, one row per fade step; point filter, no compression, sRGB off, clamp). A fade steps the row index on the beat, so an off-palette colour can't appear. The same darken lookup also serves the planned battle background dim and the lane backdrop. The player gets his own material that ignores it. See Cyanilux's "Swapping Colours" tutorial.
-- **Per-colour switch** (Colour by colour, Note hits): the same lookup with an on or off mask per slot.
-- **Beat sync:** drive every step from `AudioSettings.dspTime`, like `MapBeat` does. Start the next area's music with `AudioSource.PlayScheduled` on a bar line. Never go silent between areas: filter the old track down and play a stinger on the downbeat.
-- **Skips:** the first time plays in full; after that a press jumps to the next bar line. Never put information only inside a skippable animation.
-- **Map end:** `SpiralMapCamera` already starts a new run on the whole map and steps in (`_introSeconds`), so the transition hands over to that.
+Built on December 8 and played by Yesse the same day: "correct-ish, not 100% yet, but good for now". Next pass when he picks it up again: find what still feels off (the receptor sprite swap at the hand-off is a candidate).
+
+**Test it:** start a run, enter any fight, open the dev console and type `nextarea`. The fight is won as if it were the village boss, and after the victory pause the transition plays into the Sanctum map.
+
+- **Area chaining.** `Area.nextAreas` (only the first entry is used for now); `Area_Village` points to `Area_Sanctum`, and the Sanctum's list is empty, so its boss still ends the run. On a boss win with a next area, `BattleResultHandler` heals the player to full, calls `RunState.EnterNextArea` (relics, HP, currency and stats carry over, `AreaIndex` goes up) and plays the transition. `MapScreen` then builds the new area's map from its own stream (`RandomDomain.Map` with `AreaIndex` as sub-index) instead of starting a new run.
+- **The transition**, in `Scripts/Map/Transition/`:
+  - `AreaTransition`: outlives the scene change. A full-screen overlay (sorting order 9000, under the fade and the CRT overlay), timed on the next area's map tempo (`MapTheme.bpm`), with a blip per hit scheduled on the audio clock. It loads MapScene behind the overlay straight away, during the still opening bar (nothing moves until the receptors come in), so the loading hitch can't be seen; the first version let the map in on the swap bar and the hitch showed (fixed December 8). Its own heavy steps (snapping the map picture, planning the enter) run a few milliseconds per frame. `AreaTransition.IsPlaying` makes the map ignore input and node picks.
+  - `NoteHitsEffect`: the demo's drawing ported to C#, into CPU pixel buffers (384 x 216 for the exit and swap, 960 x 540 for the enter). Same numbers as the demo: 1 in 4 pixels fly, the picture dims a shade on the first hit, the stream reaches the receptor 3 beats after the hit.
+  - `TransitionCapture`: takes the pictures with a temporary camera that renders into a texture, so the screen never flickers. Once without the player (snapped to the area's 8 colours), once with him (the difference is the player, kept in his own colours). In battle only the background and the characters are in the picture; lanes, notes and effects are left out. The map is taken on its whole-map view.
+- **Battle hand-off** (`BattleTransitionHandoff`, December 8): before the first picture is taken, the battle screen clears over 0.6 s (`BattleResultHandler._handoffSeconds`). The HUD canvases and the lanes fade out, and the receptors glide and scale to where the transition draws its receptors; the enemy's fade as they go. The transition then shows its receptors from the start, so nothing pops away.
+- **Map hand-off.** `SpiralMapCamera.HoldWholeMap` keeps the map camera on the whole map until the transition ends; then it steps in to the player, as on a new run.
+- **Palettes** come from each area's MapTheme, in slot order from dark to light, with slot 0 as the background. The dim step is worked out from the palette (nearest darker colour).
+- **No title card** in Unity: the swap bar is only the lanes changing colour, one per beat.
+- **Not in yet:** the area choice, a skip on repeat runs, a boss relic reward (the boss currency is the only reward), a proper music handover (the map music fades in when the map comes in on the swap bar), and the first-node overlap at the map entrance (below).
 
 ## Found while building the demo
 
@@ -127,7 +144,7 @@ Full report: [[06 Attachments/(C) Research - Area Transitions]]. The patterns th
 
 ## Demo
 
-- [Playable demo](https://claude.ai/artifact/Xf3hY2nB3D5L6ewfjPvr7m), private to Yesse's claude.ai account. Six options with sound, a speed toggle for Colour by colour and a toggle for the next area's palette (Sanctum or CL8UDS).
+- [Playable demo](https://claude.ai/artifact/Xf3hY2nB3D5L6ewfjPvr7m), private to Yesse's claude.ai account, updated December 8 with the new exit. Six options with sound, a speed toggle for Colour by colour and a toggle for the next area's palette (Sanctum or CL8UDS).
 - Offline copy: `06 Attachments/(C) area-transitions-demo.html`, opens in any browser.
 - Built on the real art: Village Square v7, the Sanctum battle background, the Mayor and player concepts, the Sanctum spiral map, altar sheet and node icons, with `SpiralLayout`'s geometry and `SpiralMapCamera`'s zoom steps. The node layout is an example, and the music is a stand-in loop.
 

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using RhythmRogue.Map;
 
@@ -64,5 +65,13 @@ namespace RhythmRogue.Data
         [Header("Map")]
         [Tooltip("The area's spiral map look: map art, boss landmark, palette and tempo. Empty = MapScene's default theme.")]
         public MapTheme mapTheme;
+
+        [Header("Next Area")]
+        [Tooltip("Where the run goes after this area's boss, with the area transition. Only the first entry is used " +
+                 "for now (no area choice yet). Empty = the boss win ends the run.")]
+        public List<Area> nextAreas = new();
+
+        /// <summary>The area the run moves on to after this area's boss, or null when the boss ends the run.</summary>
+        public Area NextArea => nextAreas != null && nextAreas.Count > 0 ? nextAreas[0] : null;
     }
 }

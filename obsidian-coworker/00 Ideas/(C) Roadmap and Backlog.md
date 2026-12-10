@@ -15,7 +15,7 @@
 
 ## Systems and content
 
-- **New area: Village**, the new start area before the Sanctum. Worked out November 30 (vibe, unlosable first fight, ramp, item pool, Candle8 palette, mockups): [[01 In Progress/(C) New Area - Village]]. Being built since December 7: start area, map, battle background, Wren and Bea are in. Not in yet: the Blacksmith, the Town Crier, the Mayor, the can't-lose rule and the village songs.
+- **New area: Village**, the new start area before the Sanctum. Worked out November 30 (vibe, unlosable first fight, ramp, item pool, Candle8 palette, mockups): [[01 In Progress/(C) New Area - Village]]. Being built since December 7: start area, map, battle background, Wren, Bea and the Blacksmith are in. Not in yet: the Town Crier, the Mayor, the can't-lose rule and the village songs.
 - ~~**Sanctum battle background**, a cult hall with a ritual circle on the floor.~~ Done December 5: [[03 Done/(C) Sanctum Battle Background]].
 - **Area transitions**, worked out December 7 (every area starts on its map, Note hits as the direction, a playable demo): [[01 In Progress/(C) Area Transitions]]. Built in Unity on December 8 together with area chaining (village to Sanctum), not tested yet.
 - Assembly Definition files (planned, roughly a 20-minute task, add when recompile times start to hurt).

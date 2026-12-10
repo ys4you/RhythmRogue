@@ -1,6 +1,6 @@
 # (C) New Area - Village
 
-> Worked out with Yesse on November 30, 2026, through brainstorming, player panel checks and mockups. Being built since December 7: the village is the start area of every run, with its map, battle background, Wren the Busker and Bea the Baker. The rest of the roster isn't in yet (see Enemy roster). Not played in full runs yet.
+> Worked out with Yesse on November 30, 2026, through brainstorming, player panel checks and mockups. Being built since December 7: the village is the start area of every run, with its map, battle background, Wren the Busker, Bea the Baker and the Blacksmith. The rest of the roster isn't in yet (see Enemy roster). Not played in full runs yet.
 
 ## Why
 
@@ -128,7 +128,7 @@ Suggested by the panel, not decided. Every fight adds one new thing; enemies are
 | Elite | The Town Crier | Watching the enemy side: he calls, you answer | New modifier |
 | Boss | The Mayor (owns the windmill) | Phase 2: the windmill and the song speed up | Mid-song BPM change and a Last Stand style chart splice |
 
-**In the game today (December 8):** only Wren and Bea, in `BasicEnemies_Village`. The village's elite and boss pools are still the Sanctum's (`BasicEnemies_Sanctum` and `BossEnemies_Sanctum`), so village elites are Sanctum enemies and the village boss is the High Priest. The Blacksmith, the Town Crier, the Mayor and the can't-lose rule aren't built.
+**In the game today (December 10):** Wren, Bea and the Blacksmith, in `BasicEnemies_Village`. The village's elite and boss pools are still the Sanctum's (`BasicEnemies_Sanctum` and `BossEnemies_Sanctum`), so village elites are Sanctum enemies and the village boss is the High Priest. The Town Crier, the Mayor and the can't-lose rule aren't built.
 
 - **Boss:** the panel suggested the Miller; he and the Mayor are combined into one boss, the Mayor, who owns the windmill.
 - **Sprite sizes:** the Busker, Baker, Blacksmith and Town Crier are 32x32; the Mayor, as a boss, is 48x48. See [[04 System/(C) Character Art Scope]].
@@ -179,6 +179,7 @@ The third village enemy; the first who clearly hits back, teaching that the guar
 - **Colors:** hair, beard and apron are all `#9a5552`; the teal shirt collar keeps the beard and apron apart. Making the beard `#42333c` looked like a mask, so it stays red-brown.
 - **To fix in the final version:** the hammer's handle isn't visible, so the head seems to float. Add a 1 or 2 pixel `#cd8769` handle from the head down behind his shoulder.
 - **Plan:** Yesse makes the final version in Aseprite, like Wren and the Baker.
+- **In the game (December 10):** final sprite `Art/Enemies/blacksmith.png` (source `blacksmith.aseprite`, split into layers like Wren and Bea, with the hammer on its own layer at the bottom; the handle is added; Yesse touched up the face and legs), EnemyData `SCO/Enemy/Enemies_data/Blacksmith.asset`, in `BasicEnemies_Village` at weight 1. Name is a placeholder ("The Blacksmith") until his name is picked. Chart leans on `pulse` (x2, the Backbeat hard downbeats) and `pair` (x2.5, slow same-lane repeats like hammer strikes). `minDepthT` 0.5, so he shows up after Wren and Bea. Counter-Attack through his own gentler copy, `SCO/Modifiers/CounterAttack_Blacksmith.asset` (2 bursts instead of the Cultist's 3, 0.35 notes per beat instead of 0.5). HP 250, markerDifficulty 0.3. Song is a stand-in: `crash_runner` (the Zealot's), bpmModifier 0.8. Not played yet.
 
 ![[blacksmith-concept-32-big.png]]
 ![[blacksmith-concept-dalle.png]]

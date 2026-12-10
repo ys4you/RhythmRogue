@@ -77,7 +77,7 @@ Only split the houses into separate sprites if the village layout should change 
 
 One ScriptableObject per area lists its layers and their sort order, matching the existing rules (config in ScriptableObjects, visuals built in code). The Sanctum and later areas use the same setup.
 
-**In the game (December 7):** `VillageBattleBackground` has three layers, Back, Sails and Front (`Art/Battle/Village`), all static for now, so the sails don't turn on the beat yet. Rotation in code was dropped on December 3, since rotating pixel art breaks the grid: the windmill gets 2 frames (+ and x) instead. See [[03 Done/(C) Sanctum Battle Background]].
+**In the game (December 10):** `VillageBattleBackground` has thirteen layers in `Art/Battle/Village`: Sky, Clouds (Scroll, 2 px/s), Back, Sails (Beat Loop, 4 frames, a 22.5° turn per beat), Front, Forge Glow (Flicker, flares on every beat), three Window layers (Flicker), Dust, Leaves, Leaves Right and Falling Leaves (Time Loop; both foreground trees, top left and top right, rustle with the wind; the whole leaf corner rustles in a wave with an 8 s gust, and three leaves fall and drift right; leaf frames are crops placed with `topLeft`). Not seen in Unity yet. Rotation in code was dropped on December 3, since rotating pixel art breaks the grid; the 2-frame windmill (+ and x) was replaced by 4 frames on December 10. Still to draw: bakery chimney and smoke. The leaf tips are now their own layer, so a front layer exported again from Aseprite must leave them out. See [[03 Done/(C) Sanctum Battle Background]].
 
 ## Layout issues found while mocking up
 

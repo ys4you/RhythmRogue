@@ -113,3 +113,7 @@ Each Area now picks its own battle background and map theme, and the Ritual Cham
 ## December 8: Wren and Bea, area chaining, Note hits in Unity
 Wren the Busker and Bea the Baker in the village basic pool. Area chaining: a village boss win heals you and plays the Note hits transition into the Sanctum map. The transition's exit reworked so the pixels build the dither at the top of the lane. Map node icons became shared grey keys coloured by each area. Yesse played the transition through `nextarea`: "correct-ish, not 100% yet". Then a vault cleanup: four notes moved by stage and the status notes brought up to date.
 - Commits: `26e8cc1`
+
+## December 10: Animated village background, the Blacksmith
+The Village Square battle background is animated: windmill sails on the beat, forge glow, flickering windows, scrolling clouds, both foreground trees in the wind with falling leaves, and dust. New Flicker and Scroll layer modes, and layers are cropped and placed with `topLeft` (texture memory 15.6 MB to 2.2 MB). Then the Blacksmith: his layered `blacksmith.aseprite` with the hammer handle added, and in the game as the third village enemy with a gentler Counter-Attack. He hasn't been played yet.
+- Commits: `db4e442`, `c0c075f`

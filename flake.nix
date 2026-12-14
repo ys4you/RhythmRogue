@@ -12,7 +12,7 @@
 
       pkgs = nixpkgs.legacyPackages.${system};
 
-      # Python environment for python/beatmap_generator.py and Tools/beat_analyzer.py
+      # Python environment for python/beatmap_generator.py, Tools/beat_analyzer.py and Tools/bpm_finder.py
       pythonEnv = pkgs.python3.withPackages (ps: with ps; [
         librosa
         soundfile
@@ -41,6 +41,7 @@
           echo "  (Unity Hub is installed system-wide via dev.nix)"
           echo "  python python/beatmap_generator.py song.wav --bpm 135"
           echo "  python Tools/beat_analyzer.py song.ogg"
+          echo "  python Tools/bpm_finder.py song.ogg"
         '';
       };
 
@@ -55,6 +56,11 @@
         beatmap-generator = {
           type = "app";
           program = "${mkTool "beatmap-generator" "python/beatmap_generator.py"}/bin/beatmap-generator";
+        };
+
+        bpm-finder = {
+          type = "app";
+          program = "${mkTool "bpm-finder" "Tools/bpm_finder.py"}/bin/bpm-finder";
         };
       };
 

@@ -13,6 +13,8 @@ namespace RhythmRogue.Core.Audio
         None = 0,
         MenuDrone,      // menu_drone.mp3 - eerie ambient drone for the main menu
         MapShamanic,    // map_shamanic.mp3 - shamanic horror for the map screen
+        MapVillage,
+        MapSanctum,
     }
 
     public static class MusicTrackExtensions
@@ -25,6 +27,8 @@ namespace RhythmRogue.Core.Audio
         {
             MusicTrack.MenuDrone => "Audio/Music/menu_drone",
             MusicTrack.MapShamanic => "Audio/Music/map_shamanic",
+            MusicTrack.MapVillage => "Audio/Music/map_village",
+            MusicTrack.MapSanctum => "Audio/Music/map_sanctum",
             _ => null
         };
     }

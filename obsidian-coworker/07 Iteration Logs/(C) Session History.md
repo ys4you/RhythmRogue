@@ -117,3 +117,7 @@ Wren the Busker and Bea the Baker in the village basic pool. Area chaining: a vi
 ## December 10: Animated village background, the Blacksmith
 The Village Square battle background is animated: windmill sails on the beat, forge glow, flickering windows, scrolling clouds, both foreground trees in the wind with falling leaves, and dust. New Flicker and Scroll layer modes, and layers are cropped and placed with `topLeft` (texture memory 15.6 MB to 2.2 MB). Then the Blacksmith: his layered `blacksmith.aseprite` with the hammer handle added, and in the game as the third village enemy with a gentler Counter-Attack. He hasn't been played yet.
 - Commits: `db4e442`, `c0c075f`
+
+## December 14: Brainstorm on the Mayor, story and relics (no code)
+Late night design chat. The Mayor gets an approval meter and decrees, with the windmill tempo change as his last decree; Call to the square is parked until there's money for stems music, and fake notes are saved for the dream area. The 8-colour rule turned out not to be an NES limit, so it stays as a design choice. The final area will be a glitch built from the run's areas and enemies, foreshadowed Inscryption-style. Relics: no relic work before the demo playtest, and future relics must change what you do, not a number. [[00 Ideas/(C) Brainstorm 2026-12-14 - Mayor, Story and Relics]].
+- Commits: none

@@ -78,6 +78,78 @@ to honor creators.
 - **Notes:** Shamanic ritual percussion + horror atmosphere. Has more rhythmic
   motion than the menu drone, suitable for screens with implied forward progress.
 
+### Village Map - "Peaceful Village"
+- **Artist:** HydroGene
+- **Source:** itch.io - High Quality 16-bit RPG Music (https://hydrogene.itch.io/high-quality-16-bit-music)
+- **License:** Creative Commons Zero (CC0)
+- **Attribution required:** No (credit appreciated)
+- **Used for:** Village map, and the rest, shop, event and reward screens in the village
+- **File:** `Resources/Audio/Music/map_village.ogg` (from `04. Peaceful Village.ogg`)
+- **Date added:** 2026-12
+
+### Sanctum Map - "Holy Sanctuary"
+- **Artist:** HydroGene
+- **Source:** itch.io - High Quality 16-bit RPG Music (https://hydrogene.itch.io/high-quality-16-bit-music)
+- **License:** Creative Commons Zero (CC0)
+- **Attribution required:** No (credit appreciated)
+- **Used for:** Sanctum map, and the rest, shop, event and reward screens in the Sanctum
+- **File:** `Resources/Audio/Music/map_sanctum.ogg` (from `28. Holy Sanctuary.ogg`)
+- **Date added:** 2026-12
+
+### Wren's Battle Song - "Tales of Firelight Town"
+- **Artist:** Marllon Silva (xDeviruchi)
+- **Source:** itch.io - 16-Bit Fantasy & Adventure Music Pack (https://xdeviruchi.itch.io/16-bit-fantasy-adventure-music-pack)
+- **License:** xDeviruchi non-exclusive use license (`DOCUMENTATION & LICENSE.pdf` in the pack). No redistribution or upload outside the game, no OST release, no AI training or feeding, no claiming authorship
+- **Attribution required:** Yes, wherever credits exist: "Music by Marllon Silva (xDeviruchi)", plus a link to his YouTube channel when possible (link still to add)
+- **Used for:** Wren the Busker's battle song
+- **File:** `Resources/Audio/Songs/Tales of Firelight Town.ogg` (the "Loopable + one shots" WAV played once, with a 2 s fade at the end)
+- **Date added:** 2026-12
+- **Note:** keep this file out of any public repo
+
+### Bea's Battle Song - "Port Town"
+- **Artist:** Marllon Silva (xDeviruchi)
+- **Source:** itch.io - 16-Bit Fantasy & Adventure Music Pack (https://xdeviruchi.itch.io/16-bit-fantasy-adventure-music-pack)
+- **License:** xDeviruchi non-exclusive use license (same terms as "Tales of Firelight Town" above)
+- **Attribution required:** Yes: "Music by Marllon Silva (xDeviruchi)", plus his YouTube link when possible
+- **Used for:** Bea the Baker's battle song
+- **File:** `Resources/Audio/Songs/Port Town.ogg` (the "Loopable + one shots" WAV played once, 1:19, with a 2 s fade at the end)
+- **Date added:** 2026-12
+- **Note:** keep this file out of any public repo
+
+### The Blacksmith's Battle Song - "Battle 1"
+- **Artist:** Marllon Silva (xDeviruchi)
+- **Source:** itch.io - 16-Bit Fantasy & Adventure Music Pack (https://xdeviruchi.itch.io/16-bit-fantasy-adventure-music-pack)
+- **License:** xDeviruchi non-exclusive use license (same terms as "Tales of Firelight Town" above)
+- **Attribution required:** Yes: "Music by Marllon Silva (xDeviruchi)", plus his YouTube link when possible
+- **Used for:** The Blacksmith's battle song
+- **File:** `Resources/Audio/Songs/Battle 1.ogg` (the "Loopable + one shots" WAV played once, 1:13, with a 2 s fade at the end)
+- **Date added:** 2026-12
+- **Note:** keep this file out of any public repo
+
+### The Mayor's Battle Song - "Decisive Battle 1 - Don't Be Afraid"
+- **Artist:** Marllon Silva (xDeviruchi)
+- **Source:** itch.io - 16-Bit Fantasy & Adventure Music Pack (https://xdeviruchi.itch.io/16-bit-fantasy-adventure-music-pack)
+- **License:** xDeviruchi non-exclusive use license (same terms as "Tales of Firelight Town" above)
+- **Attribution required:** Yes: "Music by Marllon Silva (xDeviruchi)", plus his YouTube link when possible
+- **Used for:** The Mayor's boss fight (village boss)
+- **File:** `Resources/Audio/Songs/Decisive Battle 1.ogg` (the "Loopable + one shots" WAV played once, 1:48, with a 2 s fade at the end)
+- **Date added:** 2026-12
+- **Note:** keep this file out of any public repo
+
+### Sanctum Battle Songs (synthwave stand-ins) - "Stellar Saga", "Neuro-Synth", "Crash Runner", "Obsidian Overdrive"
+- **Artist:** (unconfirmed - June notes guess "psychronic", a royalty-free library, probably Pixabay)
+- **Source:** (track me down - no source was recorded and the files carry no tags)
+- **License:** (verify)
+- **Used for:** Acolyte (Stellar Saga), Cultist (Neuro-Synth), Zealot (Crash Runner), High Priest (Obsidian Overdrive)
+- **Files:** `Resources/Audio/Songs/Stellar Saga.mp3`, `Neuro-Synth.mp3`, `Crash-Runner.mp3`, `Obsidian Overdrive.mp3`
+- **Date added:** 2026-06
+- **Note:** find the source or replace these before release
+
+### Test files - `test2.mp3`, `test_song.ogg`
+- **Source:** unknown
+- **Used for:** nothing (old test audio in `Resources/Audio/Songs/`)
+- **Note:** remove before release
+
 ---
 
 ## Art - Sprites

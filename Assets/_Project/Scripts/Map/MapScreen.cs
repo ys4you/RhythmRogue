@@ -104,8 +104,8 @@ namespace RhythmRogue.Map
             _relicBar = RhythmRogue.UI.RelicBar.Create(_runState);
 
             // Crossfade from whatever was playing (menu drone, or silence after a battle)
-            // into the map's shamanic ambient. Idempotent across re-entries to the map.
-            MusicManager.Instance.Play(MusicTrack.MapShamanic);
+            // into the area's map music. Idempotent across re-entries to the map.
+            MusicManager.Instance.Play(_runState.MapMusic);
         }
 
         private void OnDestroy()

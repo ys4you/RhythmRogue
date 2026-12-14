@@ -1,6 +1,6 @@
 # (C) New Area - Village
 
-> Worked out with Yesse on November 30, 2026, through brainstorming, player panel checks and mockups. Being built since December 7: the village is the start area of every run, with its map, battle background, Wren the Busker, Bea the Baker and the Blacksmith. The rest of the roster isn't in yet (see Enemy roster). Not played in full runs yet.
+> Worked out with Yesse on November 30, 2026, through brainstorming, player panel checks and mockups. Being built since December 7: the village is the start area of every run, with its map, battle background, Wren the Busker, Bea the Baker, the Blacksmith and the Mayor as its boss. The rest of the roster isn't in yet (see Enemy roster). Not played in full runs yet.
 
 ## Why
 
@@ -128,7 +128,7 @@ Suggested by the panel, not decided. Every fight adds one new thing; enemies are
 | Elite | The Town Crier | Watching the enemy side: he calls, you answer | New modifier |
 | Boss | The Mayor (owns the windmill) | Phase 2: the windmill and the song speed up | Mid-song BPM change and a Last Stand style chart splice |
 
-**In the game today (December 10):** Wren, Bea and the Blacksmith, in `BasicEnemies_Village`. The village's elite and boss pools are still the Sanctum's (`BasicEnemies_Sanctum` and `BossEnemies_Sanctum`), so village elites are Sanctum enemies and the village boss is the High Priest. The Town Crier, the Mayor and the can't-lose rule aren't built.
+**In the game today (December 10):** Wren, Bea and the Blacksmith, in `BasicEnemies_Village`, and the Mayor as the village boss in `BossEnemies_Village`. The village's elite pool is still a Sanctum one, so village elites are Sanctum enemies. The Town Crier, the Mayor's tempo change and the can't-lose rule aren't built.
 
 - **Boss:** the panel suggested the Miller; he and the Mayor are combined into one boss, the Mayor, who owns the windmill.
 - **Sprite sizes:** the Busker, Baker, Blacksmith and Town Crier are 32x32; the Mayor, as a boss, is 48x48. See [[04 System/(C) Character Art Scope]].
@@ -207,9 +207,74 @@ The village boss: the Miller and the Mayor combined. He rules the village and ow
 - **Not wanted:** a redrawn face. The redrawn one looked weird; the face from the shrink is better.
 - **Why 48x48:** room for detail and the authority of a ruler, like `HighPriest.png`.
 - **Plan:** Yesse makes the final version in Aseprite, like the others.
+- **In the game (December 10):** sprite `Art/Enemies/mayor.png` (the concept unchanged; source `mayor.aseprite`, split into layers: Body with Leg Left, Leg Right, Robe, Vest, Chain; Staff; Arms; Head with Face, Hair, Hat), EnemyData `SCO/Enemy/Enemies_data/Mayor.asset`, the only entry in the new `BossEnemies_Village`, which `Area_Village` now uses for its boss. Name is a placeholder ("The Mayor"). Phase 2 is plain Last Stand through his own copy, `SCO/Modifiers/LastStand_Mayor.asset` (same values as the High Priest's, announce text "He refuses to step down"); the windmill speed-up isn't built. Chart leans on the three village lessons: `pulse`, `hold` and `pair` (x1.5 each). HP and difficulty come from the Area (`bossHP` 560, `bossDifficulty` 0.4). Song is a stand-in: `obsidian_overdrive` (the High Priest's), bpmModifier 0.8. Not played yet. The gold line under his mouth is still in.
 
 ![[mayor-concept-48-big.png]]
 ![[mayor-concept-dalle.png]]
+
+## Music (December 10)
+
+Looking for real songs to replace the synthwave stand-ins and the shamanic map track.
+
+### Sources
+
+| Pack | Price | License | Notes |
+|---|---|---|---|
+| HydroGene, *High Quality 16-bit RPG Music* (28 tracks) | Free | CC0 | Intro, loop and full files in mp3, ogg and wav, plus MIDI files with the exact tempo, key and every note. Downloaded to `~/Downloads` on the Linux laptop |
+| xDeviruchi, *16-bit Fantasy & Adventure* (22 tracks) | Free | No redistribution, resale, OST release or AI training; credit optional | Full-length songs (2 to 4 min), no MIDI. Mind the public repo |
+| xDeviruchi, *16-bit Fantasy: Battles* (10 tracks) | $3 (40% off $5) | Same as above | Dramatic JRPG battle themes; more Sanctum or later bosses than village. Yesse might buy it |
+| xDeviruchi, *8-bit Fantasy & Adventure* (10 tracks) | Free | CC BY-SA 4.0 | NES style fits the art, but Creative Commons counts music synced to moving images as an adaptation, so ShareAlike could reach the whole game. Skipped |
+
+**xDeviruchi license, read December 10** (`DOCUMENTATION & LICENSE.pdf`, in `~/Downloads`):
+- **Allowed:** commercial games sold on Steam or itch.io, trailers, live streams, videos and social posts, as long as the music isn't sold, distributed or accessed separately from the game. Looping, trimming, fades and syncing to visuals are allowed.
+- **Credit is required** wherever credits exist: "Music by Marllon Silva (xDeviruchi)", plus a link to his YouTube channel when possible. (The itch.io TL;DR calls it optional; the license wins.)
+- **Not allowed:** redistributing or uploading the files (so not in a public repo), any OST release, including a game soundtrack on Steam, and claiming authorship.
+- **AI and algorithms:** no use for training, testing or "feeding" any AI, machine learning, neural network or algorithmic model. Claude doesn't analyze these files; whether the beat analyzer counts is unclear, so ask the composer (music.emsmarllon@gmail.com) before running it.
+- **Loops:** "Loopable + oneshot" files carry LOOPSTART and LOOPLENGTH tags, and there are separate intro and loop files. Tales of Firelight Town: loop starts at 2.675 s, loop length 71.287 s. The "loop2x + 10s fadeout" mp3 (2:34) is one play-through.
+
+Listen: [16-bit Fantasy & Adventure](https://xdeviruchi.bandcamp.com/album/16-bit-fantasy-adventure), [16-bit Fantasy: Battles](https://xdeviruchi.bandcamp.com/album/16-bit-fantasy-battles), [HydroGene pack](https://hydrogene.itch.io/high-quality-16-bit-music).
+
+### Map music (decided)
+
+- **Village map:** "Peaceful Village" (HydroGene). **Sanctum map:** "Holy Sanctuary" (HydroGene). Per area through `MapTheme.music`; the map pulses at 101 and 90 BPM, read from the MIDI files. See the Decision Log.
+- **Yesse's listening notes, HydroGene:** Lively City feels like a menu, or a Pokemon village you walk around. Peaceful Village is also a Pokemon village, better for a map, though it could pass as a shop theme. Long Journey is exploring but hyped. Spirit Forest is exploring and more of a map track (keep it in mind for the dream area). Wood Forest Town is wistful, shop vibes. Unknown Island works as a map: its opening gives a sense of the unknown, ready to explore. Holy Sanctuary fits the Sanctum.
+- **Yesse's listening notes, xDeviruchi:** Definitely Our Town is also nice for a map. Tales of Firelight Town is too hyped for a map. Where The Winds Roam sounds like a cutscene or someone's house. The Journey is too hyped and fast for a map, more a travel cutscene. Shop is too much shop music.
+
+### Battle music (in progress)
+
+- **Rules** (from The idea): folk and acoustic, mid tempo, steady 4/4, clear kick.
+- **HydroGene shortlist** from the MIDI files, all 98 to 105 BPM so the ramp comes from how busy a song is: Wren "Goofy Monster", Bea "Lively City" (the most long notes, for her holds), the Blacksmith "Dwarven Mine", the Mayor "Battle Theme III", the Town Crier "Military Base". These are 32 to 85 s loops, so a fight repeats them; Goofy Monster (32 s) is too short for Wren.
+- **Wren (decided December 10): Tales of Firelight Town** (xDeviruchi). **In the game:** `Resources/Audio/Songs/Tales of Firelight Town.ogg`, played once (1:14, no looping in a fight, 2 s fade at the end), beat map `Data/BeatMaps/tales_of_firelight_town_beatmap.asset` at 134.665 BPM. The BPM Finder read 134.7; the composer's loop points confirm it: the loop (71.287 s) is exactly 160 beats and the intro 6 beats at 134.665, while 135 would drift about 0.4 beat by the end, `chartInstrument` Melody (Yesse wants Wren to follow the foreground, the part that pops out most). Yesse ran the generator himself; Claude doesn't analyze xDeviruchi audio. Yesse checked the beat: easy to follow, and the layers give a clear foreground and background, so held notes can sit in the background while the taps follow the foreground. Earlier notes: "it screams friendly musician at a square of a village". Battle 1 (2:25): he loves the song, but it's a little too fast for Wren. The Journey: Wren has an instrument as his prop, and his instrument doesn't come back in this song.
+- **Decisive Battle 1** (xDeviruchi, 3:45): Yesse is super into it; not placed yet (a Mayor candidate).
+- **Bea (decided December 10): Port Town** (xDeviruchi). Played once: `Resources/Audio/Songs/Port Town.ogg`, 1:19 (intro plus one pass, 2 s fade). 112.5 BPM: the BPM Finder read 112.5, and the loop (76.8 s) is exactly 144 beats (36 bars) with a one-bar intro. Beat map `Data/BeatMaps/port_town_beatmap.asset` (148 beats), `chartInstrument` Melody, for her holds. Yesse's notes on the other candidates: Lively City is too short; Shop sounds fun to play but doesn't resonate; Definitely Our Town seems fair for a first area but doesn't resonate; The Journey and Battle 1 are too fast, and Battle 1 is cheerful but has a rivalry feel, not friendly-baker. Port Town was the one that was "also possible". Other village packs to try later: ElvGames 16-BIT Village Music, Bit By Bit Sound 16-Bit Village Game Music Pack, Clement Panchout Retro RPG Town and Village Themes, Bit By Bit Sound 16-Bit Starter Pack (licenses not checked).
+- **The Blacksmith (decided December 10): Battle 1** (xDeviruchi). Played once: `Resources/Audio/Songs/Battle 1.ogg`, 1:13 (10.76 s intro plus one 62.608 s loop, 2 s fade). Too fast for Wren and too rival-like for Bea, which is right for the first enemy who fights back. 92 BPM (BPM Finder site read 92; `Tools/bpm_finder.py` confirmed it: best grid fit, loop exactly 24 bars, first beat at 0.03 s; the loop starts half a beat early as a pickup, 122.67 fit much worse, 184 is the same grid doubled). Beat map `Data/BeatMaps/battle_1_beatmap.asset` (112.5 beats), `chartInstrument` Drums for his hammer-blow downbeats, except the intro (beats 0 to 16.5, the 10.76 s before the loop), which follows Melody (Yesse's call) through the new `EnemyData.instrumentRanges`. Yesse: it's a hard song, so the Blacksmith should be a hard fight. **Made hard as hell (December 10, Yesse's call):** `difficultyFlavor` +0.3 (the maximum), `bpmModifier` 1.0 (was 0.8), and his Counter-Attack copy at the Cultist's full strength (3 bursts, 0.5 notes per beat; was 2 and 0.35). Risk noted: the village exists because June testers hit a wall at enemy 2, so watch whether he becomes a wall in the starter area (he only appears from halfway, `minDepthT` 0.5).
+- **The Mayor (decided December 10): Decisive Battle 1 - Don't Be Afraid** (xDeviruchi). Played once: `Resources/Audio/Songs/Decisive Battle 1.ogg`, 1:48 (0.167 s intro plus one 107.502 s loop, 2 s fade), the longest village song, as fits the boss. Yesse is super into it. 72 BPM with the first beat at 0.706 s (`bpm_finder`: 72 fits at 3.00, everything else, 96 included, about 1.2 to 1.7; the loop is 43 bars only with 3 beats per bar, so the song may be in 3/4, which only affects phrasing). Beat map `Data/BeatMaps/decisive_battle_1_beatmap.asset` with `audioOffsetSeconds` 0.706 (new generator `--offset`); if the first notes land half a beat off in play, regenerate with `--offset 0.289`. `chartInstrument` All. **Made really hard (Yesse's call, final boss of the area):** `difficultyFlavor` +0.3 on the village `bossDifficulty` 0.4, so chart difficulty 0.7 (the Blacksmith is 0.5 to 0.62), `bpmModifier` 1.0, Last Stand unchanged (revive at 30% HP, phase two +0.2 difficulty). Watch: that's above the Sanctum's boss (0.52), which comes after, so the Sanctum likely needs a bump too. **Still too easy (Yesse's first try, December 10)**, he expected way more spam and holds while hitting other notes. Cause: at 72 BPM the densest patterns in the library were about 2.5 notes per beat, so the chart topped out near 3 notes per second whatever the difficulty. Fix: 7 new patterns at 4 to 5.75 notes per beat (tier 9: Sixteenth Stream, Sixteenth Trill, Anchor Hold; tier 10: Hold Swap, Twin Holds, Jumpstream, Hold Jumps), the village `bossDifficulty` raised to 0.6 so the Mayor charts at 0.9 (tier 9) and his Last Stand at 1.0 (tier 10), and his pattern bias set to anchor x2, hold, stream16 and jumpstream x1.5. No other enemy reaches tier 9 today. Considered: The Mighty Kingdom (regal but short), Battle Theme III (HydroGene). Decisive Battle 2 - The Calamity and Final Battle - For Love are kept in mind for the Sanctum and the High Priest.
+- **Still open:** the Town Crier.
+- **Rule from Yesse:** battle songs don't loop; a fight is one song. If the song ends and you're alive, it's a draw. Today the code counts that as a loss (`BattleManager.OnSongEnded`); what a draw does is still open.
+- **Parked (December 10): every foreground note.** Yesse wants Wren's chart to hit every foreground note. The generator can't: its Melody stem mixes lead, chords and pads (real instrument separation needs a neural network, which the xDeviruchi license forbids), and `PatternAssembler` places authored rhythm fragments by bar density rather than one note per onset. The way to get it is a hand-made chart: a tap-along recorder in Unity plus an Authored Chart field on `EnemyData` (the legacy JSON chart loader already exists). Yesse keeps the Melody chart for now and will improve the beat map generation later.
+- **Watch:** at 1:14 Wren's song is much shorter than the others (2 to 4 min), so his HP has to fit about a minute or most fights end in a draw.
+- **Watch out:** Bea is the fight that teaches holds. If Wren's chart already uses the background for holds, the ramp loses a step; keep Wren to taps (his `chartInstrument`) or only a few easy holds.
+- **Idea:** a MIDI to `SongBeatMap` converter for the HydroGene songs, so charts follow the real notes (markers tagged Drums, Bass or Melody, holds from long notes, direction from pitch). xDeviruchi songs have no MIDI and go through the audio-analysis pipeline.
+
+## Player panel (December 10): Wren's song
+
+Options: Tales of Firelight Town, Battle 1, The Journey (xDeviruchi); Goofy Monster, Lively City (HydroGene). Song descriptions came from Yesse's listening notes and the HydroGene MIDI files; the panel can't hear them.
+
+| Persona | Pick | Reaction | Notices it? | Playing on |
+|---|---|---|---|---|
+| Mika, the FNF fan | Tales of Firelight Town, Battle 1 close second | Like | Yes | No change |
+| Sam, the Spire veteran | Whatever is shortest | Meh | Only if told | No change |
+| Jordan, the rhythm purist | Goofy Monster or Lively City, unless Tales has a clear kick | Meh | Yes | Less likely if the opener's beat is mushy |
+| Lee, the casual Steam buyer | Tales of Firelight Town | Love | Yes | More likely |
+| Rae, the streamer | Tales of Firelight Town | Like, with a caveat | Yes | No change |
+
+- **Who it's for:** Lee and Mika clearly, Rae with a caveat. Jordan only if the beat is clear.
+- **Biggest risk:** Wren opens every run, so his song is the most-heard song in the game and the fight where timing gets learned (and later calibrated). A soft groove wears thin or teaches bad timing.
+- **Smallest version:** Tales of Firelight Town, one play-through per fight, charted with the audio-analysis pipeline. Check the kick in the first bars before charting.
+- **Scope check:** content toward v1.0, cheap.
+- **Verdict:** Build Tales of Firelight Town, after the beat check. Battle 1 can go to a later village fight.
+- **Real players:** Playtester 1 (June) said each enemy's music has its own quirks, so a song that fits Wren's character is worth it.
+- **Ask real testers:** After three runs, are you tired of the first song? Did the first fight feel in time with the music? Does Wren come across as a musician?
 
 ## Ask real testers
 
@@ -223,3 +288,40 @@ The village boss: the Miller and the Mayor combined. He rules the village and ow
 ## Scope check
 
 This is content, so it moves toward a content-complete v1.0. It is a full area of art and music (tileset, enemies, boss, songs). The next tasks in Current Status (self-playtest, then external testers) still come first.
+
+## Player panel (December 10): village events
+
+**Found while checking:** there was one shared `DefaultEventPool` of dark Sanctum events, and `EventScreen` always picked from it. So a village event node rolled a cultist event, which breaks "stands on its own". `EventPool.PickOne` also doesn't skip events already seen this run, so a small pool can repeat.
+
+**In the game (December 10):** `Area` has an `events` field. `EventScreen` picks from the current area's pool and falls back to its own `_eventPool`. `Area_Village` uses the new `VillageEventPool` (`SCO/Events/Village/`) with the 4 events below (Bea's Fresh Loaves, The Wishing Well, Wren's Street Jam, The Lost Dog), all unlocked, title in WarmGold like most events. `Area_Sanctum` points at `DefaultEventPool`. The Event Builder now shows one "In <pool>" toggle per pool and only warns when an event is in no pool; new events still go into `DefaultEventPool` first. The dev console's unlock list reads every pool. Not played yet.
+
+- **`DefaultEventPool` holds only 3 events** (Coin-Eater, Mirror Pool, Hollow Choir), and has since June 1. The other 5 (Gambler's Skull, Quiet Spring, Starving Altar, Tithe Bell, Wandering Debtor) were added June 3 but never put in the pool, so they never appear. That includes the Gambler's Skull, the reward of the Wanderer achievement ("Finish 5 different events"). Before the village pool, Wanderer couldn't be earned at all (3 reachable events). Not changed yet; Yesse decides.
+- **Paid choices are never blocked:** the cost is clamped to what you have, so a broke player gets the Wishing Well's relic for free (the same holds for the Tithe Bell today). Runs start with 0 Beats.
+
+**Event ideas** (suggested, not decided; all use the existing effect kinds, no new code):
+
+| Event | Choices |
+|---|---|
+| The Wishing Well (built) | Toss a coin (-25 Beats, +1 random relic) / Fish out the old coins (+35 Beats, -8 HP, you slip) / Walk on |
+| Bea's Fresh Loaves (built) | Buy a warm loaf (-15 Beats, heal 30%) / Help her knead (heal 10%) / Walk on |
+| The Mayor's Tax Collector (spare, not built) | Pay up (-25 Beats) / Dodge him (-10 HP, you trip over a crate) |
+| Wren's Street Jam (built) | Drop a coin in his hat (-10 Beats, heal 15%) / Sing along (+20 Beats, the crowd pays you to stop) / Walk on |
+| The Lost Dog (built) | Search the hedges (-10 HP, +1 random relic from the kid) / Wish them luck |
+
+Village rules: small costs, always one safe option, one or two lines of text, and the village's own characters (meet them before you fight them).
+
+| Persona | Reaction | Notices it? | Effect |
+|---|---|---|---|
+| Mika, the FNF fan | Like | Yes | More likely |
+| Sam, the Spire veteran | Like | Yes | No change |
+| Jordan, the rhythm purist | Meh | Yes | No change |
+| Lee, the casual Steam buyer | Love | Yes | More likely |
+| Rae, the streamer | Like | Yes | No change |
+
+- **Who it's for:** Lee and Mika, and Sam if at least one event is a real trade-off. Matches playtester 1 (June 6), the only tester who reached events: "RP for events, more storytelling".
+- **Biggest risk:** all-upside events are no choice at all (Sam), and text events are dead time for Jordan and on stream (Rae).
+- **Smallest version:** an `EventPool events` field on `Area`; `EventScreen` uses `_runState.CurrentArea.events` and falls back to its own `_eventPool`. `Area_Sanctum` points at `DefaultEventPool`, a new `VillageEventPool` gets 4 events made in the Event Builder. No art.
+- **Later (needs code):** Wren's Street Jam as a short no-fail chart that pays by accuracy (the clip moment, and the one event Jordan would care about); no repeat events within a run.
+- **Scope check:** content toward v1.0, about one evening. Fixes a tone clash testers would hit in the first area.
+- **Verdict:** Build the pool field and 4 text events. Park the jam chart.
+- **Ask real testers:** Did any village event make you laugh or stick with you? Did you read the events or click through? Did any event feel like a free gift or a trap?

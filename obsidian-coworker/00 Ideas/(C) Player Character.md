@@ -1,6 +1,6 @@
 # (C) Player Character
 
-> Status: idea, design direction picked. Not scheduled. No player art in the game yet: `PlayerVisual` has no clips, so battle and the map show the white placeholder.
+> Status: concept sprite in the game (Dec 10). `Art/Player/player.png` is the base sprite on `PlayerVisual`, posed with the same bob and lean as the enemies in battle. The map uses a smaller 18px version, `Art/Player/player-map.png` (the 32px sprite was twice the size of the houses and node icons). Sing poses and the final Aseprite pass are still to do.
 
 ## Why
 
@@ -20,7 +20,7 @@ The game needs a player sprite that works in every area: the village, the Sanctu
 - **Body:** long traveller's coat, thin scarf wrapped once with one end hanging down, dark boots.
 - **Hands:** empty, half-hidden in the coat sleeves.
 - **Size:** 32x32 canvas, about 20 pixels wide, full 32 pixels tall. Village style: chunky, about 3 heads tall, soft clustered shading with 2 to 3 shades per material, lit from the top left.
-- **Sprite:** concept idle (Dec 1), needs a hand pass in Aseprite. Saved as `06 Attachments/player-concept-32.svg`, pixel for pixel the 32x32 sprite, so it stays crisp at any size.
+- **Sprite:** concept idle (Dec 1), in the game as `Assets/_Project/Art/Player/player.png` since Dec 10, still needs a hand pass in Aseprite. Saved as `06 Attachments/player-concept-32.svg`, pixel for pixel the 32x32 sprite, so it stays crisp at any size.
 
 ![[player-concept-32.svg|256]]
 

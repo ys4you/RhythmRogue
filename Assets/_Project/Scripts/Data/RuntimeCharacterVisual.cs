@@ -21,7 +21,7 @@ namespace RhythmRogue.Data
             _sprite = sprite;
             _authored = authored;
             BaseScale = authored != null ? authored.BaseScale : baseScale;
-            Flip = authored != null ? authored.Flip : flip;
+            Flip = authored != null ? authored.Flip ^ flip : flip;
             SortingOrder = authored != null ? authored.SortingOrder : sortingOrder;
         }
 

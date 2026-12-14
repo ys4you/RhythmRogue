@@ -138,13 +138,13 @@ namespace RhythmRogue.Battle
                 float leadInBeats = ComputeLeadInBeats(effectiveBPM);
                 BattleChart patternChart = PatternAssembler.Assemble(
                     allMarkers, sections, patternLib, enemy.chartInstrument, rng, difficulty, effectiveBPM, totalBeats, leadInBeats,
-                    patternBias: enemy.patternBias);
+                    patternBias: enemy.patternBias, instrumentRanges: enemy.instrumentRanges);
                 if (patternChart == null) { GameLog.Error("[ChartProvider] PatternAssembler returned null (beat map)."); return default; }
                 return new ChartResult(patternChart, "pattern", effectiveBPM, beatMap.audioOffsetSeconds);
             }
 
             // Fallback: older lane-shape system. Markers are pre-filtered to the enemy's instrument.
-            var markers = FilterByInstrument(allMarkers, enemy.chartInstrument);
+            var markers = FilterByInstrument(allMarkers, enemy.chartInstrument, enemy.instrumentRanges);
             ShapeLibrary library = GetShapeLibrary(enemy);
             BattleChart chart = ShapeAssembler.Assemble(markers, sections, library, rng, difficulty, effectiveBPM, totalBeats);
             if (chart == null) { GameLog.Error("[ChartProvider] ShapeAssembler returned null (beat map)."); return default; }
@@ -159,15 +159,21 @@ namespace RhythmRogue.Battle
         /// list is returned instead so the chart still has notes rather than silently
         /// producing none. Sections are untouched: instrument selection only changes which
         /// onsets become notes, not the song structure. Public so the Chart Gym can audition
-        /// stems through the same path battles use.
+        /// stems through the same path battles use. Instrument ranges override the instrument
+        /// for the beats they cover.
         /// </summary>
-        public static List<BeatMarker> FilterByInstrument(List<BeatMarker> markers, ChartInstrument instrument)
+        public static List<BeatMarker> FilterByInstrument(List<BeatMarker> markers, ChartInstrument instrument,
+                                                          IReadOnlyList<InstrumentRange> ranges = null)
         {
-            if (instrument == ChartInstrument.All) return markers;
+            bool hasRanges = ranges != null && ranges.Count > 0;
+            if (instrument == ChartInstrument.All && !hasRanges) return markers;
 
             var filtered = new List<BeatMarker>(markers.Count);
             for (int i = 0; i < markers.Count; i++)
-                if (markers[i].instrument == instrument) filtered.Add(markers[i]);
+            {
+                ChartInstrument want = InstrumentRange.At(markers[i].beat, instrument, ranges);
+                if (want == ChartInstrument.All || markers[i].instrument == want) filtered.Add(markers[i]);
+            }
 
             if (filtered.Count == 0)
             {
@@ -202,17 +208,17 @@ namespace RhythmRogue.Battle
         }
 
         // Beats of note-free intro at the very start of the chart. The song plays immediately, so the
-        // opening notes need a runway to scroll in from off-screen rather than popping in on the
-        // receptor. That runway is how long a note takes to cross the off-screen spawn distance at the
-        // current scroll speed (distance / speed), converted to beats at this song's BPM. The
-        // PatternAssembler leaves the first this-many beats note-free and the song's intro covers them.
-        // Scroll-speed dependent: a slower scroll moves notes slower, so it needs a longer runway.
+        // opening notes need a runway to scroll in from the screen edge rather than popping in on the
+        // receptor. That runway is how long a note takes to cross the visible part of the highway at
+        // the current scroll speed (distance / speed), converted to beats at this song's BPM. It used
+        // the full 18-unit spawn distance before, which left about 2 s of the song without notes for
+        // travel nobody could see. Scroll-speed dependent: a slower scroll needs a longer runway.
         private static float ComputeLeadInBeats(float bpm)
         {
             if (bpm <= 0f) return 0f;
             float scroll = Mathf.Max(0.1f, ScrollSpeedSetting.UnitsPerSecond);
-            float travelSeconds = HighwayBase.DefaultSpawnAheadUnits / scroll;
-            return Mathf.Ceil(travelSeconds * bpm / 60f);
+            float travelSeconds = HighwayBase.VisibleRunwayUnits / scroll;
+            return travelSeconds * bpm / 60f;
         }
     }
 }

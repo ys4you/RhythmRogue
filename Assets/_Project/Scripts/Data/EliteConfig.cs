@@ -31,9 +31,10 @@ namespace RhythmRogue.Data
         public float hpMultiplier = 1.75f;
 
         [Header("Rhythm")]
-        [Tooltip("Added to the enemy's bpmModifier. E.g. 0.1 = 10% faster tempo.")]
+        [Tooltip("Keep at 0. Added to the enemy's bpmModifier, which moves the beat clock but not the " +
+                 "song, so anything above 0 puts elite charts off the beat. Use Difficulty Boost instead.")]
         [Range(0f, 0.5f)]
-        public float bpmModifierBoost = 0.1f;
+        public float bpmModifierBoost = 0f;
 
         [Tooltip("Added to the chart template's max difficulty per section. " +
                  "Higher = denser, harder patterns selected.")]

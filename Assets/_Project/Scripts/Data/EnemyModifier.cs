@@ -37,6 +37,10 @@ namespace RhythmRogue.Data
         /// </summary>
         public virtual float ChartEscalation => 0f;
 
+        /// <summary>Extra HP this modifier gives the enemy later in the fight, as a share of max HP
+        /// (e.g. a revive). The battle shrinks starting HP by it so the final kill still lands on time.</summary>
+        public virtual float BonusHPFraction(bool isBoss) => 0f;
+
         /// <summary>Once, after the chart is loaded and the fight is set up, just before the song
         /// starts. Initialise per-fight state and any up-front scheduling here.</summary>
         public virtual void OnBattleStart(IBattleContext context) { }
@@ -49,6 +53,9 @@ namespace RhythmRogue.Data
         /// the enemy alive, e.g. via <see cref="IBattleContext.HealEnemy"/>) so the fight continues,
         /// or false to let it die normally. The first modifier to consume the death wins.</summary>
         public virtual bool OnEnemyWouldDie(IBattleContext context) => false;
+
+        /// <summary>After every judgment of a player note (hit or miss).</summary>
+        public virtual void OnPlayerJudged(IBattleContext context, ModifierJudgment judgment) { }
 
         /// <summary>Once when the fight ends, win or lose, before the clone is destroyed. Undo any
         /// global change here.</summary>

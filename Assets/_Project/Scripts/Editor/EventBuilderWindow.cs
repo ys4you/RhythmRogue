@@ -126,14 +126,14 @@ namespace RhythmRogue.EditorTools
             }
 
             _list.Clear();
-            EventPool pool = FindPool();
+            List<EventPool> pools = Load<EventPool>();
             foreach (var e in _events)
             {
                 EventData captured = e;
                 var row = Row("um-row", "um-link", "eb-list-row", e == _selected ? "eb-list-row--active" : null);
                 row.Add(Text(DisplayTitle(e), "um-strong"));
                 if (e.StartsLocked) row.Add(Text("LOCKED", "um-pill", "um-pill--locked"));
-                else if (pool != null && !InPool(pool, e)) row.Add(Text("NOT IN POOL", "um-pill", "um-pill--problem"));
+                else if (pools.Count > 0 && !InAnyPool(pools, e)) row.Add(Text("NOT IN POOL", "um-pill", "um-pill--problem"));
                 row.RegisterCallback<ClickEvent>(_ => Select(captured));
                 _list.Add(row);
             }
@@ -177,17 +177,20 @@ namespace RhythmRogue.EditorTools
             idRow.Add(SmallBtn("From title", () => SetString("_unlockId", MakeId(_selected.eventTitle))));
             unlock.Add(idRow);
             unlock.Add(Bind(new Toggle("Starts locked"), _so.FindProperty("_startsLocked")));
-            EventPool pool = FindPool();
-            var inPool = new Toggle("In event pool") { value = pool != null && InPool(pool, _selected) };
-            inPool.AddToClassList("eb-field");
-            inPool.SetEnabled(pool != null);
-            inPool.RegisterValueChangedCallback(e =>
+            // One toggle per pool: each area points at its own pool (Area.events).
+            foreach (EventPool pool in Load<EventPool>())
             {
-                SetInPool(pool, _selected, e.newValue);
-                RefreshList();
-                RefreshPreview();
-            });
-            unlock.Add(inPool);
+                EventPool captured = pool;
+                var inPool = new Toggle($"In {pool.name}") { value = InPool(pool, _selected) };
+                inPool.AddToClassList("eb-field");
+                inPool.RegisterValueChangedCallback(e =>
+                {
+                    SetInPool(captured, _selected, e.newValue);
+                    RefreshList();
+                    RefreshPreview();
+                });
+                unlock.Add(inPool);
+            }
             _form.Add(unlock);
 
             SerializedProperty choices = _so.FindProperty("choices");
@@ -478,9 +481,9 @@ namespace RhythmRogue.EditorTools
             else foreach (var other in _events)
                 if (other != e && other.UnlockId == e.UnlockId) { problems.Add("Another event uses this unlock id."); break; }
 
-            EventPool pool = FindPool();
-            if (pool == null) problems.Add("No EventPool asset found.");
-            else if (!InPool(pool, e)) problems.Add("Not in the event pool, so it never appears.");
+            List<EventPool> pools = Load<EventPool>();
+            if (pools.Count == 0) problems.Add("No EventPool asset found.");
+            else if (!InAnyPool(pools, e)) problems.Add("Not in any event pool, so it never appears.");
 
             if (e.StartsLocked)
             {
@@ -493,10 +496,17 @@ namespace RhythmRogue.EditorTools
 
         // ---- Pool ----
 
+        /// <summary>The pool new events go into: the first by name (DefaultEventPool). Move them with the pool toggles.</summary>
         private static EventPool FindPool()
         {
             List<EventPool> pools = Load<EventPool>();
             return pools.Count > 0 ? pools[0] : null;
+        }
+
+        private static bool InAnyPool(List<EventPool> pools, EventData e)
+        {
+            foreach (var pool in pools) if (InPool(pool, e)) return true;
+            return false;
         }
 
         private static bool InPool(EventPool pool, EventData e)

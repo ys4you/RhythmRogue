@@ -1,4 +1,5 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
+using System.Collections.Generic;
 using UnityEngine;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -33,6 +34,24 @@ namespace RhythmRogue.DevTools
             }
 #endif
             return null;
+        }
+
+        /// <summary>
+        /// Every instance of a ScriptableObject type, for types with more than one asset (such as
+        /// one event pool per area): the loaded ones, plus (editor only) every project asset.
+        /// </summary>
+        public static List<T> FindAllScriptableObjects<T>() where T : ScriptableObject
+        {
+            var result = new List<T>(Resources.FindObjectsOfTypeAll<T>());
+
+#if UNITY_EDITOR
+            foreach (string guid in AssetDatabase.FindAssets("t:" + typeof(T).Name))
+            {
+                var asset = AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guid));
+                if (asset != null && !result.Contains(asset)) result.Add(asset);
+            }
+#endif
+            return result;
         }
     }
 }

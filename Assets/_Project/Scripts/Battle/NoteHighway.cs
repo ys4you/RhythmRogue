@@ -25,6 +25,12 @@ namespace RhythmRogue.Battle
         private readonly List<NoteView> _pendingDespawn = new();
         private readonly List<NoteView> _newlyMissed = new();
 
+        // Stretches of a lane a boss rule has made off-limits ("No left!"). Beats are [From, To).
+        private struct ForbiddenWindow { public int Lane; public float From; public float To; public Color Tint; }
+        private readonly List<ForbiddenWindow> _forbidden = new(2);
+        private Color[] _receptorBaseColors;
+        private float _lastBeatHeight;
+
         public event Action<NoteView> OnNoteMissedEvent;
         public IReadOnlyList<NoteView> ActiveNotes => _activeNotes;
         public float HitLineY => _receptorY;
@@ -48,6 +54,7 @@ namespace RhythmRogue.Battle
             SpawnUpcomingNotes(currentBeat);
             ScrollActiveNotes(currentBeat);
             DespawnPassedNotes(currentBeat);
+            if (_forbidden.Count > 0) UpdateForbiddenReceptors(currentBeat);
         }
 
         public void LoadChart(LoadedChart chart)
@@ -156,6 +163,110 @@ namespace RhythmRogue.Battle
             _pendingDespawn.Clear();
             _newlyMissed.Clear();
             _nextSpawnIndex = 0;
+            ClearForbiddenLanes();
+        }
+
+        /// <summary>
+        /// Make a lane off-limits for [fromBeat, toBeat): those notes are tinted, pressing one is a
+        /// miss, and letting one pass costs nothing. Notes already on screen are tinted at once, and
+        /// the lane's receptor stays tinted until the window has passed.
+        /// </summary>
+        public void ForbidLane(int lane, float fromBeat, float toBeat, Color tint)
+        {
+            if (_receptors == null || lane < 0 || lane >= _receptors.Length || toBeat <= fromBeat) return;
+
+            if (_receptorBaseColors == null)
+            {
+                _receptorBaseColors = new Color[_receptors.Length];
+                for (int i = 0; i < _receptors.Length; i++)
+                    _receptorBaseColors[i] = _receptors[i] != null ? _receptors[i].color : Color.white;
+            }
+
+            _forbidden.Add(new ForbiddenWindow { Lane = lane, From = fromBeat, To = toBeat, Tint = tint });
+            if (_receptors[lane] != null) _receptors[lane].color = tint;
+
+            foreach (NoteView note in _activeNotes)
+                if (!note.IsProcessed && !note.IsBeingHeld && IsForbidden(note.Data, out Color t)) note.MarkForbidden(t);
+        }
+
+        /// <summary>
+        /// End every forbidden window early. Notes already on screen keep their status (the player
+        /// has seen them); notes that have not spawned yet are normal again.
+        /// </summary>
+        public void EndForbiddenLanes()
+        {
+            float horizon = _nextSpawnIndex < QueuedNoteCount ? NoteAt(_nextSpawnIndex).BeatPosition : float.MaxValue;
+            for (int i = 0; i < _forbidden.Count; i++)
+            {
+                ForbiddenWindow w = _forbidden[i];
+                w.To = Mathf.Min(w.To, Mathf.Max(w.From, horizon));
+                _forbidden[i] = w;
+            }
+        }
+
+        /// <summary>How many player notes land in [fromBeat, toBeat). Used to find quiet bars.</summary>
+        public int CountNotesBetween(float fromBeat, float toBeat)
+        {
+            int count = 0;
+            int total = QueuedNoteCount;
+            for (int i = 0; i < total; i++)
+            {
+                float beat = NoteAt(i).BeatPosition;
+                if (beat < fromBeat) continue;
+                if (beat >= toBeat) break;
+                count++;
+            }
+            return count;
+        }
+
+        private int QueuedNoteCount => _useAssembledNotes ? (_assembledNotes?.Count ?? 0) : (_chart?.NoteCount ?? 0);
+        private NoteData NoteAt(int index) => _useAssembledNotes ? _assembledNotes[index] : _chart.Notes[index];
+
+        private bool IsForbidden(NoteData data, out Color tint)
+        {
+            for (int i = 0; i < _forbidden.Count; i++)
+            {
+                ForbiddenWindow w = _forbidden[i];
+                if (w.Lane == data.Lane && data.BeatPosition >= w.From && data.BeatPosition < w.To)
+                {
+                    tint = w.Tint;
+                    return true;
+                }
+            }
+            tint = default;
+            return false;
+        }
+
+        /// <summary>Drop windows whose last note has passed the hit line, and restore those receptors.</summary>
+        private void UpdateForbiddenReceptors(float currentBeat)
+        {
+            float passed = currentBeat - MissWindowBeats;
+            for (int i = _forbidden.Count - 1; i >= 0; i--)
+            {
+                if (_forbidden[i].To > passed) continue;
+                int lane = _forbidden[i].Lane;
+                _forbidden.RemoveAt(i);
+                if (!LaneStillForbidden(lane)) RestoreReceptor(lane);
+            }
+        }
+
+        private bool LaneStillForbidden(int lane)
+        {
+            for (int i = 0; i < _forbidden.Count; i++)
+                if (_forbidden[i].Lane == lane) return true;
+            return false;
+        }
+
+        private void RestoreReceptor(int lane)
+        {
+            if (_receptorBaseColors == null || lane >= _receptorBaseColors.Length || _receptors[lane] == null) return;
+            _receptors[lane].color = _receptorBaseColors[lane];
+        }
+
+        private void ClearForbiddenLanes()
+        {
+            for (int i = 0; i < _forbidden.Count; i++) RestoreReceptor(_forbidden[i].Lane);
+            _forbidden.Clear();
         }
 
         public void SetReceptorPressed(int lane, bool pressed)
@@ -175,13 +286,20 @@ namespace RhythmRogue.Battle
                 NoteData noteData = _useAssembledNotes ? _assembledNotes[_nextSpawnIndex] : _chart.Notes[_nextSpawnIndex];
                 if (noteData.BeatPosition > spawnThreshold) break;
 
-                _activeNotes.Add(SpawnNoteView(noteData, _nextSpawnIndex, currentBeat));
+                NoteView view = SpawnNoteView(noteData, _nextSpawnIndex, currentBeat);
+                if (_forbidden.Count > 0 && IsForbidden(noteData, out Color tint)) view.MarkForbidden(tint);
+                _activeNotes.Add(view);
                 _nextSpawnIndex++;
             }
         }
 
         private void ScrollActiveNotes(float currentBeat)
         {
+            // A tempo change alters the units per beat, so waiting hold bodies need resizing.
+            float beatHeight = EffectiveBeatHeight;
+            bool resizeHolds = !Mathf.Approximately(beatHeight, _lastBeatHeight);
+            _lastBeatHeight = beatHeight;
+
             foreach (NoteView note in _activeNotes)
             {
                 // A hit tap note is about to be despawned this same frame; don't bother
@@ -200,6 +318,8 @@ namespace RhythmRogue.Battle
                 else
                 {
                     PositionNote(note, currentBeat);
+                    if (resizeHolds && note.Data.Type == NoteType.Hold)
+                        note.UpdateHoldBody(note.Data.HoldDuration, beatHeight);
                 }
             }
         }
@@ -231,7 +351,8 @@ namespace RhythmRogue.Battle
                 if (!note.IsProcessed && note.Data.BeatPosition < missBeat)
                 {
                     note.IsMissed = true;
-                    _newlyMissed.Add(note);
+                    // Letting a forbidden note pass is the right call, so it is not a miss.
+                    if (!note.IsForbidden) _newlyMissed.Add(note);
                 }
 
                 // Recycle a hit note at once (so it pops at the receptor, not past it), and any note

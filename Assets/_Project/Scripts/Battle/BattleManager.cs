@@ -33,6 +33,10 @@ namespace RhythmRogue.Battle
         [Header("Elite Scaling")]
         [SerializeField] private EliteConfig _eliteConfig;
 
+        [Header("Enemy HP")]
+        [Tooltip("Sizes enemy HP from the song. Loads Resources/Configs/DefaultEnemyHP when empty.")]
+        [SerializeField] private EnemyHPConfig _hpConfig;
+
         [Header("Relic Effects")]
         [SerializeField] private RelicEffectHandler _relicEffectHandler;
 
@@ -89,9 +93,36 @@ namespace RhythmRogue.Battle
         private EnemyModifierRunner _modifiers;
         private BattleContext _modifierContext;
         private BattleAnnouncer _announcer;
+        private BossHud _bossHud;
+        private BossMeterTracker _bossMeter;
         private AchievementFightTracker _achievementTracker;
 
         public static BattleStats LastBattleStats { get; private set; }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        private const string DevShortFightsKey = "dev.battle.shortFights";
+        private const float DevShortFightKillAt = 0.1f;
+        private static int _devShortFightsCache = -1;
+
+        /// <summary>
+        /// Dev cheat (F9 panel): size enemy HP so the reference player kills at about 10% of the
+        /// song. Saved in PlayerPrefs like the boss-only map, and every fight logs a warning while on.
+        /// </summary>
+        public static bool DevShortFights
+        {
+            get
+            {
+                if (_devShortFightsCache < 0) _devShortFightsCache = PlayerPrefs.GetInt(DevShortFightsKey, 0);
+                return _devShortFightsCache != 0;
+            }
+            set
+            {
+                _devShortFightsCache = value ? 1 : 0;
+                PlayerPrefs.SetInt(DevShortFightsKey, _devShortFightsCache);
+                PlayerPrefs.Save();
+            }
+        }
+#endif
         public BattlePhase CurrentPhase => _fsm != null && _fsm.IsRunning ? _fsm.CurrentStateKey : BattlePhase.Intro;
         public bool IsPaused => _conductor != null && _conductor.IsPaused;
         public EnemyData CurrentEnemy => _currentEnemy;
@@ -194,10 +225,7 @@ namespace RhythmRogue.Battle
 
         private void InitializeBattle()
         {
-            // HP (fight length) comes from the area + node depth via DifficultyCurve, with the
-            // enemy contributing only a relative hpFlavor and elites scaling up inside the curve.
-            // Deeper nodes and later areas mean longer fights; the enemy's slot sets the length.
-            int enemyHP = DifficultyCurve.EnemyHP(_difficulty, _currentEnemy, _isElite, _eliteConfig);
+            int enemyHP = ComputeEnemyHP();
 
             _enemyHealth.InitForBattle(enemyHP);
             _enemyHealth.Health.OnDeath += OnEnemyDied;
@@ -206,11 +234,13 @@ namespace RhythmRogue.Battle
             if (_enemyRenderer != null && _currentEnemy.sprite != null)
             {
                 _enemyRenderer.sprite = _currentEnemy.sprite;
+                PlaceEnemy(CurrentBackground(), _currentEnemy.sprite);
 
                 // Put the enemy on the shared character system: it sings its own notes (leaning and
                 // popping on each enemy note via EnemyHighway.OnAutoHit) and idles on the beat, all by
                 // posing its existing sprite. Supersedes BeatBob, which no longer goes on the enemy.
-                EnemyCharacterFactory.Attach(_enemyRenderer, _currentEnemy.sprite, _currentEnemy.visual, _conductor, _enemyHighway);
+                EnemyCharacterFactory.Attach(_enemyRenderer, _currentEnemy.sprite, _currentEnemy.visual, _conductor,
+                                             _enemyHighway, _currentEnemy.flipSprite);
             }
 
             SpawnPlayerCharacter();
@@ -260,11 +290,16 @@ namespace RhythmRogue.Battle
             // context is the only surface they touch. Built only when the enemy actually has any,
             // so a plain fight carries zero overhead.
             _modifiers = new EnemyModifierRunner(_currentEnemy.modifiers);
-            if (_modifiers.HasAny)
+            BossMeter meterConfig = _currentEnemy.bossMeter;
+            if (_modifiers.HasAny || meterConfig != null)
             {
                 // Announcement overlay, built only when a modifier could actually need it. It is
                 // self-contained and dies with the scene.
                 _announcer = BattleAnnouncer.Create();
+
+                // Boss meter and status line under the HP bar. The HUD only builds once something is shown.
+                _bossHud = BossHud.Create();
+                if (meterConfig != null) _bossMeter = new BossMeterTracker(meterConfig, _bossHud);
 
                 // If any modifier declares a chart escalation, assemble the denser chart NOW, while
                 // the fight is still in Intro. Assembling scans every marker in the beat map, so
@@ -274,8 +309,13 @@ namespace RhythmRogue.Battle
 
                 _modifierContext = new BattleContext(
                     _conductor, _enemyHealth, _enemyHighway, _playerHealth, _difficulty, GetModifierRng(), _isBoss,
-                    _announcer, _highway, escalatedChart, _currentEnemy.songBeatMap);
+                    _announcer, _highway, escalatedChart, _currentEnemy.songBeatMap,
+                    _runState, _damagePipeline, _bossMeter, _bossHud,
+                    _chart.BattleChart != null ? _chart.BattleChart.TotalBeats : 0f);
                 _modifiers.BattleStart(_modifierContext);
+
+                // Player judgments move the boss meter and reach modifiers (e.g. a tax on misses).
+                _judgmentSystem.OnJudgment += OnPlayerJudged;
             }
 
             // Watches this fight for achievement moments and reports them when it ends.
@@ -289,6 +329,72 @@ namespace RhythmRogue.Battle
             else
                 GameLog.Info($"[BattleManager] Initialized ({_chart.Mode}){eliteTag}: {_currentEnemy.enemyName} ({enemyHP} HP) at {_chart.EffectiveBPM} BPM, {_chart.BattleChart.PlayerNoteCount}P + {_chart.BattleChart.EnemyNoteCount}E notes");
         }
+
+        private void OnPlayerJudged(JudgmentResult result)
+        {
+            if (_battleEnded || _modifierContext == null) return;
+            var judgment = new ModifierJudgment((int)result.Judgment, result.Lane);
+            _bossMeter?.Apply(judgment.Grade);
+            _modifiers.PlayerJudged(_modifierContext, judgment);
+        }
+
+        /// <summary>Dev console: set the boss meter (0 to 1). False when this fight has no meter.</summary>
+        public bool DevSetBossMeter(float value)
+        {
+            if (_bossMeter == null) return false;
+            _bossMeter.Set(value);
+            return true;
+        }
+
+        /// <summary>
+        /// Enemy HP for this fight. From the song when possible: HP so a reference player kills the
+        /// enemy at the config's point in the song (see EnemyHPCalculator). Falls back to the Area's
+        /// numbers (DifficultyCurve) for authored charts or when sizing from the song is off.
+        /// </summary>
+        private int ComputeEnemyHP()
+        {
+            if (_hpConfig == null) _hpConfig = Resources.Load<EnemyHPConfig>("Configs/DefaultEnemyHP");
+
+            bool fromSong = _hpConfig != null && _hpConfig.sizeHPFromSong && !_chart.IsLegacy
+                            && _chart.BattleChart != null && _chart.BattleChart.TotalBeats > 0f;
+            if (!fromSong) return DifficultyCurve.EnemyHP(_difficulty, _currentEnemy, _isElite, _eliteConfig);
+
+            float bonusHP = 0f;
+            if (_currentEnemy.modifiers != null)
+                foreach (EnemyModifier m in _currentEnemy.modifiers)
+                    if (m != null) bonusHP += m.BonusHPFraction(_isBoss);
+
+            float killAt = _hpConfig.killAtSongFraction;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (DevShortFights)
+            {
+                killAt = DevShortFightKillAt;
+                GameLog.Warn("[BattleManager] DEV short fights is on (F9 panel): enemy HP sized for a kill at ~10% of the song.");
+            }
+#endif
+
+            int hp = EnemyHPCalculator.FromChart(_chart.BattleChart, _hpConfig, killAt,
+                _damagePipeline != null ? _damagePipeline.Config : null,
+                _comboSystem != null ? _comboSystem.Config : null,
+                _holdTracker != null ? _holdTracker.TickIntervalBeats : 0.25f,
+                bonusHP, _currentEnemy.hpFlavor);
+
+            GameLog.Info($"[BattleManager] HP {hp} from the song: a {_hpConfig.hitRate:P0} player kills at " +
+                         $"{killAt:P0} (hpFlavor {_currentEnemy.hpFlavor}, revive +{bonusHP:P0}).");
+            return hp;
+        }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        /// <summary>Dev cheat: re-size the current enemy's HP (after toggling short fights), keeping the share of HP it has left.</summary>
+        public void DevResizeEnemyHP()
+        {
+            if (_battleEnded || _enemyHealth == null || _enemyHealth.Health == null || !_enemyHealth.IsAlive) return;
+            float left = _enemyHealth.HPPercent;
+            int max = ComputeEnemyHP();
+            _enemyHealth.Health.SetMaxHP(max);
+            _enemyHealth.Health.SetCurrentHP(Mathf.Max(1, Mathf.RoundToInt(max * left)));
+        }
+#endif
 
         /// <summary>
         /// Build the denser chart a modifier may later swap to, or null when none asked. Only the
@@ -329,27 +435,57 @@ namespace RhythmRogue.Battle
                 return;
             }
 
+            // The area's background decides where the player stands; the scene anchor and the
+            // mirrored enemy position are only used when it doesn't.
+            BattleBackgroundTheme theme = CurrentBackground();
+            if (theme != null && theme.HasPlayerFeet)
+            {
+                Vector3 feet = BattleBackground.ScreenPixelToWorld(theme.playerFeet);
+                _playerCharacter = PlayerCharacterFactory.Create(_playerVisual, null, feet, _inputHandler, _conductor);
+                return;
+            }
+
+            if (_playerAnchor == null)
+                GameLog.Warn("[BattleManager] No player position on the background and no PlayerAnchor; " +
+                             "standing the player opposite the enemy.");
             Vector3 fallback = ComputePlayerFallbackPosition();
             _playerCharacter = PlayerCharacterFactory.Create(_playerVisual, _playerAnchor, fallback, _inputHandler, _conductor);
         }
 
         /// <summary>Draws the area's battle background, or the default one when the area has none.</summary>
-        private void SpawnBackground()
+        private void SpawnBackground() => BattleBackground.Create(CurrentBackground(), _conductor);
+
+        /// <summary>
+        /// Stands the enemy on the background's enemy spot, if it has one. Uses the sprite's pivot so the
+        /// bottom-centre of the sprite lands on the spot, whatever pivot the art was imported with. Runs
+        /// before the animator is attached, since the animator poses around this position.
+        /// </summary>
+        private void PlaceEnemy(BattleBackgroundTheme theme, Sprite sprite)
         {
-            Area area = _runState != null ? _runState.CurrentArea : null;
-            BattleBackgroundTheme theme = area != null && area.battleBackground != null ? area.battleBackground : _defaultBackground;
-            BattleBackground.Create(theme, _conductor);
+            if (theme == null || !theme.HasEnemyFeet || sprite == null) return;
+            Vector3 feet = BattleBackground.ScreenPixelToWorld(theme.enemyFeet);
+            Vector2 pivotFromFeet = new Vector2(sprite.pivot.x - sprite.rect.width * 0.5f, sprite.pivot.y) / sprite.pixelsPerUnit;
+            _enemyRenderer.transform.position = new Vector3(feet.x + pivotFromFeet.x, feet.y + pivotFromFeet.y,
+                                                            _enemyRenderer.transform.position.z);
         }
 
-        // Fallback player position when no PlayerAnchor is placed: mirror the enemy across the
-        // battle camera's X so the player lands opposite the enemy (FNF-style facing), at the
-        // enemy's height. Assigning a PlayerAnchor in the scene overrides this entirely.
+        /// <summary>The current area's battle background, or the default one when the area has none.</summary>
+        private BattleBackgroundTheme CurrentBackground()
+        {
+            Area area = _runState != null ? _runState.CurrentArea : null;
+            return area != null && area.battleBackground != null ? area.battleBackground : _defaultBackground;
+        }
+
+        // Fallback player position when neither the background nor a PlayerAnchor sets one: mirror
+        // the enemy across the battle camera's X so the player lands opposite the enemy (FNF-style
+        // facing), with his feet on the same line as the enemy's.
         private Vector3 ComputePlayerFallbackPosition()
         {
             if (_enemyRenderer == null) return new Vector3(3f, -1f, 0f);
             Vector3 e = _enemyRenderer.transform.position;
+            float feetY = _enemyRenderer.sprite != null ? _enemyRenderer.bounds.min.y : e.y;
             float camX = Camera.main != null ? Camera.main.transform.position.x : 0f;
-            return new Vector3(2f * camX - e.x, e.y, e.z);
+            return new Vector3(2f * camX - e.x, feetY, e.z);
         }
 
         private ISeededRandom GetChartRng()
@@ -512,16 +648,15 @@ namespace RhythmRogue.Battle
         }
         private void OnPlayerDied() { if (!_battleEnded) EndBattle(false); }
 
-        // Dev aid for HP tuning: reports how far into the song the enemy died. Aim for the kill to
-        // land around 80% for an average player, leaving a short decisive tail. If it dies very
-        // early, raise that enemy's maxHP; if the song ends first (a loss), lower it.
+        // Dev aid for HP tuning: reports how far into the song the enemy died, to check the HP sizing
+        // in EnemyHPConfig against real play.
         private void LogKillTiming()
         {
             if (_conductor == null || _chart.IsLegacy || _chart.BattleChart == null) return;
             float pos = _conductor.SongPositionInBeats;
             float total = _chart.BattleChart.TotalBeats;
             string pct = total > 0f ? $"{Mathf.RoundToInt(100f * pos / total)}%" : "n/a";
-            GameLog.Info($"[BattleManager] Enemy down at beat {pos:F0}/{total:F0} ({pct} of song), maxHP {_enemyHealth.MaxHP}. Aim ~80%.");
+            GameLog.Info($"[BattleManager] Enemy down at beat {pos:F0}/{total:F0} ({pct} of song), maxHP {_enemyHealth.MaxHP}. Target {(_hpConfig != null ? _hpConfig.killAtSongFraction : 0.85f):P0} for the reference player.");
         }
 
         private void OnSongEnded()
@@ -575,6 +710,7 @@ namespace RhythmRogue.Battle
         {
             if (_enemyHealth != null && _enemyHealth.Health != null) _enemyHealth.Health.OnDeath -= OnEnemyDied;
             if (_playerHealth != null && _playerHealth.Health != null) _playerHealth.Health.OnDeath -= OnPlayerDied;
+            if (_judgmentSystem != null) _judgmentSystem.OnJudgment -= OnPlayerJudged;
             _modifiers?.Dispose();
             _achievementTracker?.Dispose();
         }

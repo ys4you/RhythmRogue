@@ -124,7 +124,9 @@ namespace RhythmRogue.Battle
                 // A real miss drops the guard and opens a recovery debt: the guard stays down
                 // until this many clean hits land, so enemy notes keep biting across the gap
                 // rather than for just a single note. Each new miss refreshes the debt.
-                _hitsToRecover = _config != null ? Mathf.Max(1, _config.guardRecoveryHits) : 1;
+                // Max, not set, so a longer debt from a boss rule (see AddGuardDebt) is not cut short.
+                int recovery = _config != null ? Mathf.Max(1, _config.guardRecoveryHits) : 1;
+                _hitsToRecover = Mathf.Max(_hitsToRecover, recovery);
                 SetGuard(false);
                 ApplyPlayerDamage(result);
             }
@@ -141,6 +143,14 @@ namespace RhythmRogue.Battle
                 RestoreShield();
                 ApplyEnemyDamage(result);
             }
+        }
+
+        /// <summary>Drop the guard and add hits the player owes before it comes back. Used by boss rules (e.g. a tax you can't pay).</summary>
+        public void AddGuardDebt(int hits)
+        {
+            if (hits <= 0) return;
+            _hitsToRecover = Mathf.Max(0, _hitsToRecover) + hits;
+            SetGuard(false);
         }
 
         private void SetGuard(bool up)
@@ -239,6 +249,7 @@ namespace RhythmRogue.Battle
         }
 
         public void SetConfig(DamageConfig config) => _config = config;
+        public DamageConfig Config => _config;
         public void SetEnemyHealth(EnemyHealth enemy) => _enemyHealth = enemy;
 
         private void OnDestroy()

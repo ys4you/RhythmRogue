@@ -22,6 +22,9 @@ namespace RhythmRogue.Battle
         public bool IsProcessed => IsHit || IsMissed;
         public bool IsBeingHeld { get; set; }
 
+        /// <summary>True when a boss rule has made this note off-limits: pressing it is a miss, letting it pass is free.</summary>
+        public bool IsForbidden { get; private set; }
+
         // +1 when downscroll (hold body/tail extend up from the head), -1 when upscroll (extend down).
         private float _holdSign = 1f;
 
@@ -66,6 +69,15 @@ namespace RhythmRogue.Battle
             }
         }
 
+        /// <summary>Mark this note as off-limits and recolour it so the player can see it coming.</summary>
+        public void MarkForbidden(Color tint)
+        {
+            IsForbidden = true;
+            if (_headRenderer != null) _headRenderer.color = tint;
+            if (_bodyRenderer != null) _bodyRenderer.color = tint;
+            if (_tailRenderer != null) _tailRenderer.color = tint;
+        }
+
         public void UpdateHoldBody(float remainingDuration, float beatHeight)
         {
             if (_bodyRenderer == null || _tailRenderer == null) return;
@@ -89,14 +101,14 @@ namespace RhythmRogue.Battle
 
         public override void OnSpawn()
         {
-            IsHit = false; IsMissed = false; IsBeingHeld = false;
+            IsHit = false; IsMissed = false; IsBeingHeld = false; IsForbidden = false;
             if (_headRenderer != null) _headRenderer.transform.localRotation = Quaternion.identity;
             if (_tailRenderer != null) _tailRenderer.transform.localRotation = Quaternion.identity;
         }
 
         public override void OnDespawn()
         {
-            IsHit = false; IsMissed = false; IsBeingHeld = false;
+            IsHit = false; IsMissed = false; IsBeingHeld = false; IsForbidden = false;
             if (_bodyRenderer != null) _bodyRenderer.gameObject.SetActive(false);
             if (_tailRenderer != null) _tailRenderer.gameObject.SetActive(false);
         }

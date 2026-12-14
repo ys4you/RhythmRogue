@@ -15,6 +15,9 @@ namespace RhythmRogue.Battle
         [Header("Tick Settings")]
         [SerializeField] private float _tickIntervalBeats = 0.25f;
 
+        /// <summary>Beats between hold damage ticks.</summary>
+        public float TickIntervalBeats => _tickIntervalBeats;
+
         [Header("References")]
         [SerializeField] private InputHandler _inputHandler;
         [SerializeField] private NoteMatcher _noteMatcher;

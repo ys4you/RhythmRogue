@@ -129,5 +129,11 @@ namespace RhythmRogue.Core
         /// </summary>
         /// <param name="newBpm">New beats per minute.</param>
         void SetBPM(float newBpm);
+
+        /// <summary>Song speed relative to the BPM it started at (1 = normal).</summary>
+        float Tempo { get; }
+
+        /// <summary>Speed the song up or down (audio and beat clock together), optionally ramped over beats.</summary>
+        void SetTempo(float multiplier, float rampBeats = 0f);
     }
 }

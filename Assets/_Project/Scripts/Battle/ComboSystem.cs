@@ -50,6 +50,8 @@ namespace RhythmRogue.Battle
 
         public void ClearRelicModifiers() { _relicRateBoost = 0f; _relicCapBoost = 0f; }
 
+        public ComboConfig Config => _config;
+
         private void HandleJudgment(JudgmentResult result)
         {
             if (result.Judgment == Judgment.Miss) ResetCombo();

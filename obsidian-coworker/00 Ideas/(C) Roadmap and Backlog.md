@@ -15,9 +15,10 @@
 
 ## Systems and content
 
-- **New area: Village**, the new start area before the Sanctum. Worked out November 30 (vibe, unlosable first fight, ramp, item pool, Candle8 palette, mockups): [[01 In Progress/(C) New Area - Village]]. Being built since December 7: start area, map, battle background, Wren, Bea and the Blacksmith are in. Not in yet: the Town Crier, the Mayor, the can't-lose rule and the village songs.
+- **New area: Village**, the new start area before the Sanctum. Worked out November 30 (vibe, unlosable first fight, ramp, item pool, Candle8 palette, mockups): [[01 In Progress/(C) New Area - Village]]. Being built since December 7: start area, map, battle background, Wren, Bea, the Blacksmith and the Mayor (boss) are in. Not in yet: the Town Crier, the Mayor's tempo change, the can't-lose rule and the village songs.
 - ~~**Sanctum battle background**, a cult hall with a ritual circle on the floor.~~ Done December 5: [[03 Done/(C) Sanctum Battle Background]].
 - **Area transitions**, worked out December 7 (every area starts on its map, Note hits as the direction, a playable demo): [[01 In Progress/(C) Area Transitions]]. Built in Unity on December 8 together with area chaining (village to Sanctum), not tested yet.
+- **Mayor gimmick, story and relic direction**, brainstormed December 14: approval meter and decrees for the Mayor (built as a reusable boss meter and boss rules), a glitch final area with foreshadowing toward it, and rule-changing relic ideas for after the demo playtest: [[00 Ideas/(C) Brainstorm 2026-12-14 - Mayor, Story and Relics]].
 - Assembly Definition files (planned, roughly a 20-minute task, add when recompile times start to hurt).
 - ~~`ReviveEnemy` on `IBattleContext` for the last-stand modifier.~~ Done with Last Stand, September 22.
 - More enemy types with distinct modifiers (Speed, Trick, Chaos). **Parked December 5:** [[08 Archive/(C) Enemy Modifiers - Speed Trick Chaos]]. Mostly content, not code, since EnemyData already supports it. This is the fastest way to make map path choices feel meaningful, since right now most fights are the same enemy. Counter-Attack and Last Stand exist now (September).
@@ -49,7 +50,7 @@ Question: what is the game missing, looking at everything lined up (village and 
 **Missing, in order:**
 
 1. **Relics that change how you play.** All 9 are number tweaks (`RelicEffects.cs`: +5 ms window, +2 damage, +0.05 combo rate). That also explains why both testers didn't understand relics: you can't see a wider window. Nothing on the roadmap adds a different kind of relic.
-2. **A music plan.** 4 battle songs, all synthwave. The village roster gives each enemy its own folk song, so 5 new songs for one area, with no source decided (you, a composer, licensed).
+2. **A music plan.** 4 battle songs, all synthwave. The village roster gives each enemy its own folk song, so 5 new songs for one area, with no source decided (you, a composer, licensed). December 10: free and cheap 16-bit packs explored and the map music picked, see the Music section in [[01 In Progress/(C) New Area - Village]].
 3. **Calibration.** In the backlog, unscheduled. Wendy played on speakers.
 4. **Characters talking.** No dialogue system. One line before and after each fight makes Wren a rival instead of a sprite. Playtester 1 asked for this (Undertale).
 

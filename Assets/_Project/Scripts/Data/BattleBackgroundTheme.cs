@@ -79,5 +79,20 @@ namespace RhythmRogue.Data
         [Tooltip("Camera clear colour. Screen shake shows it at the screen edge for a moment, so use the " +
                  "area's darkest colour to stay on palette.")]
         public Color edgeColor = new Color32(0x15, 0x0c, 0x21, 0xff);
+
+        [Header("Characters")]
+        [Tooltip("Where the player stands, in pixels on the 384x216 screen from the top-left: x is his centre, " +
+                 "y is the row his feet are on. Leave at 0, 0 to stand him opposite the enemy.")]
+        public Vector2Int playerFeet;
+
+        [Tooltip("Where the enemy stands, same units as Player Feet. Leave at 0, 0 to keep the enemy where " +
+                 "it is placed in the battle scene.")]
+        public Vector2Int enemyFeet;
+
+        /// <summary>True when this background sets its own player position.</summary>
+        public bool HasPlayerFeet => playerFeet != Vector2Int.zero;
+
+        /// <summary>True when this background sets its own enemy position.</summary>
+        public bool HasEnemyFeet => enemyFeet != Vector2Int.zero;
     }
 }

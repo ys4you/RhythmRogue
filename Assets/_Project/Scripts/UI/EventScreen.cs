@@ -11,7 +11,7 @@ using RhythmRogue.UI.Navigation;
 namespace RhythmRogue.UI
 {
     /// <summary>
-    /// Event scene controller. Presents a seeded event from the EventPool: title, flavor
+    /// Event scene controller. Presents a seeded event from the current area's EventPool: title, flavor
     /// text, and a set of choices. Choosing one applies its effects (currency / HP / relic
     /// via EventOutcomeApplier), shows the result, and offers Continue back to the map.
     ///
@@ -33,6 +33,7 @@ namespace RhythmRogue.UI
     {
         [Header("References")]
         [SerializeField] private RunState _runState;
+        [Tooltip("Fallback pool for areas without an event pool of their own.")]
         [SerializeField] private EventPool _eventPool;
         [SerializeField] private RelicPool _relicPool; // for relic-granting outcomes
 
@@ -58,7 +59,10 @@ namespace RhythmRogue.UI
                 ? _runState.RunSeed.GetRandom(RandomDomain.Events, _runState.BattlesWon)
                 : new SeededRandom(System.Environment.TickCount);
 
-            _event = _eventPool != null ? _eventPool.PickOne(_rng, UnlockService.Instance) : null;
+            // The area's own pool keeps each area's tone; the scene's pool is the fallback.
+            Area area = _runState.CurrentArea;
+            EventPool pool = area != null && area.events != null ? area.events : _eventPool;
+            _event = pool != null ? pool.PickOne(_rng, UnlockService.Instance) : null;
 
             CreateUI();
 
@@ -72,7 +76,7 @@ namespace RhythmRogue.UI
                 _focusSetter.SetDefault(_choiceButtons[0].gameObject);
 
             // Keep the map's ambient playing through the event. Idempotent.
-            MusicManager.Instance.Play(MusicTrack.MapShamanic);
+            MusicManager.Instance.Play(_runState != null ? _runState.MapMusic : MusicTrack.MapShamanic);
         }
 
         private void OnCancelPressed()

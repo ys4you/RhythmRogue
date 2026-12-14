@@ -4,6 +4,7 @@ using RhythmRogue.Data;
 using RhythmRogue.Map;
 using RhythmRogue.Util;
 using RhythmRogue.Util.Random;
+using RhythmRogue.Core.Audio;
 
 namespace RhythmRogue.Core
 {
@@ -36,6 +37,9 @@ namespace RhythmRogue.Core
         /// <summary>The Area the current map was generated from. Set by MapScreen. Drives the
         /// difficulty band and HP for battles in this area (see DifficultyCurve).</summary>
         [System.NonSerialized] public Area CurrentArea;
+
+        /// <summary>Music for the map and the screens between fights in the current area.</summary>
+        public MusicTrack MapMusic => CurrentArea != null ? CurrentArea.MapMusic : MusicTrack.MapShamanic;
 
         /// <summary>Optional area chosen at run start. When set, MapScreen builds the map from this
         /// instead of its own serialized default. Null for a normal run. Set by the launcher before

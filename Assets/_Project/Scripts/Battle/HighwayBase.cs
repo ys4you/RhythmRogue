@@ -91,6 +91,12 @@ namespace RhythmRogue.Battle
         // note must start at least this far out so it scrolls in cleanly instead of popping in.
         public const float DefaultSpawnAheadUnits = 18f;
 
+        // How far a note travels while it is on screen: the 6.75-unit-tall battle view (216 px at
+        // 32 PPU) plus room for the note itself. The opening note-free runway only has to cover
+        // this: notes are placed by beat, so any note still outside the view when the song starts
+        // just scrolls in from the edge instead of popping in.
+        public const float VisibleRunwayUnits = 7.5f;
+
         public IReadOnlyList<float> LanePositions => _laneX;
         public float ReceptorY => _receptorY;
         public IReadOnlyList<SpriteRenderer> Receptors => _receptors;

@@ -35,7 +35,7 @@ namespace RhythmRogue.UI
             // Continue the map ambient through the reward screen. The battle's stop call
             // left the music silent; this fades it back in so the moment of picking a relic
             // shares the same atmosphere as the map itself.
-            MusicManager.Instance.Play(MusicTrack.MapShamanic);
+            MusicManager.Instance.Play(_runState != null ? _runState.MapMusic : MusicTrack.MapShamanic);
         }
 
         private void GenerateOptions()

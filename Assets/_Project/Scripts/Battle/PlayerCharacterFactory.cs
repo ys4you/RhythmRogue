@@ -16,7 +16,7 @@ namespace RhythmRogue.Battle
         /// <summary>
         /// Create and wire the player character. If <paramref name="anchor"/> is set the character
         /// parents to it at local origin; otherwise it is placed at
-        /// <paramref name="fallbackPosition"/> so it still appears without scene setup.
+        /// <paramref name="fallbackPosition"/> (the area's stand point or the mirrored enemy spot).
         /// </summary>
         public static PlayerCharacter Create(
             CharacterVisualConfig config,
@@ -40,9 +40,6 @@ namespace RhythmRogue.Battle
             else
             {
                 root.transform.position = fallbackPosition;
-                GameLog.Warn("[PlayerCharacterFactory] No player anchor assigned; using a fallback " +
-                             "position mirrored from the enemy. Drop a PlayerAnchor transform in the " +
-                             "scene to place it precisely.");
             }
 
             var visualGO = new GameObject("Visual");

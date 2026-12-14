@@ -85,7 +85,8 @@ namespace RhythmRogue.Battle
             NotePatternLibrary library, ChartInstrument selector, ISeededRandom rng,
             float difficulty, float bpm, float totalBeats,
             float leadInBeats = 4f, float tailBeats = 2f,
-            IReadOnlyList<PatternFamilyBias> patternBias = null)
+            IReadOnlyList<PatternFamilyBias> patternBias = null,
+            IReadOnlyList<InstrumentRange> instrumentRanges = null)
         {
             if (markers == null || markers.Count == 0) { GameLog.Error("[PatternAssembler] No timing markers."); return null; }
             if (library == null || library.patterns.Count == 0) { GameLog.Error("[PatternAssembler] Pattern library empty."); return null; }
@@ -93,6 +94,8 @@ namespace RhythmRogue.Battle
             difficulty = Mathf.Clamp01(difficulty);
             int globalMaxDiff = Mathf.Clamp(Mathf.CeilToInt(difficulty * 10f), 1, 10);
             bool hasStems = AnyTagged(markers);
+            IReadOnlyList<InstrumentRange> ranges =
+                hasStems && instrumentRanges != null && instrumentRanges.Count > 0 ? instrumentRanges : null;
 
             // Difficulty sets a target notes-per-second; the per-bar density is derived from this
             // and the song BPM (in FillSide), so tempo no longer leaks into difficulty. A fast and
@@ -118,7 +121,7 @@ namespace RhythmRogue.Battle
                     bool doEnemy = sec.highway == SectionType.EnemyOnly || sec.highway == SectionType.Both;
 
                     ChartInstrument inst = SectionInstrument(selector, sec.type, hasStems);
-                    List<BeatMarker> secMarkers = MarkersInRange(markers, sec.startBeat, sec.endBeat, inst);
+                    List<BeatMarker> secMarkers = MarkersInRange(markers, sec.startBeat, sec.endBeat, inst, ranges);
 
                     var playerNotes = new List<StampedNote>();
                     var enemyNotes = new List<StampedNote>();
@@ -138,7 +141,7 @@ namespace RhythmRogue.Battle
             else
             {
                 // No section data: one player section across the whole song.
-                List<BeatMarker> secMarkers = MarkersInRange(markers, 0f, totalBeats, ChartInstrument.All);
+                List<BeatMarker> secMarkers = MarkersInRange(markers, 0f, totalBeats, ChartInstrument.All, ranges);
                 var playerNotes = new List<StampedNote>();
                 FillSide(secMarkers, SongSectionType.Verse, 0f, totalBeats, library, globalMaxDiff,
                          bpmSafe, targetNps, songAvgPerBeat, 0f, leadInBeats, patternBias, playerRng, ref playerCtx, playerNotes);
@@ -184,7 +187,12 @@ namespace RhythmRogue.Battle
             };
         }
 
-        private static List<BeatMarker> MarkersInRange(List<BeatMarker> all, float start, float end, ChartInstrument inst)
+        /// <summary>
+        /// Markers between start and end that belong to the instrument being followed: the
+        /// section's instrument, or an instrument range's where one covers the marker's beat.
+        /// </summary>
+        private static List<BeatMarker> MarkersInRange(List<BeatMarker> all, float start, float end, ChartInstrument inst,
+                                                       IReadOnlyList<InstrumentRange> ranges = null)
         {
             var result = new List<BeatMarker>();
             for (int i = 0; i < all.Count; i++)
@@ -192,13 +200,14 @@ namespace RhythmRogue.Battle
                 BeatMarker m = all[i];
                 if (m.beat < start || m.beat >= end) continue;
                 if (m.type == MarkerType.Break) continue;
-                if (inst != ChartInstrument.All && m.instrument != inst) continue;
+                ChartInstrument want = InstrumentRange.At(m.beat, inst, ranges);
+                if (want != ChartInstrument.All && m.instrument != want) continue;
                 result.Add(m);
             }
 
             // If a section's chosen instrument is silent here, fall back to all in-range markers
             // so a section that should have notes is not accidentally empty.
-            if (result.Count == 0 && inst != ChartInstrument.All)
+            if (result.Count == 0 && (inst != ChartInstrument.All || ranges != null))
             {
                 for (int i = 0; i < all.Count; i++)
                 {

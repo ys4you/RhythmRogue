@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 using RhythmRogue.Map;
+using RhythmRogue.Core.Audio;
 
 namespace RhythmRogue.Data
 {
     /// <summary>
-    /// Represents one area/biome of a run. Contains the enemy pools, the boss pool, theme color,
-    /// and the area's difficulty band.
+    /// Represents one area/biome of a run. Contains the enemy pools, the boss pool, the event pool,
+    /// theme color, and the area's difficulty band.
     ///
     /// Difficulty model: the area is a band. Every Enemy node's chart difficulty is interpolated
     /// between <see cref="difficultyFloor"/> (the opener) and <see cref="difficultyCeil"/> (the
@@ -66,6 +67,10 @@ namespace RhythmRogue.Data
         [Tooltip("The area's spiral map look: map art, boss landmark, palette and tempo. Empty = MapScene's default theme.")]
         public MapTheme mapTheme;
 
+        [Header("Events")]
+        [Tooltip("Event nodes in this area pick from this pool, so each area keeps its own tone. Empty = EventScene's default pool.")]
+        public EventPool events;
+
         [Header("Next Area")]
         [Tooltip("Where the run goes after this area's boss, with the area transition. Only the first entry is used " +
                  "for now (no area choice yet). Empty = the boss win ends the run.")]
@@ -73,5 +78,9 @@ namespace RhythmRogue.Data
 
         /// <summary>The area the run moves on to after this area's boss, or null when the boss ends the run.</summary>
         public Area NextArea => nextAreas != null && nextAreas.Count > 0 ? nextAreas[0] : null;
+
+        /// <summary>This area's map music: its map theme's track, or the shamanic default when it sets none.</summary>
+        public MusicTrack MapMusic =>
+            mapTheme != null && mapTheme.music != MusicTrack.None ? mapTheme.music : MusicTrack.MapShamanic;
     }
 }

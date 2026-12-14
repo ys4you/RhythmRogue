@@ -169,6 +169,17 @@ namespace RhythmRogue.DevTools
                 if (ph != null && GUILayout.Button("Kill player (lose)")) ph.TakeDamage(ph.CurrentHP);
                 GUILayout.EndHorizontal();
             }
+
+            // Short fights: enemy HP sized for a kill at about 10% of the song. Applies to the
+            // current fight right away (keeping the share of HP left) and to every fight after.
+            bool shortNow = GUILayout.Toggle(BattleManager.DevShortFights, " Short fights (enemy dies at ~10%)");
+            if (shortNow != BattleManager.DevShortFights)
+            {
+                BattleManager.DevShortFights = shortNow;
+                var battle = Object.FindFirstObjectByType<BattleManager>();
+                if (battle != null) battle.DevResizeEnemyHP();
+                GameLog.Info($"[DevCheatPanel] Short fights {(shortNow ? "ON" : "OFF")}.");
+            }
         }
 
         /// <summary>

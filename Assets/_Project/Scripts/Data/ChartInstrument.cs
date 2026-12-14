@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using UnityEngine;
+
 namespace RhythmRogue.Data
 {
     /// <summary>
@@ -29,5 +32,32 @@ namespace RhythmRogue.Data
 
         /// <summary>Mid/high of the harmonic stem: lead, vocal, melodic content. Expressive, busier.</summary>
         Melody
+    }
+
+    /// <summary>
+    /// A stretch of the song, in beats, where the chart follows a different instrument than the
+    /// enemy's Chart Instrument (for example the intro on Melody while the rest follows Drums).
+    /// Start is included, end is not.
+    /// </summary>
+    [System.Serializable]
+    public struct InstrumentRange
+    {
+        [Tooltip("First beat of the stretch.")]
+        public float startBeat;
+
+        [Tooltip("Beat where the stretch ends (not included).")]
+        public float endBeat;
+
+        [Tooltip("Instrument the chart follows in this stretch.")]
+        public ChartInstrument instrument;
+
+        /// <summary>The instrument to follow at a beat: the first range covering it, else the fallback.</summary>
+        public static ChartInstrument At(float beat, ChartInstrument fallback, IReadOnlyList<InstrumentRange> ranges)
+        {
+            if (ranges == null) return fallback;
+            for (int i = 0; i < ranges.Count; i++)
+                if (beat >= ranges[i].startBeat && beat < ranges[i].endBeat) return ranges[i].instrument;
+            return fallback;
+        }
     }
 }

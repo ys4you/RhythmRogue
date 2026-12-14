@@ -55,9 +55,10 @@ namespace RhythmRogue.Data
 
     /// <summary>
     /// The single swap point for a rhythm-battle performer's look, shared by the battle scene
-    /// and the map marker. Assign authored clips per state to reskin; any state left empty falls
-    /// back to a generated white-square placeholder, so a fresh asset is usable with zero
-    /// art. Both the player and (next pass) the enemy use this same config type.
+    /// and the map marker. Assign authored clips per state to reskin; any state left empty poses
+    /// the base sprite (bob + lean), or the generated white-square placeholder when there is no
+    /// base sprite, so a fresh asset is usable with zero art. Both the player and (next pass) the
+    /// enemy use this same config type.
     /// </summary>
     [CreateAssetMenu(fileName = "NewCharacterVisual", menuName = "RhythmRogue/Data/Character Visual", order = 40)]
     public class CharacterVisualConfig : ScriptableObject, ICharacterVisual
@@ -65,9 +66,19 @@ namespace RhythmRogue.Data
         [Header("Identity")]
         public string displayName = "Performer";
 
-        [Header("Clips (leave empty to use the placeholder)")]
-        [Tooltip("Authored animation clips per state. Missing states fall back to a generated " +
-                 "placeholder pose, so the config works with no art assigned.")]
+        [Header("Base sprite (optional)")]
+        [Tooltip("One drawn sprite, posed (bob + lean) for every state without an authored clip. " +
+                 "Lets a character show real art before its directional poses exist.")]
+        public Sprite sprite;
+
+        [Header("Map sprite (optional)")]
+        [Tooltip("Smaller sprite for the map marker, so the figure fits the map's scale. " +
+                 "Empty uses the idle sprite or the base sprite.")]
+        public Sprite mapSprite;
+
+        [Header("Clips (leave empty to pose the base sprite)")]
+        [Tooltip("Authored animation clips per state. Missing states pose the base sprite, or the " +
+                 "white-square placeholder when there is none, so the config works with no art.")]
         public CharacterClip[] clips;
 
         [Header("Placement")]
@@ -113,20 +124,26 @@ namespace RhythmRogue.Data
         }
 
         /// <summary>
-        /// The clip for a state: the authored one if present and non-empty, else a generated
-        /// placeholder clip built from the shared placeholder sprite.
+        /// The clip for a state: the authored one if present, else the base sprite posed by
+        /// <see cref="SpritePoser"/>, else the posed white-square placeholder.
         /// </summary>
-        public CharacterClip GetClip(CharacterState state) =>
-            GetAuthoredClip(state) ?? PlaceholderCharacterArt.GetClip(state);
+        public CharacterClip GetClip(CharacterState state)
+        {
+            CharacterClip authored = GetAuthoredClip(state);
+            if (authored != null) return authored;
+            return sprite != null ? SpritePoser.GetClip(sprite, state) : PlaceholderCharacterArt.GetClip(state);
+        }
 
         /// <summary>
-        /// Sprite used by the map marker: the first frame of the idle clip if authored, else the
-        /// placeholder silhouette. Lets the map show the same figure that fights in battle.
+        /// Sprite used by the map marker: the map sprite if set, else the first frame of the idle
+        /// clip if authored, else the base sprite, else the placeholder silhouette. Lets the map
+        /// show the same figure that fights in battle.
         /// </summary>
         public Sprite MapSprite
         {
             get
             {
+                if (mapSprite != null) return mapSprite;
                 if (clips != null)
                 {
                     for (int i = 0; i < clips.Length; i++)
@@ -137,7 +154,7 @@ namespace RhythmRogue.Data
                             return c.frames[0].sprite;
                     }
                 }
-                return PlaceholderCharacterArt.PlaceholderSprite;
+                return sprite != null ? sprite : PlaceholderCharacterArt.PlaceholderSprite;
             }
         }
     }

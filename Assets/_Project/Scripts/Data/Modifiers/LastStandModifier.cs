@@ -72,6 +72,9 @@ namespace RhythmRogue.Data.Modifiers
 
         public override float ChartEscalation => _phaseTwoDifficulty;
 
+        public override float BonusHPFraction(bool isBoss) =>
+            _bossOnly && !isBoss ? 0f : _reviveHPPercent * _maxRevives;
+
         // Per-fight state. Lives on the clone the EnemyModifierRunner makes, so the shared asset is
         // never mutated and two fights never share a count.
         private int _revivesUsed;

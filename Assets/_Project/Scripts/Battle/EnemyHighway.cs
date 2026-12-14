@@ -23,6 +23,7 @@ namespace RhythmRogue.Battle
         private readonly List<ActiveNote> _activeNotes = new(32);
         private readonly float[] _flashTimers = new float[4];
         private bool _isActive;
+        private float _lastBeatHeight;
 
         protected override void Awake() => base.Awake();
         protected override string GetReceptorPrefix() => "EReceptor";
@@ -123,6 +124,11 @@ namespace RhythmRogue.Battle
 
         private void UpdateActiveNotes(float currentBeat)
         {
+            // A tempo change alters the units per beat, so waiting hold bodies need resizing.
+            float beatHeight = EffectiveBeatHeight;
+            bool resizeHolds = !Mathf.Approximately(beatHeight, _lastBeatHeight);
+            _lastBeatHeight = beatHeight;
+
             for (int i = _activeNotes.Count - 1; i >= 0; i--)
             {
                 var active = _activeNotes[i];
@@ -155,6 +161,7 @@ namespace RhythmRogue.Battle
                 else if (!active.AutoHit)
                 {
                     PositionNote(active.View, currentBeat);
+                    if (resizeHolds && active.IsHold) active.View.UpdateHoldBody(active.EndBeat - active.Beat, beatHeight);
                 }
                 else
                 {

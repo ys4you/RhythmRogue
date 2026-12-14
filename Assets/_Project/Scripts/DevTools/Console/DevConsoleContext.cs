@@ -1,4 +1,5 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
+using System.Collections.Generic;
 using UnityEngine;
 using RhythmRogue.Core;
 using RhythmRogue.Data;
@@ -21,7 +22,6 @@ namespace RhythmRogue.DevTools.Console
     {
         private RunState _runState;
         private RelicPool _relicPool;
-        private EventPool _eventPool;
 
         public RunState RunState
         {
@@ -41,14 +41,8 @@ namespace RhythmRogue.DevTools.Console
             }
         }
 
-        public EventPool EventPool
-        {
-            get
-            {
-                if (_eventPool == null) _eventPool = DevAssets.FindScriptableObject<EventPool>();
-                return _eventPool;
-            }
-        }
+        /// <summary>Every event pool (one per area). Looked up fresh each time, since it is rarely used.</summary>
+        public List<EventPool> EventPools => DevAssets.FindAllScriptableObjects<EventPool>();
 
         // Scene-scoped; resolved fresh each access since they change per battle / scene load.
         public PlayerHealth Player => Object.FindFirstObjectByType<PlayerHealth>();

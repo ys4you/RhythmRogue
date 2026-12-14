@@ -22,6 +22,11 @@ namespace RhythmRogue.Data
                  "regeneration needed.")]
         public ChartInstrument chartInstrument = ChartInstrument.All;
 
+        [Tooltip("Parts of the song that follow a different instrument, by beat range, for example " +
+                 "the intro on Melody while the rest follows Chart Instrument. Beats are song beats " +
+                 "(seconds x BPM / 60).")]
+        public List<InstrumentRange> instrumentRanges = new();
+
         [Tooltip("Chart signature: pattern families this enemy leans toward (or away from). Gives each " +
                  "enemy its own style without changing difficulty, since only eligible fragments at " +
                  "the right density can be picked. Empty = no preference.")]
@@ -54,9 +59,9 @@ namespace RhythmRogue.Data
         public bool isBoss = false;
 
         [Range(0.5f, 2.0f)]
-        [Tooltip("Enemy tempo character: multiplies the song BPM. Higher floods more notes per second " +
-                 "(reaction time is fixed by scroll speed). Keep area-1 enemies at or below ~1.0 so " +
-                 "the opening fights stay readable for new players.")]
+        [Tooltip("Keep at 1. Multiplies the beat clock but not the song's speed, so any other value " +
+                 "puts the chart off the music's beat. It no longer changes density either: notes per " +
+                 "second come from difficulty. Use Difficulty Flavor to make an enemy harder.")]
         public float bpmModifier = 1.0f;
 
         [Header("Fallback (used only with NO area/run context)")]
@@ -73,6 +78,9 @@ namespace RhythmRogue.Data
         [Header("Visuals")]
         public Sprite sprite;
 
+        [Tooltip("Mirror the enemy. Turn on when the art faces left, so the enemy faces the player.")]
+        public bool flipSprite;
+
         [Tooltip("Optional directional character art (idle + per-lane sing poses). Leave null and the " +
                  "enemy poses the single sprite above (bob + lean, no extra art). Assign a Character " +
                  "Visual to give this enemy real directional frames; any pose you have not drawn yet " +
@@ -81,6 +89,10 @@ namespace RhythmRogue.Data
 
         [Header("Modifiers")]
         public List<EnemyModifier> modifiers = new();
+
+        [Tooltip("Optional boss meter shown under the HP bar (e.g. the Mayor's Approval). Player " +
+                 "judgments move it; modifiers such as Boss Rules read it.")]
+        public BossMeter bossMeter;
 
         /// <summary>The battle audio. Lives on the SongBeatMap so the beat map and its song are one
         /// swappable unit; null if no beat map is assigned.</summary>

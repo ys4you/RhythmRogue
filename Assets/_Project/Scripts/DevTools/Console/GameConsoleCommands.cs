@@ -204,6 +204,23 @@ namespace RhythmRogue.DevTools.Console
         }
     }
 
+    /// <summary>Sets the boss meter (e.g. the Mayor's Approval) in percent, to test each decree.</summary>
+    public sealed class MeterCommand : GameConsoleCommand
+    {
+        public MeterCommand(DevConsoleContext ctx) : base(ctx) { }
+        public override string Name => "meter";
+        public override string Help => "set the boss meter in percent, e.g. 'meter 80' (Mayor: under 35 Curfew, 35-75 Tax, over 75 No left!)";
+
+        protected override string Run(ConsoleArgs a)
+        {
+            if (!TryAmount(a, out int percent)) return "usage: meter <0-100>";
+            var battle = UnityEngine.Object.FindFirstObjectByType<BattleManager>();
+            if (battle == null) return "not in a battle.";
+            if (!battle.DevSetBossMeter(Mathf.Clamp01(percent / 100f))) return "this enemy has no boss meter.";
+            return $"boss meter {Mathf.Clamp(percent, 0, 100)}%.";
+        }
+    }
+
     /// <summary>Owns / disowns / lists relics. Effects apply at the next battle start.</summary>
     public sealed class RelicCommand : GameConsoleCommand, IArgumentCompleter
     {
@@ -349,7 +366,7 @@ namespace RhythmRogue.DevTools.Console
         {
             var result = new List<IUnlockable>();
             if (Ctx.RelicPool != null) AddLockable(Ctx.RelicPool.AllRelics, result);
-            if (Ctx.EventPool != null) AddLockable(Ctx.EventPool.AllEvents, result);
+            foreach (var pool in Ctx.EventPools) AddLockable(pool.AllEvents, result);
 
             // Achievement rewards that live outside the pools, such as the Hard difficulty flag.
             foreach (var ach in AchievementService.Instance.All)
@@ -364,7 +381,7 @@ namespace RhythmRogue.DevTools.Console
         private static void AddLockable<T>(IReadOnlyList<T> items, List<IUnlockable> result) where T : Object, IUnlockable
         {
             foreach (var item in items)
-                if (item != null && item.StartsLocked && !string.IsNullOrEmpty(item.UnlockId)) result.Add(item);
+                if (item != null && item.StartsLocked && !string.IsNullOrEmpty(item.UnlockId) && !result.Contains(item)) result.Add(item);
         }
     }
 
@@ -456,6 +473,7 @@ namespace RhythmRogue.DevTools.Console
             console.Register(new RelicCommand(ctx));
             console.Register(new UnlockCommand(ctx));
             console.Register(new AchievementCommand(ctx));
+            console.Register(new MeterCommand(ctx));
         }
     }
 }

@@ -66,6 +66,11 @@ namespace RhythmRogue.Battle
             return false;
         }
 
+        public void PlayerJudged(IBattleContext ctx, ModifierJudgment judgment)
+        {
+            for (int i = 0; i < _live.Count; i++) _live[i].OnPlayerJudged(ctx, judgment);
+        }
+
         public void BattleEnd(IBattleContext ctx)
         {
             for (int i = 0; i < _live.Count; i++) _live[i].OnBattleEnd(ctx);

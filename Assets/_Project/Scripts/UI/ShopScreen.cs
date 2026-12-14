@@ -68,7 +68,7 @@ namespace RhythmRogue.UI
             CreateUI();
 
             // Shops sit on the map, so keep the map's shamanic ambient playing. Idempotent.
-            MusicManager.Instance.Play(MusicTrack.MapShamanic);
+            MusicManager.Instance.Play(_runState != null ? _runState.MapMusic : MusicTrack.MapShamanic);
         }
 
         /// <summary>

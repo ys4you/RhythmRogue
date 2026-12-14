@@ -20,7 +20,8 @@ namespace RhythmRogue.Battle
             Sprite sprite,
             CharacterVisualConfig visual,
             Conductor conductor,
-            EnemyHighway highway)
+            EnemyHighway highway,
+            bool flip = false)
         {
             if (enemyRenderer == null)
             {
@@ -33,7 +34,7 @@ namespace RhythmRogue.Battle
             // Overlay any authored config onto the enemy's own sprite. The animator poses the
             // renderer's own transform in place, so offsets are relative to the enemy's authored
             // position and scale (no reparent, no second sprite).
-            ICharacterVisual source = new RuntimeCharacterVisual(baseSprite, visual);
+            ICharacterVisual source = new RuntimeCharacterVisual(baseSprite, visual, flip: flip);
 
             GameObject go = enemyRenderer.gameObject;
 

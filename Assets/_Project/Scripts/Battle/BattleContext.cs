@@ -24,6 +24,11 @@ namespace RhythmRogue.Battle
         private readonly NoteHighway _playerHighway;
         private readonly BattleChart _escalatedChart;
         private readonly SongBeatMap _beatMap;
+        private readonly RunState _runState;
+        private readonly DamagePipeline _damage;
+        private readonly BossMeterTracker _meter;
+        private readonly BossHud _hud;
+        private readonly float _songLengthBeats;
         private readonly List<BeatMarker> _markerScratch = new(128);
 
         private int _phase;
@@ -39,7 +44,9 @@ namespace RhythmRogue.Battle
         public BattleContext(Conductor conductor, EnemyHealth enemyHealth, EnemyHighway enemyHighway,
             PlayerHealth playerHealth, DifficultyContext difficulty, ISeededRandom rng, bool isBoss,
             BattleAnnouncer announcer = null, NoteHighway playerHighway = null,
-            BattleChart escalatedChart = null, SongBeatMap beatMap = null)
+            BattleChart escalatedChart = null, SongBeatMap beatMap = null,
+            RunState runState = null, DamagePipeline damage = null, BossMeterTracker meter = null, BossHud hud = null,
+            float songLengthBeats = 0f)
         {
             _conductor = conductor;
             _enemyHealth = enemyHealth;
@@ -52,6 +59,11 @@ namespace RhythmRogue.Battle
             _playerHighway = playerHighway;
             _escalatedChart = escalatedChart;
             _beatMap = beatMap;
+            _runState = runState;
+            _damage = damage;
+            _meter = meter;
+            _hud = hud;
+            _songLengthBeats = songLengthBeats;
         }
 
         public float SongBeat => _conductor != null ? _conductor.SongPositionInBeats : 0f;
@@ -157,5 +169,31 @@ namespace RhythmRogue.Battle
             }
             return added;
         }
+
+        public float SongLengthBeats => _songLengthBeats;
+
+        public int CountPlayerNotes(float fromBeat, float toBeat) =>
+            _playerHighway != null ? _playerHighway.CountNotesBetween(fromBeat, toBeat) : 0;
+
+        public bool HasMeter => _meter != null;
+        public float Meter => _meter != null ? _meter.Value : 0f;
+
+        public void ShowStatus(string text) { if (_hud != null) _hud.SetStatus(text); }
+        public void PopStatus(string text) { if (_hud != null) _hud.Pop(text); }
+
+        public float Tempo => _conductor != null ? _conductor.TargetTempo : 1f;
+        public void SetTempo(float multiplier, float rampBeats) { if (_conductor != null) _conductor.SetTempo(multiplier, rampBeats); }
+
+        public bool TrySpendPlayerCurrency(int amount) =>
+            amount > 0 && _runState != null && _runState.TrySpendCurrency(amount);
+
+        public void AddGuardDebt(int hits) { if (_damage != null) _damage.AddGuardDebt(hits); }
+
+        public void ForbidLane(int lane, float fromBeat, float toBeat, UnityEngine.Color tint)
+        {
+            if (_playerHighway != null) _playerHighway.ForbidLane(lane, fromBeat, toBeat, tint);
+        }
+
+        public void EndForbiddenLanes() { if (_playerHighway != null) _playerHighway.EndForbiddenLanes(); }
     }
 }

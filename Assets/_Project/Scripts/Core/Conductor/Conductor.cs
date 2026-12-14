@@ -27,6 +27,15 @@ namespace RhythmRogue.Core
         private float _bpmChangeBeatOrigin;
         private double _bpmChangeDspOrigin;
 
+        // Tempo: song speed relative to the BPM passed to Play (1 = normal)
+        private float _baseBpm;
+        private float _tempo = 1f;
+        private float _tempoFrom = 1f;
+        private float _tempoTo = 1f;
+        private float _rampStartBeat;
+        private float _rampBeats;
+        private bool _ramping;
+
         // Beat events
         private int _lastReportedBeat = -1;
         private int _lastReportedHalfBeat = -1;
@@ -39,6 +48,10 @@ namespace RhythmRogue.Core
         public int CurrentBeat { get; private set; }
         public float SecPerBeat => _secPerBeat;
         public float BPM => _bpm;
+        public float Tempo => _tempo;
+
+        /// <summary>The tempo being ramped to, or the current tempo when no ramp is running.</summary>
+        public float TargetTempo => _ramping ? _tempoTo : _tempo;
         public bool IsPlaying => _isPlaying;
         public bool IsPaused => _isPaused;
 
@@ -78,6 +91,7 @@ namespace RhythmRogue.Core
             }
 
             UpdateTiming();
+            UpdateTempoRamp();
             CheckBeatEvents();
         }
 
@@ -88,7 +102,11 @@ namespace RhythmRogue.Core
             _songOffset = songOffset;
             _calibrationSeconds = RhythmRogue.Core.Audio.AudioSettings.CalibrationOffsetSeconds;
             _bpm = bpm;
+            _baseBpm = bpm;
             _secPerBeat = 60f / _bpm;
+            _tempo = 1f;
+            _ramping = false;
+            _audioSource.pitch = 1f;
             _bpmChangeBeatOrigin = 0f;
             _totalPausedDuration = 0.0;
             _lastReportedBeat = -1;
@@ -128,6 +146,9 @@ namespace RhythmRogue.Core
             _isPlaying = false;
             _isPaused = false;
             _audioSource.Stop();
+            _audioSource.pitch = 1f;
+            _tempo = 1f;
+            _ramping = false;
             SongPositionInBeats = 0f;
             SongPositionInSeconds = 0f;
             CurrentBeat = 0;
@@ -150,6 +171,64 @@ namespace RhythmRogue.Core
             _secPerBeat = 60f / _bpm;
             GameLog.Info($"[Conductor] BPM changed: {oldBpm} -> {newBpm} at beat {_bpmChangeBeatOrigin:F2}");
             OnBpmChanged?.Invoke(oldBpm, newBpm);
+        }
+
+        /// <summary>
+        /// Play the song faster or slower: 1 is normal, 1.1 is 10% faster (the pitch rises with it).
+        /// Audio speed and beat clock change together, so the chart stays on the music.
+        /// Ramps over <paramref name="rampBeats"/> beats of song time; 0 is instant.
+        /// </summary>
+        public void SetTempo(float multiplier, float rampBeats = 0f)
+        {
+            multiplier = Mathf.Clamp(multiplier, 0.5f, 2f);
+            if (!_isPlaying || rampBeats <= 0f)
+            {
+                _ramping = false;
+                ApplyTempo(multiplier);
+                return;
+            }
+
+            _tempoFrom = _tempo;
+            _tempoTo = multiplier;
+            _rampStartBeat = SongPositionInBeats;
+            _rampBeats = rampBeats;
+            _ramping = true;
+        }
+
+        private void UpdateTempoRamp()
+        {
+            if (!_ramping) return;
+            float t = Mathf.Clamp01((SongPositionInBeats - _rampStartBeat) / _rampBeats);
+            ApplyTempo(Mathf.Lerp(_tempoFrom, _tempoTo, t));
+            if (t < 1f) return;
+
+            _ramping = false;
+            GameLog.Info($"[Conductor] Tempo x{_tempo:F2} ({_bpm:F1} BPM) at beat {SongPositionInBeats:F1}");
+            OnBpmChanged?.Invoke(_baseBpm * _tempoFrom, _bpm);
+        }
+
+        /// <summary>Set audio pitch and beat clock to the tempo, re-anchored at the current beat so nothing jumps.</summary>
+        private void ApplyTempo(float multiplier)
+        {
+            if (Mathf.Approximately(multiplier, _tempo)) return;
+
+            if (_isPlaying && _baseBpm > 0f)
+            {
+                double dspNow = AdjustedDspTime();
+                if (dspNow >= _dspSongStartTime)
+                {
+                    _bpmChangeBeatOrigin += (float)((dspNow - _bpmChangeDspOrigin) / _secPerBeat);
+                    _bpmChangeDspOrigin = dspNow;
+                }
+            }
+
+            _tempo = multiplier;
+            if (_baseBpm > 0f)
+            {
+                _bpm = _baseBpm * multiplier;
+                _secPerBeat = 60f / _bpm;
+            }
+            if (_audioSource != null) _audioSource.pitch = multiplier;
         }
 
         // Combined timing offset (the song's authored offset plus the player's latency

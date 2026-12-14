@@ -2,6 +2,8 @@
 
 > External tools, services, and their known quirks. Extracted from past sessions on July 1, 2026.
 
+Every music track in the game, with artist, source and license, is listed in [[04 System/(C) Music]].
+
 ## How Claude reaches the project
 
 This vault lives inside the repo (`obsidian-coworker/`), so any Claude that can open the repo can read and update it.
@@ -19,6 +21,8 @@ Claude's own bash environment has `ffprobe`, `ffmpeg`, and `librosa` available (
 - `python/beatmap_generator.py` builds beat map JSON from a song, for example `python python/beatmap_generator.py song.wav --bpm 135`. The JSON for the four current songs sits next to it.
 - `Tools/beat_analyzer.py` analyzes a song: `python Tools/beat_analyzer.py song.ogg`.
 - `Editor/BeatMapImporter.cs` imports the JSON into a `SongBeatMap` asset in Unity.
+- `Tools/bpm_finder.py` finds a song's exact BPM and first beat before running the generator: `nix run .#bpm-finder -- song.ogg` (add `--near 90` with a rough tapped tempo to pick between half and double time). It reads LOOPSTART/LOOPLENGTH tags (xDeviruchi's "Loopable + one shots" oggs have them) or `--loop-start`/`--loop-length`, and snaps the tempo so the loop is whole bars. Tested December 10 on 9 CC0 HydroGene tracks against their MIDI tempos: all exact, first beat within 30 ms. Half/double time still needs an ear or `--near`. New files must be `git add`ed before `nix run` sees them.
+- `beatmap_generator.py` crashed on newer librosa (tempo returned as an array); fixed December 10.
 - With Nix: `nix develop` gives a shell with Python, librosa and ffmpeg. `nix run .#beat-analyzer -- song.ogg` and `nix run .#beatmap-generator -- <args>` run the scripts directly.
 
 ## GitHub to Discord webhook

@@ -1,4 +1,5 @@
 using UnityEngine;
+using RhythmRogue.Core.Audio;
 
 namespace RhythmRogue.Map
 {
@@ -66,8 +67,11 @@ namespace RhythmRogue.Map
         public Color warmGold = new Color32(0xf0, 0xce, 0x6e, 0xff);
         public Color offWhite = new Color32(0xfc, 0xf8, 0xf4, 0xff);
 
-        [Header("Beat")]
-        [Tooltip("Tempo the map pulses to. The map music has no beat grid, so set it by ear.")]
+        [Header("Music")]
+        [Tooltip("Music for this area's map and the screens between fights (rest, shop, events, rewards).")]
+        public MusicTrack music = MusicTrack.MapShamanic;
+
+        [Tooltip("Tempo the map pulses to. Set it to the music's BPM.")]
         [Min(1f)] public float bpm = 100f;
 
         [Header("Optional Drawn Sprites (empty = drawn in code)")]

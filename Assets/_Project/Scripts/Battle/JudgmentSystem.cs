@@ -32,13 +32,21 @@ namespace RhythmRogue.Battle
 
         private void OnEnable()
         {
-            if (_noteMatcher != null) _noteMatcher.OnNoteHit += HandleNoteHit;
+            if (_noteMatcher != null)
+            {
+                _noteMatcher.OnNoteHit += HandleNoteHit;
+                _noteMatcher.OnForbiddenNotePressed += ForbiddenMiss;
+            }
             if (_highway != null) _highway.OnNoteMissedEvent += AutoMiss;
         }
 
         private void OnDisable()
         {
-            if (_noteMatcher != null) _noteMatcher.OnNoteHit -= HandleNoteHit;
+            if (_noteMatcher != null)
+            {
+                _noteMatcher.OnNoteHit -= HandleNoteHit;
+                _noteMatcher.OnForbiddenNotePressed -= ForbiddenMiss;
+            }
             if (_highway != null) _highway.OnNoteMissedEvent -= AutoMiss;
         }
 
@@ -66,6 +74,12 @@ namespace RhythmRogue.Battle
         {
             Judgment judgment = Judge(match.OffsetMs);
             FireJudgment(new JudgmentResult(judgment, match.OffsetMs, match.OffsetMs, match.Lane, false, match.Note));
+        }
+
+        /// <summary>Pressing a note a boss rule made off-limits is a miss, whatever the timing.</summary>
+        private void ForbiddenMiss(NoteView note, int lane)
+        {
+            FireJudgment(new JudgmentResult(Judgment.Miss, 0f, 0f, lane, false, note));
         }
 
         public void AutoMiss(NoteView note)

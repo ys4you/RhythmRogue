@@ -25,6 +25,26 @@ namespace RhythmRogue.Data
     }
 
     /// <summary>
+    /// How the player did on one note, for modifiers and boss rules. Grade uses the same numbers as
+    /// the battle's judgment: 0 Perfect, 1 Good, 2 Bad, 3 Miss. Primitives only, like ModifierNote.
+    /// </summary>
+    public readonly struct ModifierJudgment
+    {
+        public const int Perfect = 0, Good = 1, Bad = 2, Miss = 3;
+
+        public readonly int Grade;
+        public readonly int Lane;
+
+        public bool IsMiss => Grade == Miss;
+
+        public ModifierJudgment(int grade, int lane)
+        {
+            Grade = grade;
+            Lane = lane;
+        }
+    }
+
+    /// <summary>
     /// The slice of a battle an <see cref="EnemyModifier"/> is allowed to touch. The battle supplies
     /// the concrete implementation; modifiers depend only on this interface, so a modifier can never
     /// reach into BattleManager and the dependency points one way (the battle knows about modifiers,
@@ -146,5 +166,45 @@ namespace RhythmRogue.Data
         /// not cleared, so a caller can accumulate across several windows.
         /// </summary>
         int GetOnsets(float fromBeat, float toBeat, List<float> into, float minIntensity = 0f);
+
+        /// <summary>Length of the song in beats. 0 when unknown (an authored chart).</summary>
+        float SongLengthBeats { get; }
+
+        /// <summary>How many player notes land in [fromBeat, toBeat). Lets a rule pick a quiet bar to announce in.</summary>
+        int CountPlayerNotes(float fromBeat, float toBeat);
+
+        // ---- Boss meter and status line ----
+
+        /// <summary>True when the enemy has a boss meter (see <see cref="EnemyData.bossMeter"/>).</summary>
+        bool HasMeter { get; }
+
+        /// <summary>The boss meter, 0 to 1. 0 when there is no meter.</summary>
+        float Meter { get; }
+
+        /// <summary>Show a short line under the boss meter (e.g. the active decree). Empty clears it.</summary>
+        void ShowStatus(string text);
+
+        /// <summary>Pop a short text near the status line that floats up and fades (e.g. "-5 Beats").</summary>
+        void PopStatus(string text);
+
+        // ---- Fight-changing actions for boss rules ----
+
+        /// <summary>Song speed, 1 = normal. While a change is easing in, this is the speed it is heading to.</summary>
+        float Tempo { get; }
+
+        /// <summary>Speed the song up or down (audio and notes together), eased over beats.</summary>
+        void SetTempo(float multiplier, float rampBeats);
+
+        /// <summary>Take run currency from the player. False (and nothing taken) when they can't pay.</summary>
+        bool TrySpendPlayerCurrency(int amount);
+
+        /// <summary>Drop the player's guard and add this many hits they owe before it comes back.</summary>
+        void AddGuardDebt(int hits);
+
+        /// <summary>Make a lane off-limits for [fromBeat, toBeat): notes are tinted, pressing one is a miss, letting one pass is free.</summary>
+        void ForbidLane(int lane, float fromBeat, float toBeat, Color tint);
+
+        /// <summary>End forbidden lanes early. Notes already on screen keep their status.</summary>
+        void EndForbiddenLanes();
     }
 }

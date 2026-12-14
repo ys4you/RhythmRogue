@@ -191,6 +191,18 @@ namespace RhythmRogue.Battle
             }
         }
 
+        /// <summary>
+        /// World position of a pixel on the 384x216 background, counted from its top-left corner: the
+        /// pixel's left edge and bottom edge. Matches where the layers are drawn, so characters can
+        /// stand on the art.
+        /// </summary>
+        public static Vector3 ScreenPixelToWorld(Vector2Int pixel)
+        {
+            float x = pixel.x - BattleBackgroundTheme.Width * 0.5f;
+            float y = BattleBackgroundTheme.Height * 0.5f - pixel.y - 1f;
+            return SnappedCentre(Camera.main) + new Vector3(x / PixelsPerUnit, y / PixelsPerUnit, 0f);
+        }
+
         /// <summary>The camera's centre rounded to the pixel grid, so the layers line up with the Pixel Perfect Camera.</summary>
         private static Vector3 SnappedCentre(Camera cam)
         {

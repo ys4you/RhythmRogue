@@ -141,6 +141,37 @@ When relics get picked up again: keep a few number relics as filler and add 3 to
 - Rest, event and shop art. Ideas: one scene per type with the background swapped per area; a campfire for rest using the Ritual Chamber's glow-frame setup; a travelling merchant who shows up palette-swapped in every area (also a good recurring story NPC); a small framed illustration per event.
 - Story tone and what the glitch is.
 
+## Player panel (2026-12-14): the village shop, and what the Sanctum shop should be
+
+On the village shop scene as built (wagon, 3 relics on the table, price tags, info panel, LEAVE sign, no merchant sprite yet).
+
+| Persona | Reaction | Notices it? | Effect |
+|---|---|---|---|
+| Mika, the FNF fan | Like | Yes | No change until the merchant exists |
+| Sam, the Spire veteran | Meh | Yes | No change |
+| Jordan, the rhythm purist | Meh | Only if told | No change (bob not synced to the music bugs him) |
+| Lee, the casual Steam buyer | Love | Yes | More likely |
+| Rae, the streamer | Like | Yes | More likely |
+
+What they expect in the Sanctum: the same layout and controls (Lee), the same merchant clearly out of place among the cultists (Mika, Rae), and something that plays differently, like paying a tithe in HP or rarer, stranger relics (Sam).
+
+- **Who it's for:** Lee and Rae now, Mika once the merchant is drawn. Sam isn't served: same choice, new coat.
+- **Biggest risk:** the Sanctum shop becomes a reskin with nobody behind the counter.
+- **Smallest version:** a new ShopTheme, no code: the merchant's goods on an altar cloth in a candlelit side chapel, Sanctum colours, nervous lines ("Keep your voice down.").
+- **Scope check:** art content toward v1.0, but the Sanctum already has the working card shop, so it doesn't block the playtest. HP tithe and cursed relics wait for relics that change how you play.
+- **Verdict:** Tweak first. Draw the merchant (both scenes need him) and sync the bob to the music, then paint the Sanctum shop.
+- **Ask real testers:** Did you find the shop on the map? What did you buy or skip, and why? After buying, could you say what the relic does?
+- **Real testers so far:** one walked past the shop to heal, Wendy never found a shop, one said it was worth it because you pick the relic. Finding the shop on the map is the proven problem; this screen is untested.
+
+## Merchant design (2026-12-15)
+
+- Idea (Yesse): the merchant tries to blend into whatever area he is in, so he gets one disguise per area.
+- Fixed kit in every disguise, in the player's colours: mask (always the same colour), pack with bedrolls, straps, square buckle, bell, round trinket. Only the hat, hood, smock and robe use the area palette.
+- Mask: round, two dark eye holes, a crack, a thin smile. The beak mask was dropped (looks like a plague doctor).
+- Talking: mouth frames (closed, half open, open) cycle while the speech bubble types out. On hold: the speech bubble was removed from the shop on December 15.
+- Theme: one song in every area, with the instruments as his musical disguise: HydroGene's "Ancient Library". See [[00 Ideas/(C) Merchant Theme]].
+- Status: DALL-E reference exists for the village and Sanctum disguises. The 48x48 sprites are not final yet and nothing is in Unity. Next step is a layered `.aseprite` for Yesse to clean up, then a preview in both shops.
+
 ## Related
 
 - [[01 In Progress/(C) New Area - Village]] (the Mayor, the windmill tempo change)

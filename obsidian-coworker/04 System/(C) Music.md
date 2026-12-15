@@ -9,11 +9,13 @@
 | Where it plays | Track | Artist | Source | License | Credit required? |
 |---|---|---|---|---|---|
 | Main menu, run summary | "Drone Darkness is Returning" (`menu_drone.mp3`) | Fronbondi Skegs | Pixabay, track 528515 | Pixabay Content License | No |
-| Village map, plus the village's rest, shop, event and reward screens | "Peaceful Village" (`map_village.ogg`) | HydroGene | itch.io, *High Quality 16-bit RPG Music* | CC0 | No |
-| Sanctum map, plus the Sanctum's rest, shop, event and reward screens | "Holy Sanctuary" (`map_sanctum.ogg`) | HydroGene | itch.io, *High Quality 16-bit RPG Music* | CC0 | No |
+| Village map, plus the village's rest, event and reward screens | "Peaceful Village" (`map_village.ogg`) | HydroGene | itch.io, *High Quality 16-bit RPG Music* | CC0 | No |
+| Sanctum map, plus the Sanctum's rest, event and reward screens | "Holy Sanctuary" (`map_sanctum.ogg`) | HydroGene | itch.io, *High Quality 16-bit RPG Music* | CC0 | No |
+| Village shop (the merchant's theme) | "Ancient Library" (`shop_village.ogg`, from `22. Ancient Library (loop).ogg`) | HydroGene | itch.io, *High Quality 16-bit RPG Music* | CC0 | No |
+| Sanctum shop (the merchant's theme) | "Ancient Library", Sanctum version (`shop_sanctum.ogg`): organ, choir and bells, made by Claude from HydroGene's CC0 MIDI | HydroGene | itch.io, *High Quality 16-bit RPG Music* (the MIDI files) | CC0 | No |
 | Fallback only, for an area without map music | "Dark Shamanic Horror" (`map_shamanic.mp3`) | Universfield | Pixabay, track 516353 | Pixabay Content License | No |
 
-Menu and map tracks live in `Resources/Audio/Music/` and are picked through `MusicTrack`; each area's map music is set on its `MapTheme`.
+Menu, map and shop tracks live in `Resources/Audio/Music/` and are picked through `MusicTrack`; each area's map music is set on its `MapTheme`, and its shop music on its `ShopTheme` (empty = the map music keeps playing). The merchant's theme is one melody with different instruments per area: [[00 Ideas/(C) Merchant Theme]].
 
 ### Battle songs: the village
 
@@ -69,9 +71,10 @@ HydroGene and the Pixabay artists are optional but appreciated. The Sanctum song
 ## Kept in mind for later
 
 From the same packs, not in the game yet:
+- **Merchant theme, candyland and dream versions** (music box; electric piano and harp), made from the Ancient Library MIDI and parked until those areas exist: [[00 Ideas/(C) Merchant Theme]].
 - **Spirit Forest** (HydroGene): calm and dreamy, for the dream area's map.
 - **Decisive Battle 2 - The Calamity** and **Final Battle - For Love** (xDeviruchi): darker boss themes, for the Sanctum and the High Priest.
 - **Military Base** (HydroGene): a herald fanfare, for the Town Crier.
-- **Wood Forest Town** (HydroGene): wistful, for a shop theme.
+- **Wood Forest Town** (HydroGene): wistful, for a shop theme. Replaced by the merchant theme on December 15.
 
 The full listening notes are in the Music section of [[01 In Progress/(C) New Area - Village]].

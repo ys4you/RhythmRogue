@@ -13,8 +13,10 @@ namespace RhythmRogue.UI
 {
     /// <summary>
     /// Shop scene controller. The primary currency sink: the player spends run currency
-    /// (earned in battle) on relics. First version sells relics only; browse freely and
-    /// leave via a Leave button when done.
+    /// (earned in battle) on relics. Sells relics only; browse freely and leave when done.
+    ///
+    /// Areas with a ShopTheme show the shop as a scene (ShopStallView): the goods on the
+    /// merchant's table in the area's own art and colours. Other areas show the card layout below.
     ///
     /// Reuses established patterns:
     ///   - Stock is generated from the shared RelicPool, seeded deterministically from the
@@ -48,8 +50,8 @@ namespace RhythmRogue.UI
         private UIFocusSetter _focusSetter;
         private UICancelHandler _cancelHandler;
 
-        // Per-card runtime state. One entry per relic on sale.
-        private class ShopItem
+        /// <summary>One relic on sale, its price and whether it has been bought.</summary>
+        internal class ShopItem
         {
             public RelicData Relic;
             public int Price;
@@ -60,16 +62,25 @@ namespace RhythmRogue.UI
         }
         private readonly List<ShopItem> _items = new();
 
+        /// <summary>How a buy attempt went.</summary>
+        internal enum BuyResult { Bought, TooPoor, AlreadySold, Invalid }
+
         private void Start()
         {
             if (_runState == null) { GameLog.Error("[ShopScreen] No RunState assigned."); return; }
 
             GenerateStock();
-            CreateUI();
 
-            // Shops sit on the map, so keep the map's shamanic ambient playing. Idempotent.
-            MusicManager.Instance.Play(_runState != null ? _runState.MapMusic : MusicTrack.MapShamanic);
+            ShopTheme theme = _runState.CurrentArea != null ? _runState.CurrentArea.shopTheme : null;
+            if (theme != null && theme.back != null) CreateStall(theme);
+            else CreateUI();
+
+            MusicManager.Instance.Play(ShopMusic(theme));
         }
+
+        /// <summary>The merchant's theme when this area's shop has one, otherwise the area's map music.</summary>
+        private MusicTrack ShopMusic(ShopTheme theme) =>
+            theme != null && theme.music != MusicTrack.None ? theme.music : _runState.MapMusic;
 
         /// <summary>
         /// Build the shop's relic stock. Seeded from the run seed + battle count via the
@@ -113,9 +124,20 @@ namespace RhythmRogue.UI
 
         private void OnBuy(int index)
         {
-            if (index < 0 || index >= _items.Count) return;
+            if (TryBuy(index) != BuyResult.Bought) return;
+            MarkSold(_items[index]);
+            RefreshAffordability();
+        }
+
+        /// <summary>
+        /// Buy the item at <paramref name="index"/> if the player can afford it: spend the currency,
+        /// grant the relic and play the matching sound. Shared by the card layout and the stall scene.
+        /// </summary>
+        private BuyResult TryBuy(int index)
+        {
+            if (index < 0 || index >= _items.Count) return BuyResult.Invalid;
             ShopItem item = _items[index];
-            if (item.Purchased) return;
+            if (item.Purchased) return BuyResult.AlreadySold;
 
             // TrySpendCurrency refuses and changes nothing if the player can't afford it.
             if (!_runState.TrySpendCurrency(item.Price))
@@ -123,7 +145,7 @@ namespace RhythmRogue.UI
                 // Not enough currency: play the error cue and leave everything as-is.
                 var am = AudioManager.Instance;
                 if (am != null) am.PlayIfRegistered(SfxId.UiError);
-                return;
+                return BuyResult.TooPoor;
             }
 
             // Purchase succeeds: grant the relic through the shared acquire path (adds it and
@@ -137,9 +159,7 @@ namespace RhythmRogue.UI
             if (mgr != null) mgr.PlayIfRegistered(SfxId.UiConfirm);
 
             GameLog.Info($"[ShopScreen] Bought {item.Relic.relicName} for {item.Price}. Remaining: {_runState.Currency}.");
-
-            MarkSold(item);
-            RefreshAffordability();
+            return BuyResult.Bought;
         }
 
         /// <summary>Grey out a purchased card and show its SOLD overlay.</summary>
@@ -185,7 +205,20 @@ namespace RhythmRogue.UI
         // UI construction
         // ============================================================
 
-        private void CreateUI()
+        /// <summary>
+        /// Show the shop as the area's scene. The selected item bobs to the shop music's tempo,
+        /// or the area's map tempo when the shop has no music of its own.
+        /// </summary>
+        private void CreateStall(ShopTheme theme)
+        {
+            CreateCanvas();
+            Area area = _runState.CurrentArea;
+            float bpm = theme.music != MusicTrack.None ? theme.bpm
+                : area != null && area.mapTheme != null ? area.mapTheme.bpm : 100f;
+            gameObject.AddComponent<ShopStallView>().Build(_canvasRT, theme, _items, _runState, bpm, TryBuy, OnLeave);
+        }
+
+        private void CreateCanvas()
         {
             var canvasGO = new GameObject("ShopCanvas");
             canvasGO.transform.SetParent(transform);
@@ -199,6 +232,11 @@ namespace RhythmRogue.UI
             canvasGO.AddComponent<GraphicRaycaster>();
             _canvasRT = canvasGO.GetComponent<RectTransform>();
             UIEventSystemProvider.EnsureEventSystem();
+        }
+
+        private void CreateUI()
+        {
+            CreateCanvas();
 
             var bgGO = MakePanel(_canvasRT, "BG", Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, UIHelpers.BgDeep);
             bgGO.GetComponent<RectTransform>().offsetMin = Vector2.zero;

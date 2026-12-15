@@ -96,6 +96,15 @@ to honor creators.
 - **File:** `Resources/Audio/Music/map_sanctum.ogg` (from `28. Holy Sanctuary.ogg`)
 - **Date added:** 2026-12
 
+### Shop, the merchant's theme - "Ancient Library"
+- **Artist:** HydroGene
+- **Source:** itch.io - High Quality 16-bit RPG Music (https://hydrogene.itch.io/high-quality-16-bit-music), the audio and the MIDI files
+- **License:** Creative Commons Zero (CC0)
+- **Attribution required:** No (credit appreciated)
+- **Used for:** the shop in the village (the original) and in the Sanctum (a version with other instruments)
+- **Files:** `Resources/Audio/Music/shop_village.ogg` (from `22. Ancient Library.ogg`, cut to exactly 102 beats so it loops on time); `Resources/Audio/Music/shop_sanctum.ogg` (made from `22. Ancient Library MIDI.mid` with organ, choir and bells, rendered with the FluidR3 GM soundfont)
+- **Date added:** 2026-12
+
 ### Wren's Battle Song - "Tales of Firelight Town"
 - **Artist:** Marllon Silva (xDeviruchi)
 - **Source:** itch.io - 16-Bit Fantasy & Adventure Music Pack (https://xdeviruchi.itch.io/16-bit-fantasy-adventure-music-pack)

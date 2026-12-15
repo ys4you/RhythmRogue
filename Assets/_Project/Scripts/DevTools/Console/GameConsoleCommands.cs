@@ -165,6 +165,28 @@ namespace RhythmRogue.DevTools.Console
         }
     }
 
+    /// <summary>Opens the current area's shop from anywhere in a run, for testing. Leaving goes back to the map.</summary>
+    public sealed class ShopCommand : GameConsoleCommand
+    {
+        public ShopCommand(DevConsoleContext ctx) : base(ctx) { }
+        public override string Name => "shop";
+        public override string Help => "open the current area's shop from anywhere in a run (leaving goes back to the map)";
+
+        protected override string Run(ConsoleArgs a)
+        {
+            var rs = Ctx.RunState;
+            if (rs == null || !rs.IsRunActive) return "no run active (start a run first).";
+            // Leaving the shop completes the selected node; let go of it so the node you came from stays open.
+            rs.SelectedNode = null;
+            rs.SelectedChart = null;
+
+            var tm = SceneTransitionManager.Instance;
+            if (tm != null) tm.GoToShop();
+            else UnityEngine.SceneManagement.SceneManager.LoadScene(SceneTransitionManager.SHOP_SCENE);
+            return $"opening the shop ({(rs.CurrentArea != null ? rs.CurrentArea.areaName : "no area")}).";
+        }
+    }
+
     /// <summary>Kills the player (instant loss).</summary>
     public sealed class LoseCommand : GameConsoleCommand
     {
@@ -468,6 +490,7 @@ namespace RhythmRogue.DevTools.Console
             console.Register(new HurtCommand(ctx));
             console.Register(new WinCommand(ctx));
             console.Register(new NextAreaCommand(ctx));
+            console.Register(new ShopCommand(ctx));
             console.Register(new LoseCommand(ctx));
             console.Register(new TimeScaleCommand(ctx));
             console.Register(new RelicCommand(ctx));

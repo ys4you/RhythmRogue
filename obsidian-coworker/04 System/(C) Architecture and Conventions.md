@@ -26,6 +26,7 @@
 - **Input System race:** `wasPressedThisFrame` shared across two readers in one frame causes an open-then-close race. Fix with `SuppressForOneFrame()`.
 - **RunState hygiene:** a ScriptableObject mixing serialized and non-serialized runtime fields leaks stale data between Editor sessions. Keep serialized config and runtime state clearly separated.
 - **Audio file renaming:** rename audio files inside Unity, not Windows Explorer, or you get orphaned `.meta` files that break Inspector references on enemy assets.
+- **CRT bezel:** `CRTOverlay` draws a frame over every screen (`BezelInset`, 35 px of the 1920x1080 canvas on each side, 7 art pixels at 5x). Full-screen 384x216 scenes can run their art under it, but their UI must stay inside it. The shop's Beats counter sat under it until December 15.
 - **Relic display surfaces:** four surfaces build relic cards independently (RelicBar, RelicDetailCard, RewardPickScreen, ShopScreen). Any change to relic display must touch all four.
 
 ## Static mutable state warning

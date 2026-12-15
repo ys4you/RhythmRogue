@@ -79,6 +79,23 @@ One ScriptableObject per area lists its layers and their sort order, matching th
 
 **In the game (December 10):** `VillageBattleBackground` has thirteen layers in `Art/Battle/Village`: Sky, Clouds (Scroll, 2 px/s), Back, Sails (Beat Loop, 4 frames, a 22.5° turn per beat), Front, Forge Glow (Flicker, flares on every beat), three Window layers (Flicker), Dust, Leaves, Leaves Right and Falling Leaves (Time Loop; both foreground trees, top left and top right, rustle with the wind; the whole leaf corner rustles in a wave with an 8 s gust, and three leaves fall and drift right; leaf frames are crops placed with `topLeft`). Not seen in Unity yet. Rotation in code was dropped on December 3, since rotating pixel art breaks the grid; the 2-frame windmill (+ and x) was replaced by 4 frames on December 10. Still to draw: bakery chimney and smoke. The leaf tips are now their own layer, so a front layer exported again from Aseprite must leave them out. See [[03 Done/(C) Sanctum Battle Background]].
 
+## Shop scene animation (December 15)
+
+`VillageShopTheme` has three animated layers in `Art/Shop/Village`, drawn over the back and behind the merchant and the front:
+
+| Layer | Mode | Frames | Crop | topLeft |
+|---|---|---|---|---|
+| Sails | Beat Loop, 1 beat per frame | 3 (45°, 75°, 105°) | 48x48 | 324, 18 |
+| Lantern | Time Loop, 0.05 s | 160 (8 s), reusing 14 PNGs | 36x62 | 296, 48 |
+| Leaves | Time Loop, 0.2 s | 20 (4 s) | 92x44 | 60, 0 |
+
+- **Sails:** turn 30° counter-clockwise on every beat, like the battle windmill, so a quarter turn per 3/4 bar of Ancient Library (its 102-beat loop divides by 3). All three frames come from one sail shape, with the sun and sky filled in behind. The sails are plain brick now, so the few terra specks of the old sails are gone. The windmill is the only thing on the beat.
+- **Lantern:** swings in the wind as one pendulum with its chain, turning about the hook. Centre of mass about 36 px below the hook (chain counted), period 1.18 s, light damping. The gust that rustles the leaves pushes it: per 8 s a strong one (3° right, 2° back, then it settles) and a weak one (2° right, 1° back). Tilts from -2° to +3° in 1° steps (RotSprite-style rotation, at most 1° per 0.05 s); files are `village-shop-lantern-<tilt>-<light>` (l2 to r3; dim, mid, bright). The flicker is baked into the same frames (glass core 1 px smaller or bigger, a short glow on the left edge when bright) and repeats every 8 s. The background behind the lantern is filled in, so no hole shows at any tilt. Its lowest point stays 12 px above the LEAVE sign.
+- **Leaves:** the 17 top leaf clumps right of x 64 rustle on Slynyrd's loop (up and right 1 px, down 1 px, back) in a wave from left to right every 4 s. The clumps next to the Beats counter stay still. Leaves and lantern run on the same Time Loop clock, so they stay in step.
+- **Front:** the lantern and the moving leaf clumps are cut out of `village-shop-front.png`. `Village Shop.aseprite` still has them in its front layer, so a re-export brings them back unless they are left out.
+- **Skipped:** the lit windows (next to the LEAVE sign), chimney smoke (the houses have no chimneys), the bottom leaves (next to the goods and the info panel) and the clouds (shops have no Scroll).
+- Not seen in Unity yet.
+
 ## Layout issues found while mocking up
 
 These come from the real positions in `BattleScene` and `BattleUI.cs`, so they affect the Sanctum too:

@@ -28,6 +28,12 @@ namespace RhythmRogue.Core
 
         private Canvas _canvas;
 
+        /// <summary>
+        /// How far the bezel reaches in from each screen edge, in pixels of the 1920x1080 reference canvas.
+        /// Screens keep their UI inside this margin so nothing ends up under the frame.
+        /// </summary>
+        public float BezelInset => _bezelThickness + _innerBorderWidth;
+
         protected override void Awake()
         {
             base.Awake();

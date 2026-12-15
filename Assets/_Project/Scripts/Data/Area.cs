@@ -71,6 +71,10 @@ namespace RhythmRogue.Data
         [Tooltip("Event nodes in this area pick from this pool, so each area keeps its own tone. Empty = EventScene's default pool.")]
         public EventPool events;
 
+        [Header("Shop")]
+        [Tooltip("The area's shop scene: painted wagon, where the goods stand, colours and the merchant's lines. Empty = the plain card shop.")]
+        public ShopTheme shopTheme;
+
         [Header("Next Area")]
         [Tooltip("Where the run goes after this area's boss, with the area transition. Only the first entry is used " +
                  "for now (no area choice yet). Empty = the boss win ends the run.")]

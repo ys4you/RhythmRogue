@@ -15,6 +15,8 @@ namespace RhythmRogue.Core.Audio
         MapShamanic,    // map_shamanic.mp3 - shamanic horror for the map screen
         MapVillage,
         MapSanctum,
+        ShopVillage,
+        ShopSanctum,
     }
 
     public static class MusicTrackExtensions
@@ -29,6 +31,8 @@ namespace RhythmRogue.Core.Audio
             MusicTrack.MapShamanic => "Audio/Music/map_shamanic",
             MusicTrack.MapVillage => "Audio/Music/map_village",
             MusicTrack.MapSanctum => "Audio/Music/map_sanctum",
+            MusicTrack.ShopVillage => "Audio/Music/shop_village",
+            MusicTrack.ShopSanctum => "Audio/Music/shop_sanctum",
             _ => null
         };
     }

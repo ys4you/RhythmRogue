@@ -66,6 +66,7 @@ The leak explains the foreshadowing agreed on December 14:
 - The broken gimmicks can reuse the boss systems: `BossMeter` and the `BossRule` assets (Tempo, Tax, Forbidden Lane) with garbled presentation.
 - Cheap glitch effects, all within 8 colours: rows sliding sideways on the beat, tiles flashing to garbage, palette cycling (reuse the palette-swap material planned for dimming), animation frames repeating on the stutter, and a roll setting on the CRT effect.
 - Cut real 8x8 tiles from the area backgrounds and enemy sprites for the stolen tiles.
+- Relic icons in DMG4EVR (picked December 18, for when the glitch gets an Area asset): `#333030 #423d4d #4d5966 #667f59 #88985b #b3b37e #d8ceae #f0f0e4` in the Sanctum order (darkest first), the shared automatic table.
 
 ## Keep it its own
 

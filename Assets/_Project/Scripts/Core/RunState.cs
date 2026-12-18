@@ -57,6 +57,14 @@ namespace RhythmRogue.Core
         [System.NonSerialized] public DifficultyTier Tier = DifficultyTier.Normal;
         [System.NonSerialized] public IRunSeed RunSeed;
         [System.NonSerialized] public List<RelicData> ActiveRelics = new();
+
+        /// <summary>The area each owned relic was found in. Its icon keeps that area's colours (see RelicIcons).</summary>
+        [System.NonSerialized] public Dictionary<RelicData, Area> RelicOrigins = new();
+
+        /// <summary>The area <paramref name="relic"/> was found in, or the current area when that isn't known (e.g. added by a dev tool).</summary>
+        public Area RelicArea(RelicData relic) =>
+            relic != null && RelicOrigins != null && RelicOrigins.TryGetValue(relic, out Area area) && area != null ? area : CurrentArea;
+
         [System.NonSerialized] public bool LastBattleWasElite;
 
         /// <summary>Relics bought in the shop this run. Read by achievements such as "win without buying anything".</summary>
@@ -94,6 +102,7 @@ namespace RhythmRogue.Core
             BattlesWon = 0; TotalScore = 0; BestAccuracy = 0f; MaxCombo = 0; WasVictory = false;
             MapData = null; SelectedNode = null; SelectedChart = null;
             ActiveRelics = new List<RelicData>();
+            RelicOrigins = new Dictionary<RelicData, Area>();
             LastBattleWasElite = false;
             ShopPurchasesThisRun = 0;
             AreaIndex = 0;
@@ -164,7 +173,8 @@ namespace RhythmRogue.Core
         }
 
         /// <summary>
-        /// Acquire a relic (reward pick or shop purchase): add it to the active relics and apply
+        /// Acquire a relic (reward pick or shop purchase): add it to the active relics, remember the area it
+        /// was found in (its icon keeps that area's colours) and apply
         /// any one-time on-pickup effects (e.g. Max HP) through the given context. Centralizes
         /// pickup so reward and shop share one path. Null relics are ignored.
         /// </summary>
@@ -172,6 +182,7 @@ namespace RhythmRogue.Core
         {
             if (relic == null) return;
             ActiveRelics.Add(relic);
+            RelicOrigins[relic] = CurrentArea;
 
             var effects = relic.Effects;
             if (effects != null && acquireContext != null)

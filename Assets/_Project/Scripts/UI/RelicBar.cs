@@ -133,7 +133,8 @@ namespace RhythmRogue.UI
             var bgImage = iconGO.GetComponent<Image>();
             bgImage.color = RelicRarityPalette.IconSwatch(relic.rarity);
 
-            Sprite resolved = relic.ResolvedIcon; // assigned icon, else shared event placeholder
+            Area origin = _runState.RelicArea(relic);
+            Sprite resolved = RelicIcons.For(relic, origin); // in the colours of the area it was found in
             if (resolved != null)
             {
                 var spriteGO = new GameObject("IconSprite", typeof(RectTransform), typeof(Image));
@@ -152,7 +153,7 @@ namespace RhythmRogue.UI
             var btn = iconGO.GetComponent<Button>();
             btn.transition = Selectable.Transition.None;
             RelicData captured = relic;
-            btn.onClick.AddListener(() => _detailCard.Show(captured));
+            btn.onClick.AddListener(() => _detailCard.Show(captured, origin));
 
             // Hover behaviour: show the relic name in the tooltip while pointed at.
             var hover = iconGO.AddComponent<RelicIconHover>();

@@ -183,7 +183,7 @@ namespace RhythmRogue.UI
             var iconBG = MakePanel(cardRT, "IconBG", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -140), new Vector2(150, 150), RelicRarityPalette.IconSwatch(relic.rarity));
             // Icon sprite on top of the colour swatch: the relic's own art if assigned, else
             // the shared placeholder (the map's event '?' sprite). Always shows something.
-            Sprite resolvedIcon = relic.ResolvedIcon;
+            Sprite resolvedIcon = RelicIcons.For(relic, _runState != null ? _runState.CurrentArea : null);
             if (resolvedIcon != null)
             {
                 var iconSpriteGO = new GameObject("IconSprite", typeof(RectTransform), typeof(Image));

@@ -75,6 +75,12 @@ namespace RhythmRogue.Data
         [Tooltip("The area's shop scene: painted wagon, where the goods stand, colours and the merchant's lines. Empty = the plain card shop.")]
         public ShopTheme shopTheme;
 
+        [Header("Relic icons")]
+        [Tooltip("Relic icons are drawn in the Sanctum's 8 colours. Each entry replaces one of them, darkest first: " +
+                 "#150c21, #332232, #5a2d2a, #703c67, #b15b35, #eaa44a, #f0ce6e, #fcf8f4. Empty = icons unchanged. " +
+                 "A relic found in this area keeps these colours for the rest of the run.")]
+        public Color[] relicIconColors = new Color[0];
+
         [Header("Next Area")]
         [Tooltip("Where the run goes after this area's boss, with the area transition. Only the first entry is used " +
                  "for now (no area choice yet). Empty = the boss win ends the run.")]

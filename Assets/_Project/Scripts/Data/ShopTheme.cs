@@ -73,11 +73,6 @@ namespace RhythmRogue.Data
         public Color uncommon = new Color32(0x79, 0xd8, 0x6d, 0xff);
         public Color rare = new Color32(0xea, 0xc3, 0x78, 0xff);
 
-        [Header("Relic icons")]
-        [Tooltip("Relic icons are drawn in the Sanctum's 8 colours. Each entry replaces one of them, darkest first: " +
-                 "#150c21, #332232, #5a2d2a, #703c67, #b15b35, #eaa44a, #f0ce6e, #fcf8f4. Empty = icons unchanged.")]
-        public Color[] relicIconColors = new Color[0];
-
         /// <summary>The colour for a relic rarity.</summary>
         public Color RarityColor(RelicRarity rarity) => rarity switch
         {

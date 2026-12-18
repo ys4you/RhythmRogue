@@ -15,7 +15,7 @@ A rhythm roguelike on the premise "what if Friday Night Funkin' had roguelike el
 
 ## Aesthetic
 
-Every area has exactly 8 colours, the player has his own fixed 8, and the lane arrows are the only other exception (rules from November 30 and December 1). The Sanctum is dark, occult, gothic: a warm 8-color palette from BgDeep `#150C21` to OffWhite `#FCF8F4`, no red. The village is calm and warm at golden hour, in Jehkoba's Candle8.
+Every area has exactly 8 colours, the player has his own fixed 8, and the lane arrows are the only other exception (rules from November 30 and December 1). Since December 18, relic icons keep the colours of the area they were found in (drawn in the Sanctum's 8, recoloured by each area's table). The Sanctum is dark, occult, gothic: a warm 8-color palette from BgDeep `#150C21` to OffWhite `#FCF8F4`, no red. The village is calm and warm at golden hour, in Jehkoba's Candle8.
 
 ## Architecture principles (non-negotiable)
 

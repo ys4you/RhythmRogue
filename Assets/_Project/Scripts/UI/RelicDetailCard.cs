@@ -127,7 +127,8 @@ namespace RhythmRogue.UI
         private Image _rarityBorder;
         private Button _closeButton;
 
-        public void Show(RelicData relic)
+        /// <summary>Open the card for <paramref name="relic"/>, its icon in <paramref name="area"/>'s colours (null = plain icon).</summary>
+        public void Show(RelicData relic, Area area = null)
         {
             if (!_built || relic == null) return;
 
@@ -137,7 +138,7 @@ namespace RhythmRogue.UI
 
             // Icon sprite: relic's own art, else the shared placeholder. Hidden if neither
             // exists (the coloured swatch alone still represents the relic).
-            Sprite resolved = relic.ResolvedIcon;
+            Sprite resolved = RelicIcons.For(relic, area);
             if (resolved != null)
             {
                 _iconSprite.sprite = resolved;

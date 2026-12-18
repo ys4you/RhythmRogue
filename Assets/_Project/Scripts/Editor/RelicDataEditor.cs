@@ -21,7 +21,7 @@ namespace RhythmRogue.EditorTools
     [CustomEditor(typeof(RelicData))]
     public class RelicDataEditor : UnityEditor.Editor
     {
-        private SerializedProperty _relicName, _description, _flavorText, _rarity, _icon, _effects;
+        private SerializedProperty _relicName, _description, _flavorText, _rarity, _icon, _areaIcons, _effects;
         private SerializedProperty _unlockId, _startsLocked;
 
         private GUIStyle _describe, _section, _bannerTitle, _bannerSub, _effectTitle, _emptyHint;
@@ -34,6 +34,7 @@ namespace RhythmRogue.EditorTools
             _flavorText = serializedObject.FindProperty("flavorText");
             _rarity = serializedObject.FindProperty("rarity");
             _icon = serializedObject.FindProperty("icon");
+            _areaIcons = serializedObject.FindProperty("areaIcons");
             _effects = serializedObject.FindProperty("Effects");
             _unlockId = serializedObject.FindProperty("_unlockId");
             _startsLocked = serializedObject.FindProperty("_startsLocked");
@@ -79,6 +80,7 @@ namespace RhythmRogue.EditorTools
             EditorGUILayout.Space(8);
             DrawSection("Display");
             EditorGUILayout.PropertyField(_icon);
+            EditorGUILayout.PropertyField(_areaIcons, new GUIContent("Area Icons"), true);
             DrawColourPreview();
 
             EditorGUILayout.Space(8);

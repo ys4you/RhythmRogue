@@ -62,6 +62,27 @@ namespace RhythmRogue.Data
             }
         }
 
+        /// <summary>A hand-made icon for one area, used there instead of the automatic recolour.</summary>
+        [System.Serializable]
+        public struct AreaIcon
+        {
+            public Area area;
+            public Sprite icon;
+        }
+
+        [Tooltip("Hand-made icons for areas where the automatic recolour doesn't look right. " +
+                 "Leave empty to recolour the icon with the area's relic colours.")]
+        public List<AreaIcon> areaIcons = new();
+
+        /// <summary>This relic's hand-made icon for <paramref name="area"/>, or null when it has none.</summary>
+        public Sprite IconOverrideFor(Area area)
+        {
+            if (area == null || areaIcons == null) return null;
+            for (int i = 0; i < areaIcons.Count; i++)
+                if (areaIcons[i].area == area && areaIcons[i].icon != null) return areaIcons[i].icon;
+            return null;
+        }
+
         [Header("Unlock")]
         [Tooltip("Stable save id, e.g. relic.lucky_metronome. Never change it once set. " +
                  "RhythmRogue > Validate Unlock Ids fills empty ones from the asset name.")]

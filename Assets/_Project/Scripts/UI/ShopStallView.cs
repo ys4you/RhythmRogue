@@ -29,13 +29,7 @@ namespace RhythmRogue.UI
         private static readonly string[] CursorRows = { "occccccco", ".occccco.", "..occco..", "...oco..." };
         private static readonly string[] NoteRows = { "..##.", "..#.#", "..#..", "..#..", ".##..", "###..", ".#..." };
 
-        // The 8 Sanctum colours the relic icons are drawn in, darkest first (matches ShopTheme.relicIconColors).
-        private static readonly Color32[] SanctumColors =
-        {
-            new(0x15, 0x0c, 0x21, 0xff), new(0x33, 0x22, 0x32, 0xff), new(0x5a, 0x2d, 0x2a, 0xff), new(0x70, 0x3c, 0x67, 0xff),
-            new(0xb1, 0x5b, 0x35, 0xff), new(0xea, 0xa4, 0x4a, 0xff), new(0xf0, 0xce, 0x6e, 0xff), new(0xfc, 0xf8, 0xf4, 0xff)
-        };
-        private static readonly Dictionary<(Sprite, ShopTheme), (Sprite, RectInt)> PaintedIcons = new();
+        private static readonly Dictionary<Sprite, RectInt> IconBounds = new();
 
         private class Good
         {
@@ -170,7 +164,7 @@ namespace RhythmRogue.UI
 
         private Selectable BuildGood(int index)
         {
-            (Sprite icon, RectInt bounds) = PaintIcon(_items[index].Relic.ResolvedIcon);
+            (Sprite icon, RectInt bounds) = PaintIcon(RelicIcons.For(_items[index].Relic, _runState != null ? _runState.CurrentArea : null));
             UnityEngine.Rect size = icon != null ? icon.rect : new UnityEngine.Rect(0, 0, 32, 32);
 
             var good = new Good { X = _theme.goodsX[index], Bounds = bounds };
@@ -428,69 +422,35 @@ namespace RhythmRogue.UI
         // ============================================================
 
         /// <summary>
-        /// The icon with its Sanctum colours swapped for the theme's, plus the box of its visible pixels.
-        /// Needs Read/Write on the icon's texture; without it the icon shows unchanged and fills its box.
+        /// The icon (already in the area's colours, see RelicIcons) plus the box of its visible pixels.
+        /// Needs Read/Write on the icon's texture; without it the icon fills its box.
         /// </summary>
-        private (Sprite, RectInt) PaintIcon(Sprite source)
+        private (Sprite, RectInt) PaintIcon(Sprite icon)
         {
-            if (source == null) return (null, new RectInt(0, 0, 32, 32));
-            if (PaintedIcons.TryGetValue((source, _theme), out var cached)) return cached;
+            if (icon == null) return (null, new RectInt(0, 0, 32, 32));
+            if (IconBounds.TryGetValue(icon, out RectInt cached)) return (icon, cached);
 
-            UnityEngine.Rect r = source.textureRect;
+            UnityEngine.Rect r = icon.textureRect;
             int w = (int)r.width, h = (int)r.height;
-            if (!source.texture.isReadable)
+            if (!icon.texture.isReadable)
             {
-                GameLog.Warn($"[ShopStallView] Turn on Read/Write for '{source.name}' to show it in the area's colours.");
-                return (source, new RectInt(0, 0, w, h));
+                GameLog.Warn($"[ShopStallView] Turn on Read/Write for '{icon.name}' so the shop can place it on the table.");
+                return (icon, new RectInt(0, 0, w, h));
             }
 
-            Color[] src = source.texture.GetPixels((int)r.x, (int)r.y, w, h);
-            Color[] swap = _theme.relicIconColors;
-            bool recolor = swap != null && swap.Length == SanctumColors.Length;
-            var pixels = new Color32[src.Length];
+            Color[] src = icon.texture.GetPixels((int)r.x, (int)r.y, w, h);
             int minX = w, minY = h, maxX = -1, maxY = -1;
-
             for (int i = 0; i < src.Length; i++)
             {
-                Color32 c = src[i];
-                pixels[i] = c;
-                if (c.a == 0) continue;
+                if (src[i].a == 0) continue;
                 int x = i % w, y = h - 1 - i / w; // y from the top
                 minX = Mathf.Min(minX, x); maxX = Mathf.Max(maxX, x);
                 minY = Mathf.Min(minY, y); maxY = Mathf.Max(maxY, y);
-                if (!recolor) continue;
-                int k = NearestSanctum(c);
-                if (k < 0) continue;
-                Color32 to = swap[k];
-                pixels[i] = new Color32(to.r, to.g, to.b, c.a);
             }
 
             RectInt bounds = maxX < 0 ? new RectInt(0, 0, w, h) : new RectInt(minX, minY, maxX - minX + 1, maxY - minY + 1);
-            Sprite sprite = source;
-            if (recolor)
-            {
-                var texture = new Texture2D(w, h, TextureFormat.RGBA32, false)
-                    { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = source.name + "_" + _theme.name };
-                texture.SetPixels32(pixels);
-                texture.Apply(false, true);
-                sprite = Sprite.Create(texture, new UnityEngine.Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), source.pixelsPerUnit);
-            }
-
-            PaintedIcons[(source, _theme)] = (sprite, bounds);
-            return (sprite, bounds);
-        }
-
-        // The Sanctum colour closest to c, or -1 if none is close (a colour that isn't from the palette).
-        private static int NearestSanctum(Color32 c)
-        {
-            int best = -1, bestDist = 24;
-            for (int k = 0; k < SanctumColors.Length; k++)
-            {
-                Color32 s = SanctumColors[k];
-                int d = Mathf.Abs(c.r - s.r) + Mathf.Abs(c.g - s.g) + Mathf.Abs(c.b - s.b);
-                if (d < bestDist) { best = k; bestDist = d; }
-            }
-            return best;
+            IconBounds[icon] = bounds;
+            return (icon, bounds);
         }
     }
 }

@@ -121,3 +121,19 @@ The Village Square battle background is animated: windmill sails on the beat, fo
 ## December 14: Brainstorm on the Mayor, story and relics (no code)
 Late night design chat. The Mayor gets an approval meter and decrees, with the windmill tempo change as his last decree; Call to the square is parked until there's money for stems music, and fake notes are saved for the dream area. The 8-colour rule turned out not to be an NES limit, so it stays as a design choice. The final area will be a glitch built from the run's areas and enemies, foreshadowed Inscryption-style. Relics: no relic work before the demo playtest, and future relics must change what you do, not a number. [[00 Ideas/(C) Brainstorm 2026-12-14 - Mayor, Story and Relics]].
 - Commits: none
+
+## December 14: Mayor approval and decrees, enemy HP from the song
+The Mayor got an approval meter under his HP bar (hits lower it, misses raise it), the decrees Tax (35 to 75%) and No left! (over 75%), and the windmill finale that speeds the song up at 35% HP. No Last Stand on him anymore. Reusable boss pieces (`BossMeter`, `BossRule` assets, the Boss Rules modifier, a boss HUD) and `Conductor.SetTempo`. Enemy HP is sized from the chart (`EnemyHPCalculator`). Short fights on F9 and the `meter` command. Also the December 10 work that was still uncommitted. Not played in a full run.
+- Commits: `0be2709`
+
+## December 15: Shop scene with the travelling merchant
+The shop became a scene (`ShopTheme`, `ShopStallView`, `PixelUI`): the village and Sanctum shops, merchant disguises with a beat idle, and shop music per area. Uncommitted until December 18: the main menu plays xDeviruchi's Title Theme (`MusicTrack.MainMenu`), the menu drone is gone, and the run summary plays no music.
+- Commits: `a10cd35`, the rest in the December 18 commit
+
+## December 17: Boss research and the glitch final boss (no code)
+Research on cutscene-style FNF songs (Unbeatable, Silly Billy, Lagtrain), a list of more levels to study, and a frame-by-frame look at the Unbeatable video. Then the glitch final boss: the game runs on an old arcade machine, the glitch is a memory leak made of your own runs, it talks in stitched scraps of lines from the run, its body is a core with one eye and orbiting 8x8 tile chunks in DMG4EVR, and it fights Unbeatable-style with every area of the run. [[00 Ideas/(C) Glitch Final Boss]], [[06 Attachments/(C) Research - Unbeatable Video Analysis]], [[06 Attachments/(C) Research - FNF Levels to Study]].
+- Commits: none
+
+## December 17 and 18: Arcade intro blockout, Unity MCP
+Unity MCP set up (MCP for Unity by CoplayDev, stdio through Claude Desktop), so Claude can build scenes and read the console in the editor. Then the intro worked out and built as a blockout: a walk into an open arcade to your cabinet in the central group and a dive into its screen, full colour and full resolution outside the machine, the menu with its CRT baked into the cabinet screen, the title theme as 3D sound from the cabinet that carries into the menu, and the real main menu loading at the cut. Checked in Play mode, including a frame log of the cut. Not the start scene yet. [[01 In Progress/(C) Arcade Intro]].
+- Commits: the December 18 commit

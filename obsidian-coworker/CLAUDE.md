@@ -118,16 +118,16 @@ obsidian-coworker/
 
 ## Current Status
 
-> **Last updated:** December 10, 2026
-> **Last documented commit:** `c0c075f` (December 10, Add the Blacksmith as the third village enemy: sprite, EnemyData with a gentler Counter-Attack, village pool entry)
+> **Last updated:** December 18, 2026
+> **Last documented commit:** `a10cd35` (December 15, the shop scene). The December 18 commit on top of it, with the arcade intro, is documented too.
 
-**Where the game is:** a complete, playable roguelike loop over two areas. Every run starts in the village (spiral map with the windmill, animated Village Square battle background) and moves on to the Sanctum (Acolyte, Cultist, Zealot and the High Priest, Ritual Chamber battle background) through the Note hits area transition. The village has three enemies of its own, Wren the Busker, Bea the Baker and the Blacksmith (December 10), all on borrowed Sanctum songs. Since December 10 the village has its own boss, the Mayor (plain Last Stand, the windmill tempo change isn't built); its elites are still Sanctum stand-ins. Wren's "can't lose" rule isn't built: he can beat you like any other enemy. Each enemy has its own chart style (21 pattern fragments since December 5). 9 relics, 8 events, shop, rest and economy. Two enemy modifiers: Counter-Attack on the Cultist and the Blacksmith, and Last Stand on the High Priest. Unlockable relics and events, 14 achievements, an Unlockables menu, and Hard locked behind beating the High Priest. The onboarding was removed November 30; a new tutorial comes later. Nothing since November 30 has been played in a full run. The area transition was played through the `nextarea` console command on December 8 ("correct-ish, not 100% yet"). Full list: [[03 Done/(C) Shipped Systems]].
+**Where the game is:** a complete, playable roguelike loop over two areas. Every run starts in the village (spiral map with the windmill, animated Village Square battle background) and moves on to the Sanctum (Acolyte, Cultist, Zealot and the High Priest, Ritual Chamber battle background) through the Note hits area transition. The village has three enemies of its own, Wren the Busker, Bea the Baker and the Blacksmith (December 10), all on borrowed Sanctum songs. Since December 10 the village has its own boss, the Mayor, and since December 14 he has an approval meter, the Tax and No left! decrees and the windmill finale (no Last Stand); its elites are still Sanctum stand-ins. Wren's "can't lose" rule isn't built: he can beat you like any other enemy. Each enemy has its own chart style (21 pattern fragments since December 5). 9 relics, 8 events, shop, rest and economy. Two enemy modifiers: Counter-Attack on the Cultist and the Blacksmith, and Last Stand on the High Priest. Unlockable relics and events, 14 achievements, an Unlockables menu, and Hard locked behind beating the High Priest. The onboarding was removed November 30; a new tutorial comes later. Nothing since November 30 has been played in a full run. The area transition was played through the `nextarea` console command on December 8 ("correct-ish, not 100% yet"). The shop is a scene with the travelling merchant (December 15). The arcade intro exists as a blockout scene that leads into the main menu (December 18), but the game doesn't start with it yet. Full list: [[03 Done/(C) Shipped Systems]].
 
 **What playtesters said in June:** two testers, both would play again (Wendy rated it 4/5). Both hit a difficulty wall at the second enemy, ignored the enemy side and the guard, and didn't understand relics. You answered with a difficulty rework and onboarding (June 14 to 21, onboarding removed November 30), then the character system (July) and both modifiers (September). **Nobody has tested any of that yet,** or any of the December work (village, spiral map, area chaining). Details: [[02 Playtesting/(C) Known Bugs and Playtest Plan]].
 
 **Next playtest:** not scheduled yet. December 13 was only a placeholder.
 
-**Since November 30** the work went into Update 2 content (the village, the map, area chaining). Task 1 below still hasn't happened, and a full run is now the village plus the Sanctum.
+**Since November 30** the work went into Update 2 content (the village, the map, area chaining), then the Mayor's decrees, the shop scene and the arcade intro. Task 1 below still hasn't happened, and a full run is now the village plus the Sanctum.
 
 **Next tasks, one evening each:**
 1. Open Unity, confirm it compiles, and play 3 full runs as if you'd never seen the game. Copy the solo form to `02 Playtesting/<date>_self.md` and fill it in, with the seed of each run. Note which achievements pop and whether any feel too easy. Don't fix anything yet.
@@ -135,7 +135,7 @@ obsidian-coworker/
 3. When you have testers lined up, run **RhythmRogue > Build Playtest** and send the zip plus the solo form to 2 or 3 testers. Ask Wendy again.
 4. Put the returned forms in `02 Playtesting` and say "wrap up".
 
-**Active scope:** [[01 In Progress/(C) Update 1 - Variety and Encounters]]. Also active: [[01 In Progress/(C) Save Files, Achievements and Unlocks]], [[01 In Progress/(C) New Area - Village]] and [[01 In Progress/(C) Area Transitions]].
+**Active scope:** [[01 In Progress/(C) Update 1 - Variety and Encounters]]. Also active: [[01 In Progress/(C) Save Files, Achievements and Unlocks]], [[01 In Progress/(C) New Area - Village]], [[01 In Progress/(C) Area Transitions]] and [[01 In Progress/(C) Arcade Intro]].
 
 **Where things are:**
 - Reference: [[04 System/(C) Project Overview]], [[04 System/(C) Architecture and Conventions]], [[04 System/(C) Decision Log]], [[04 System/(C) Tools and Resources]]

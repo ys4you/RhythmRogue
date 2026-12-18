@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using RhythmRogue.Core.Display;
 
@@ -27,6 +28,7 @@ namespace RhythmRogue.Core
         [SerializeField] private Color _screenTint = new Color(0.95f, 1f, 0.92f, 0.02f);
 
         private Canvas _canvas;
+        private bool _suppressed;
 
         /// <summary>
         /// How far the bezel reaches in from each screen edge, in pixels of the 1920x1080 reference canvas.
@@ -39,16 +41,36 @@ namespace RhythmRogue.Core
             base.Awake();
             CreateOverlay();
             ApplyVisibility();
+            SceneManager.activeSceneChanged += OnActiveSceneChanged;
         }
+
+        protected override void OnDestroy()
+        {
+            SceneManager.activeSceneChanged -= OnActiveSceneChanged;
+            base.OnDestroy();
+        }
+
+        /// <summary>A suppression only lasts for the scene that asked for it.</summary>
+        private void OnActiveSceneChanged(Scene previous, Scene next) => SetSuppressed(false);
 
         /// <summary>
         /// Re-reads the CRT setting and shows/hides the overlay canvas.
-        /// Called by the settings UI toggle.
+        /// Called by the settings UI toggle. Stays hidden while suppressed.
         /// </summary>
         public void ApplyVisibility()
         {
             if (_canvas != null)
-                _canvas.gameObject.SetActive(DisplaySettings.CRTEffect);
+                _canvas.gameObject.SetActive(DisplaySettings.CRTEffect && !_suppressed);
+        }
+
+        /// <summary>
+        /// Hides the overlay while a scene shows the world outside the arcade cabinet (the intro),
+        /// whatever the CRT setting says. Lasts until the active scene changes, or pass false to end it.
+        /// </summary>
+        public void SetSuppressed(bool suppressed)
+        {
+            _suppressed = suppressed;
+            ApplyVisibility();
         }
 
         private void CreateOverlay()

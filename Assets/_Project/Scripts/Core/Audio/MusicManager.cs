@@ -143,6 +143,45 @@ namespace RhythmRogue.Core.Audio
             // running coroutine will overwrite each frame anyway.
         }
 
+        /// <summary>
+        /// Plays the music from a point in the world instead of flat, for the arcade intro.
+        /// Volume falls off past minDistance (metres), spatialBlend mixes flat (0) and 3D (1),
+        /// and the low-pass cutoff (Hz) muffles it. Call ReturnToScreen() to go back to flat music.
+        /// </summary>
+        public void PlaceInWorld(Vector3 position, float minDistance, float spatialBlend, float lowPassCutoff)
+        {
+            PlaceSource(_sourceA, position, minDistance, spatialBlend, lowPassCutoff);
+            PlaceSource(_sourceB, position, minDistance, spatialBlend, lowPassCutoff);
+        }
+
+        /// <summary>Undoes PlaceInWorld: flat music without muffling.</summary>
+        public void ReturnToScreen()
+        {
+            ResetSource(_sourceA);
+            ResetSource(_sourceB);
+        }
+
+        private static void PlaceSource(AudioSource source, Vector3 position, float minDistance, float spatialBlend, float lowPassCutoff)
+        {
+            if (source == null) return;
+            source.transform.position = position;
+            source.spatialBlend = spatialBlend;
+            source.rolloffMode = AudioRolloffMode.Logarithmic;
+            source.minDistance = minDistance;
+            source.maxDistance = 50f;
+            if (!source.TryGetComponent(out AudioLowPassFilter filter)) filter = source.gameObject.AddComponent<AudioLowPassFilter>();
+            filter.enabled = true;
+            filter.cutoffFrequency = lowPassCutoff;
+        }
+
+        private static void ResetSource(AudioSource source)
+        {
+            if (source == null) return;
+            source.spatialBlend = 0f;
+            source.transform.localPosition = Vector3.zero;
+            if (source.TryGetComponent(out AudioLowPassFilter filter)) filter.enabled = false;
+        }
+
         public bool IsPlaying => _currentTrack != MusicTrack.None && _activeSource != null && _activeSource.isPlaying;
         public MusicTrack CurrentTrack => _currentTrack;
 

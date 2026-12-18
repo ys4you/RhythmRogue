@@ -44,11 +44,19 @@ Generic, reusable, ships no game-specific enums.
 | `Conductor/Conductor.cs` (read) | Central beat clock. Tracks song position in beats via `AudioSettings.dspTime`, `PlayScheduled` start, pause/resume with drift correction, BPM changes, and `OnBeat`/`OnHalfBeat`/`OnBpmChanged`/`OnSongFinished` events. `[DefaultExecutionOrder(-100)]`. |
 | `Conductor/IConductor.cs`, `Conductor/ConductorDebugOverlay.cs` | Conductor interface and an F-key debug overlay. |
 | `RunState.cs` (read) | The run's cross-scene state as a ScriptableObject: seed, RunSeed, MapData, SelectedNode, SelectedChart, ActiveRelics, currency (Beats) with AddCurrency/TrySpendCurrency, and run stats. Runtime fields are `[NonSerialized]` to avoid stale data between Editor sessions. Since December 8 also `CurrentArea`, `AreaIndex` and `EnterNextArea` (relics, HP, currency and stats carry over into the next area). |
-| `SceneTransitionManager.cs` | Scene loading and the scene-name constants for seven scenes. |
+| `SceneTransitionManager.cs` | Scene loading and the scene-name constants for seven scenes, plus `INTRO_SCENE` (the arcade intro, December 18). |
 | `KeybindManager.cs` | Keybinding state. |
-| `GlobalPauseManager.cs` | Global pause coordination outside battle. |
-| `Audio/AudioManager.cs`, `Audio/MusicManager.cs`, `Audio/MusicTrack.cs`, `Audio/SfxLibrary.cs`, `Audio/SfxId.cs`, `Audio/AudioSettings.cs`, `Audio/UISelectableSounds.cs` | SFX and music playback, cross-scene music continuity, the calibration offset (`AudioSettings.CalibrationOffsetSeconds`), and UI selection sounds. Note the `RhythmRogue.Core.Audio.AudioSettings` vs `UnityEngine.AudioSettings` name clash. |
-| `Display/DisplaySettings.cs`, `CRTOverlay.cs` | Display settings and a CRT post effect. |
+| `GlobalPauseManager.cs` | Global pause coordination outside battle. Not in the main menu, the battle or the arcade intro. |
+| `Audio/AudioManager.cs`, `Audio/MusicManager.cs`, `Audio/MusicTrack.cs`, `Audio/SfxLibrary.cs`, `Audio/SfxId.cs`, `Audio/AudioSettings.cs`, `Audio/UISelectableSounds.cs` | SFX and music playback, cross-scene music continuity, the calibration offset (`AudioSettings.CalibrationOffsetSeconds`), and UI selection sounds. Note the `RhythmRogue.Core.Audio.AudioSettings` vs `UnityEngine.AudioSettings` name clash. `MusicManager.PlaceInWorld` and `ReturnToScreen` (December 18) play the music as 3D sound from a point in the world, for the arcade intro. |
+| `Display/DisplaySettings.cs`, `CRTOverlay.cs` | Display settings and the CRT overlay. `CRTOverlay.SetSuppressed` hides it for one scene (the arcade intro); it clears on the next scene change. |
+
+## Intro (the arcade intro blockout, December 18)
+
+| File | Role |
+|---|---|
+| `Intro/ArcadeIntroCamera.cs` | The intro camera: a Catmull-Rom walk through path keys, a hold, and a push-in until the cabinet screen fills the view. Fades the post effects, turns SMAA off for the push and hides the CRT overlay for the scene. `PreviewAt` also works in edit mode. |
+| `Intro/ArcadeIntroSequence.cs` | The title theme as 3D sound from the cabinet, the main menu preloaded and activated at the cut, Space or Enter to skip. |
+| `Editor/ArcadeIntroBlockoutBuilder.cs` | **RhythmRogue > Arcade Intro > Build Blockout Scene**: builds the hall, lights, post effects and camera from primitives, and adds the intro's Forward+ renderer to the URP asset once. |
 
 ## Data (configs, enums, pure services)
 

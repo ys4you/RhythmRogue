@@ -68,7 +68,7 @@ Optional, more NES-accurate rule for later: each sprite uses at most 3 colours p
 
 - The traveller is neutral on purpose (made so he fits every area). The areas are the stars.
 - Story told **across runs** (like Hades): a little more each run, NPCs that remember you, lore in enemies, events and rest stops.
-- Settings rejected as "not feeling it": a plain world like Slay the Spire, a game-inside-a-cartridge, a mixtape, a dream.
+- Settings rejected as "not feeling it": a plain world like Slay the Spire, a game-inside-a-cartridge, a mixtape, a dream. (December 17: the game now runs on an old arcade machine, see [[00 Ideas/(C) Glitch Final Boss]].)
 
 **Agreed: the final area is a glitch.** Yesse's idea. It reuses the enemies and areas seen in that run, with their palettes scrambled together into a glitch identity. Cheap: palette lookups on existing art. Every run's ending looks a bit different.
 
@@ -80,7 +80,7 @@ Optional, more NES-accurate rule for later: each sprite uses at most 3 colours p
 
 **Idea: the traveller causes it.** Note hits pulls each area's colours into the lanes, so the traveller carries every area's colours with him. At the end they collide. The neutral traveller turns out to be the centre of the story. Not decided.
 
-**Inscryption feel without copying.** Yesse likes the feel. Copy the feeling ("something is wrong and the game is hiding it"), not the tricks (game master at the table, cabin, found footage, deleting files). Keep the glitch in-world (a corruption, a broken song), not "it was a computer".
+**Inscryption feel without copying.** Yesse likes the feel. Copy the feeling ("something is wrong and the game is hiding it"), not the tricks (game master at the table, cabin, found footage, deleting files). December 17: changed. The glitch is now a memory leak in an old arcade machine, see [[00 Ideas/(C) Glitch Final Boss]].
 
 **Agreed: use all of these, building toward the glitch area:**
 
@@ -96,7 +96,7 @@ Optional, more NES-accurate rule for later: each sprite uses at most 3 colours p
 
 For the demo a few small wrong things are enough: no answers yet, just the feeling that something's off.
 
-**Open:** the tone (dark, sad, strange or hopeful), what the glitch is, and whether the traveller causes it.
+**Open:** the tone (dark, sad, strange or hopeful). What the glitch is was answered December 17: a memory leak made of your own runs, so it's built from the traveller's runs ([[00 Ideas/(C) Glitch Final Boss]]).
 
 ## 5. Relics
 
@@ -139,7 +139,7 @@ When relics get picked up again: keep a few number relics as filler and add 3 to
 ## Still open from this session
 
 - Rest, event and shop art. Ideas: one scene per type with the background swapped per area; a campfire for rest using the Ritual Chamber's glow-frame setup; a travelling merchant who shows up palette-swapped in every area (also a good recurring story NPC); a small framed illustration per event.
-- Story tone and what the glitch is.
+- Story tone. (What the glitch is: answered December 17, [[00 Ideas/(C) Glitch Final Boss]].)
 
 ## Player panel (2026-12-14): the village shop, and what the Sanctum shop should be
 

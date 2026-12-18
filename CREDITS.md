@@ -30,11 +30,15 @@ to honor creators.
 - **Used for:** Battle victory sting
 - **Date added:** 2026-05
 
-### Defeat Sting
-- **Source:** (track me down - need to add original source)
-- **License:** (verify)
+### Defeat Sting - "Never Give Up"
+- **Artist:** Marllon Silva (xDeviruchi)
+- **Source:** itch.io - 16-Bit Fantasy & Adventure Music Pack (https://xdeviruchi.itch.io/16-bit-fantasy-adventure-music-pack)
+- **License:** xDeviruchi non-exclusive use license (same terms as "Tales of Firelight Town" below)
+- **Attribution required:** Yes: "Music by Marllon Silva (xDeviruchi)", plus his YouTube link when possible
 - **Used for:** Battle defeat sting
-- **File:** `defeat.mp3`
+- **File:** `defeat.mp3` (track 18 of the pack, copied unchanged)
+- **Date added:** 2026-12
+- **Note:** keep this file out of any public repo
 
 ### Heal Sound
 - **Source:** (track me down - need to add original source)
@@ -52,18 +56,15 @@ to honor creators.
 
 ## Audio - Music
 
-### Menu Drone - "Drone Darkness is Returning"
-- **Artist:** Fronbondi Skegs
-- **Source:** Pixabay - track ID `528515`
-- **URL:** https://pixabay.com/music/528515 (verify exact slug at download time)
-- **License:** Pixabay Content License
-- **Attribution required:** No (credit appreciated but not mandatory)
-- **Used for:** Main menu ambient drone
-- **File:** `Assets/_Project/Resources/Audio/Music/menu_drone.mp3`
-- **Original filename:** `fronbondi_skegs-drone-darkness-is-returning-eerie-surging-ambient-background-528515.mp3`
-- **Date added:** 2026-05
-- **Notes:** Eerie surging ambient drone. Loopable. Designed as background.
-  Selected for the candlelit-ritual-chamber feel without demanding attention.
+### Main Menu Music - "Title Theme"
+- **Artist:** Marllon Silva (xDeviruchi)
+- **Source:** itch.io - 16-Bit Fantasy & Adventure Music Pack (https://xdeviruchi.itch.io/16-bit-fantasy-adventure-music-pack)
+- **License:** xDeviruchi non-exclusive use license (same terms as "Tales of Firelight Town" below)
+- **Attribution required:** Yes: "Music by Marllon Silva (xDeviruchi)", plus his YouTube link when possible
+- **Used for:** Main menu music
+- **File:** `Assets/_Project/Resources/Audio/Music/main_menu.mp3` (track 02 of the pack, copied unchanged)
+- **Date added:** 2026-12
+- **Note:** keep this file out of any public repo
 
 ### Map Ambient - "Dark Shamanic Horror"
 - **Artist:** Universfield

@@ -28,6 +28,7 @@ namespace RhythmRogue.Core
         public const string SHOP_SCENE = "ShopScene";
         public const string EVENT_SCENE = "EventScene";
         public const string SUMMARY_SCENE = "SummaryScene";
+        public const string INTRO_SCENE = "ArcadeIntroBlockout";
 
         protected override void Awake() { base.Awake(); CreateFadeOverlay(); }
 

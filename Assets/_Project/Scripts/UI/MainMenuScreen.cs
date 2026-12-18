@@ -46,7 +46,7 @@ namespace RhythmRogue.UI
         {
             if (_rhythmActions != null) KeybindManager.Initialize(_rhythmActions);
             DisplaySettings.ApplyAll();
-            MusicManager.Instance.Play(MusicTrack.MenuDrone);
+            MusicManager.Instance.Play(MusicTrack.MainMenu);
             CreateUI();
             SetupNavigation();
         }

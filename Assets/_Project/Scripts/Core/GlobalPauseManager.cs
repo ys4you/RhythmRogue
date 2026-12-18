@@ -39,11 +39,12 @@ namespace RhythmRogue.Core
     public class GlobalPauseManager : Singleton<GlobalPauseManager>
     {
         [Tooltip("Scenes where Escape should NOT open this overlay. Battle is excluded because " +
-                 "it runs its own conductor-aware pause; main menu needs no pause.")]
+                 "it runs its own conductor-aware pause; main menu and the arcade intro need no pause.")]
         [SerializeField] private string[] _excludedScenes =
         {
             SceneTransitionManager.MAIN_MENU_SCENE,
-            SceneTransitionManager.BATTLE_SCENE
+            SceneTransitionManager.BATTLE_SCENE,
+            SceneTransitionManager.INTRO_SCENE
         };
 
         private PauseMenu _pauseMenu;

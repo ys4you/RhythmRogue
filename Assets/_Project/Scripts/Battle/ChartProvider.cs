@@ -68,7 +68,13 @@ namespace RhythmRogue.Battle
             // An explicitly supplied authored chart wins for this battle regardless of the global mode.
             if (selectedChart != null) return ResolveLegacy(selectedChart, enemy, bpmModifier);
             if (_useLegacyChart) return ResolveLegacy(selectedChart, enemy, bpmModifier);
-            if (enemy.songBeatMap != null) return ResolveFromBeatMap(enemy, rng, difficulty, bpmModifier);
+            if (enemy.songBeatMap != null)
+            {
+                ChartResult result = ResolveFromBeatMap(enemy, rng, difficulty, bpmModifier);
+                if (enemy.holdsOnlyChart && result.BattleChart != null)
+                    result = new ChartResult(BuildHoldsOnly(result.BattleChart), "holds-only", result.EffectiveBPM, result.AudioOffset);
+                return result;
+            }
 
             GameLog.Error("[ChartProvider] No chart source. Assign the enemy a SongBeatMap (or enable legacy chart mode).");
             return default;
@@ -205,6 +211,25 @@ namespace RhythmRogue.Battle
             float m = enemy.bpmModifier;
             if (isElite && _eliteConfig != null) m = _eliteConfig.ScaleBPMModifier(m);
             return m;
+        }
+
+        /// <summary>
+        /// Test dummy chart: one hold every 4 beats, 2.5 beats long, on lanes 0 to 3 in turn, from the
+        /// end of the lead-in to 4 beats before the song ends. No enemy notes. Keeps the source's BPM and length.
+        /// </summary>
+        private static BattleChart BuildHoldsOnly(BattleChart source)
+        {
+            const float Spacing = 4f, HoldBeats = 2.5f;
+            float start = Mathf.Ceil(source.LeadInBeats / Spacing) * Spacing;
+            float end = source.TotalBeats - Spacing;
+            var player = new List<StampedNote>();
+            int i = 0;
+            for (float beat = start; beat <= end; beat += Spacing, i++)
+                player.Add(new StampedNote(i % 4, beat, HoldBeats));
+
+            var section = new ChartSection(SectionType.PlayerOnly, 0f, source.TotalBeats,
+                                           new List<StampedNote>(), player, null, "holds-only");
+            return new BattleChart(source.BPM, source.LeadInBeats, source.TotalBeats, new List<ChartSection> { section });
         }
 
         // Beats of note-free intro at the very start of the chart. The song plays immediately, so the

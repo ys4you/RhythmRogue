@@ -318,6 +318,33 @@ namespace RhythmRogue.DevTools.Console
         }
     }
 
+    /// <summary>Makes every following battle fight the test dummy (an enemy with Holds Only Chart on), until 'dummy off'.</summary>
+    public sealed class DummyCommand : GameConsoleCommand
+    {
+        public DummyCommand(DevConsoleContext ctx) : base(ctx) { }
+        public override string Name => "dummy";
+        public override string Help => "fight the holds-only test dummy in every battle: dummy | dummy off";
+
+        protected override string Run(ConsoleArgs a)
+        {
+            var rs = Ctx.RunState;
+            if (rs == null) return "no RunState loaded.";
+            if (a.Positionals.Count > 0 && a.Positionals[0].ToLowerInvariant() == "off")
+            {
+                rs.DevEnemyOverride = null;
+                return "test dummy off. Battles use their map node's enemy again.";
+            }
+
+            EnemyData dummy = null;
+            foreach (var e in DevAssets.FindAllScriptableObjects<EnemyData>())
+                if (e != null && e.holdsOnlyChart) { dummy = e; break; }
+            if (dummy == null) return "no enemy with 'Holds Only Chart' on found.";
+
+            rs.DevEnemyOverride = dummy;
+            return $"every battle now fights {dummy.enemyName} (holds only, no enemy notes). Pick any fight on the map. 'dummy off' to stop.";
+        }
+    }
+
     /// <summary>Owns / disowns / lists relics. Effects apply at the next battle start.</summary>
     public sealed class RelicCommand : GameConsoleCommand, IArgumentCompleter
     {
@@ -570,6 +597,7 @@ namespace RhythmRogue.DevTools.Console
             console.Register(new LoseCommand(ctx));
             console.Register(new TimeScaleCommand(ctx));
             console.Register(new RelicCommand(ctx));
+            console.Register(new DummyCommand(ctx));
             console.Register(new UnlockCommand(ctx));
             console.Register(new AchievementCommand(ctx));
             console.Register(new MeterCommand(ctx));

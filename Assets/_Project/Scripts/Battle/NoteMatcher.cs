@@ -25,6 +25,9 @@ namespace RhythmRogue.Battle
         /// <summary>Fired instead of OnNoteHit when the pressed note was forbidden by a boss rule.</summary>
         public event Action<NoteView, int> OnForbiddenNotePressed;
 
+        /// <summary>Fired when a lane is pressed during the song with no note in its hit window. Arg: lane.</summary>
+        public event Action<int> OnEmptyPress;
+
         private Conductor _conductor;
 
         private void Awake() => _conductor = Conductor.Instance;
@@ -38,7 +41,7 @@ namespace RhythmRogue.Battle
             float currentBeat = _conductor.SongPositionInBeats;
             float windowBeats = MsToBeats(_maxHitWindowMs);
             NoteView closest = FindClosestNote(lane, currentBeat, windowBeats);
-            if (closest == null) return;
+            if (closest == null) { OnEmptyPress?.Invoke(lane); return; }
 
             // A forbidden note is consumed (holds too, so no hold starts) and judged as a miss.
             if (closest.IsForbidden)
@@ -85,6 +88,6 @@ namespace RhythmRogue.Battle
             return (ms / 1000f) / _conductor.SecPerBeat;
         }
 
-        private void OnDestroy() { OnNoteHit = null; OnForbiddenNotePressed = null; }
+        private void OnDestroy() { OnNoteHit = null; OnForbiddenNotePressed = null; OnEmptyPress = null; }
     }
 }

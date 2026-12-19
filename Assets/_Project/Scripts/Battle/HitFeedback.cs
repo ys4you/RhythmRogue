@@ -182,7 +182,33 @@ namespace RhythmRogue.Battle
                 inst.SubText.gameObject.SetActive(false);
             }
 
-            int lane = Mathf.Clamp(result.Lane, 0, 3);
+            PlaceAtLane(inst, result.Lane);
+        }
+
+        /// <summary>
+        /// Pops a short text above a lane's receptor, styled like the judgment text (used by relics such as Scratch).
+        /// <paramref name="sub"/> may be null for no second line.
+        /// </summary>
+        public void ShowLaneText(int lane, string main, string sub, Color color)
+        {
+            if (_textPool.Count == 0 || _mainCamera == null) return;
+            var inst = GetNextText();
+            inst.MainText.text = main;
+            inst.MainText.color = color;
+            bool hasSub = !string.IsNullOrEmpty(sub);
+            inst.SubText.gameObject.SetActive(hasSub);
+            if (hasSub)
+            {
+                inst.SubText.text = sub;
+                inst.SubText.color = new Color(color.r, color.g, color.b, 0.7f);
+            }
+            PlaceAtLane(inst, lane);
+        }
+
+        /// <summary>Puts a text instance just above the lane's receptor and starts its pop.</summary>
+        private void PlaceAtLane(JudgmentTextInstance inst, int lane)
+        {
+            lane = Mathf.Clamp(lane, 0, 3);
             float laneX = _highway != null && _highway.LanePositions != null && lane < _highway.LanePositions.Count
                 ? _highway.LanePositions[lane] : 0f;
             float hitY = _highway != null ? _highway.HitLineY : 0f;

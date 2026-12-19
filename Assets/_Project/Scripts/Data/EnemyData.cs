@@ -32,6 +32,11 @@ namespace RhythmRogue.Data
                  "the right density can be picked. Empty = no preference.")]
         public List<PatternFamilyBias> patternBias = new();
 
+        [Header("Testing")]
+        [Tooltip("Test dummy: the song plays as usual, but the chart is replaced by evenly spaced hold " +
+                 "notes on rotating lanes and the enemy plays no notes. For testing holds and the Scratch relic.")]
+        public bool holdsOnlyChart = false;
+
         [Header("Difficulty flavour (relative to the slot)")]
         [Tooltip("Small tilt added to the position-driven chart difficulty. + = a bit denser than " +
                  "the node's baseline, - = a bit sparser. Keep it small (roughly -0.15..0.15): the " +

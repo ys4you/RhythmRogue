@@ -32,6 +32,9 @@ namespace RhythmRogue.Core
 
         [System.NonSerialized] public MapData MapData;
         [System.NonSerialized] public MapNode SelectedNode;
+
+        /// <summary>Dev only: the next battle fights this enemy instead of the node's (set by the 'dummy' console command).</summary>
+        [System.NonSerialized] public EnemyData DevEnemyOverride;
         [System.NonSerialized] public TextAsset SelectedChart;
 
         /// <summary>The Area the current map was generated from. Set by MapScreen. Drives the

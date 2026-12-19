@@ -248,6 +248,20 @@ namespace RhythmRogue.Battle
             OnDamageDealt?.Invoke(new DamageResult(finalDamage, Judgment.Perfect, false, multiplier, state.Lane));
         }
 
+        /// <summary>
+        /// Deals one Scratch hit to the enemy: <paramref name="baseDamage"/> scaled by the combo
+        /// multiplier, like a hold tick. Returns the damage dealt (0 if the enemy is gone).
+        /// </summary>
+        public int DealScratchDamage(int baseDamage, int lane)
+        {
+            if (_enemyHealth == null || !_enemyHealth.IsAlive || baseDamage <= 0) return 0;
+            float multiplier = _comboSystem != null ? _comboSystem.Multiplier : 1f;
+            int finalDamage = Mathf.Max(1, Mathf.RoundToInt(baseDamage * multiplier));
+            _enemyHealth.TakeDamage(finalDamage);
+            OnDamageDealt?.Invoke(new DamageResult(finalDamage, Judgment.Perfect, false, multiplier, lane));
+            return finalDamage;
+        }
+
         public void SetConfig(DamageConfig config) => _config = config;
         public DamageConfig Config => _config;
         public void SetEnemyHealth(EnemyHealth enemy) => _enemyHealth = enemy;

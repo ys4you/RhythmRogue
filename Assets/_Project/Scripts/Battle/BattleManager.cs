@@ -40,6 +40,9 @@ namespace RhythmRogue.Battle
         [Header("Relic Effects")]
         [SerializeField] private RelicEffectHandler _relicEffectHandler;
 
+        [Tooltip("Runs the Scratch relic (scratching an empty lane during a hold). Idle without the relic.")]
+        [SerializeField] private ScratchHandler _scratchHandler;
+
         [Header("Timing")]
         [Tooltip("Silent pause after the enemy appears before the song starts, in seconds. The song " +
                  "then plays immediately, and the chart's own note-free intro gives the opening notes " +
@@ -146,7 +149,7 @@ namespace RhythmRogue.Battle
             // and the chart audio enters cleanly without a music clash.
             MusicManager.Instance.Stop();
 
-            _currentEnemy = (_runState?.SelectedNode?.EnemyData) ?? _defaultEnemy;
+            _currentEnemy = (_runState?.DevEnemyOverride) ?? (_runState?.SelectedNode?.EnemyData) ?? _defaultEnemy;
             _isElite = _runState?.SelectedNode?.Type == NodeType.Elite;
             // Boss-ness comes from the node type (authoritative), not the enemy's HP. The
             // EnemyData.IsBoss (maxHP >= 250) heuristic is only a defensive fallback, so a
@@ -290,6 +293,8 @@ namespace RhythmRogue.Battle
 
             if (_relicEffectHandler != null)
                 _relicEffectHandler.Initialize(mods);
+            if (_scratchHandler != null)
+                _scratchHandler.Initialize(mods);
 
             if (mods.HasAnyEffect)
                 GameLog.Info($"[BattleManager] Relic modifiers active: {mods}");

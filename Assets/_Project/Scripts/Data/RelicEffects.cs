@@ -107,6 +107,40 @@ namespace RhythmRogue.Data
     }
 
     [Serializable]
+    public sealed class ScratchEffect : RelicEffectDef
+    {
+        [Tooltip("Damage of the first on-beat scratch in a hold, scaled by the combo multiplier.")]
+        [Min(0)] public int damagePerScratch = 3;
+
+        [Tooltip("Extra damage for each on-beat scratch in a row during the same hold.")]
+        [Min(0)] public int streakBonus = 2;
+
+        [Tooltip("The streak stops growing after this many scratches in a row.")]
+        [Min(1)] public int maxStreak = 8;
+
+        [Tooltip("The beat grid scratches must land on, in beats. 0.5 = eighth notes, 1 = every beat.")]
+        [Min(0.125f)] public float gridBeats = 0.5f;
+
+        [Tooltip("How far from the grid (ms) a scratch may land and still count as on the beat.")]
+        [Min(10f)] public float windowMs = 70f;
+
+        public override string DisplayName => "Scratch";
+        public override string ShortValue => damagePerScratch != 0 ? $"{damagePerScratch}+{streakBonus} dmg/scratch" : "";
+        public override string Describe() =>
+            $"While holding a hold note, tap an empty lane on the beat to scratch for {damagePerScratch} damage, " +
+            $"+{streakBonus} for each scratch in a row (up to {maxStreak}). An off-beat scratch misses the hold note.";
+
+        public override void Contribute(RelicModifiersBuilder b)
+        {
+            b.ScratchDamage += damagePerScratch;
+            b.ScratchStreakBonus += streakBonus;
+            b.ScratchMaxStreak = Mathf.Max(b.ScratchMaxStreak, maxStreak);
+            b.ScratchGridBeats = b.ScratchGridBeats > 0f ? Mathf.Min(b.ScratchGridBeats, gridBeats) : gridBeats;
+            b.ScratchWindowMs = Mathf.Max(b.ScratchWindowMs, windowMs);
+        }
+    }
+
+    [Serializable]
     public sealed class MaxHPBoostEffect : RelicEffectDef
     {
         [Tooltip("Permanent max HP added when the relic is picked up.")]

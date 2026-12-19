@@ -82,6 +82,12 @@ namespace RhythmRogue.Battle
             FireJudgment(new JudgmentResult(Judgment.Miss, 0f, 0f, lane, false, note));
         }
 
+        /// <summary>Judges <paramref name="note"/> as a Miss right now, e.g. a hold broken by an off-beat Scratch.</summary>
+        public void ForceMiss(NoteView note, int lane)
+        {
+            FireJudgment(new JudgmentResult(Judgment.Miss, 0f, 0f, lane, false, note));
+        }
+
         public void AutoMiss(NoteView note)
         {
             FireJudgment(new JudgmentResult(Judgment.Miss, 0f, 0f, note.Data.Lane, true, note));

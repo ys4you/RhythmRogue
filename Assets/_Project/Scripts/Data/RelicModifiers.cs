@@ -36,6 +36,16 @@ namespace RhythmRogue.Data
 
         /// <summary>Shield charges per battle that absorb Miss damage (non-final halve, final blocks). Additive.</summary>
         public readonly int MissShieldCharges;
+        /// <summary>Base damage per on-beat scratch during a hold (Scratch relic). 0 = no scratching. Additive.</summary>
+        public readonly int ScratchDamage;
+        /// <summary>Beat grid scratches must land on, in beats. Smallest wins.</summary>
+        public readonly float ScratchGridBeats;
+        /// <summary>Timing window around the grid for an on-beat scratch (ms). Largest wins.</summary>
+        public readonly float ScratchWindowMs;
+        /// <summary>Extra damage per scratch in a row during one hold. Additive.</summary>
+        public readonly int ScratchStreakBonus;
+        /// <summary>Scratches in a row after which the streak stops growing. Largest wins.</summary>
+        public readonly int ScratchMaxStreak;
 
         /// <summary>Whether any relics are active at all.</summary>
         public bool HasAnyEffect =>
@@ -46,7 +56,8 @@ namespace RhythmRogue.Data
             HealOnMilestoneHP != 0 ||
             MissDamageReduction != 0 ||
             CurrencyMultiplier != 1f ||
-            MissShieldCharges != 0;
+            MissShieldCharges != 0 ||
+            ScratchDamage != 0;
 
         public RelicModifiers(
             float bonusPerfectWindowMs,
@@ -56,7 +67,12 @@ namespace RhythmRogue.Data
             int healOnMilestoneHP,
             int missDamageReduction,
             float currencyMultiplier,
-            int missShieldCharges)
+            int missShieldCharges,
+            int scratchDamage = 0,
+            float scratchGridBeats = 0f,
+            float scratchWindowMs = 0f,
+            int scratchStreakBonus = 0,
+            int scratchMaxStreak = 0)
         {
             BonusPerfectWindowMs = bonusPerfectWindowMs;
             BonusPerfectDamage = bonusPerfectDamage;
@@ -66,6 +82,11 @@ namespace RhythmRogue.Data
             MissDamageReduction = missDamageReduction;
             CurrencyMultiplier = currencyMultiplier;
             MissShieldCharges = missShieldCharges;
+            ScratchDamage = scratchDamage;
+            ScratchGridBeats = scratchGridBeats;
+            ScratchWindowMs = scratchWindowMs;
+            ScratchStreakBonus = scratchStreakBonus;
+            ScratchMaxStreak = scratchMaxStreak;
         }
 
         /// <summary>No bonuses. Used when no relics are active.</summary>
@@ -83,7 +104,8 @@ namespace RhythmRogue.Data
                    (HealOnMilestoneHP != 0 ? $"MileHP+{HealOnMilestoneHP} " : "") +
                    (MissDamageReduction != 0 ? $"MissRed-{MissDamageReduction} " : "") +
                    (CurrencyMultiplier != 1f ? $"Curr×{CurrencyMultiplier:F2} " : "") +
-                   (MissShieldCharges != 0 ? $"Shield×{MissShieldCharges}" : "") +
+                   (MissShieldCharges != 0 ? $"Shield×{MissShieldCharges} " : "") +
+                   (ScratchDamage != 0 ? $"Scratch{ScratchDamage}" : "") +
                    "]";
         }
     }

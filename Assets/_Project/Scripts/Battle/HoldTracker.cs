@@ -136,6 +136,20 @@ namespace RhythmRogue.Battle
             }
         }
 
+        /// <summary>
+        /// Ends the hold on <paramref name="lane"/> as failed, e.g. an off-beat Scratch. The note is
+        /// marked done so the highway recycles it at once (it vanishes). The caller judges the Miss.
+        /// Returns the failed note, or null if the lane had no active hold.
+        /// </summary>
+        public NoteView FailHold(int lane)
+        {
+            if (!HasActiveHold(lane)) return null;
+            NoteView note = _activeHolds[lane].Note;
+            ReleaseHold(lane, false);
+            note.IsHit = true;
+            return note;
+        }
+
         public bool HasActiveHold(int lane) => lane >= 0 && lane < InputHandler.LaneCount && _activeHolds[lane] is { IsActive: true };
         public HoldState GetActiveHold(int lane) => lane >= 0 && lane < InputHandler.LaneCount ? _activeHolds[lane] : null;
 

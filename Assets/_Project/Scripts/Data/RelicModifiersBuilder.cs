@@ -19,6 +19,11 @@ namespace RhythmRogue.Data
         public int MissDamageReduction;
         public float CurrencyMultiplier = 1f;
         public int MissShieldCharges;
+        public int ScratchDamage;
+        public float ScratchGridBeats;
+        public float ScratchWindowMs;
+        public int ScratchStreakBonus;
+        public int ScratchMaxStreak;
 
         public RelicModifiers Build() => new RelicModifiers(
             BonusPerfectWindowMs,
@@ -28,6 +33,11 @@ namespace RhythmRogue.Data
             HealOnMilestoneHP,
             MissDamageReduction,
             CurrencyMultiplier,
-            MissShieldCharges);
+            MissShieldCharges,
+            ScratchDamage,
+            ScratchGridBeats,
+            ScratchWindowMs,
+            ScratchStreakBonus,
+            ScratchMaxStreak);
     }
 }

@@ -32,5 +32,9 @@ namespace RhythmRogue.Core.Audio
         Victory,
         Defeat,
         BossIntro,
+
+        // Relics (appended: the SfxLibrary stores these as numbers)
+        Scratch,
+        ScratchFail,
     }
 }

@@ -76,8 +76,8 @@ namespace RhythmRogue.Data
         public ShopTheme shopTheme;
 
         [Header("Relic icons")]
-        [Tooltip("Relic icons are drawn in the Sanctum's 8 colours. Each entry replaces one of them, darkest first: " +
-                 "#150c21, #332232, #5a2d2a, #703c67, #b15b35, #eaa44a, #f0ce6e, #fcf8f4. Empty = icons unchanged. " +
+        [Tooltip("Relic icons are drawn in 8 grey keys. Each entry fills one of them, black to white: " +
+                 "0, 36, 73, 109, 146, 182, 219, 255. Empty = the Sanctum colours. " +
                  "A relic found in this area keeps these colours for the rest of the run.")]
         public Color[] relicIconColors = new Color[0];
 

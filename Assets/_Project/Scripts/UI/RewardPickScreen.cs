@@ -24,6 +24,7 @@ namespace RhythmRogue.UI
         private RectTransform _canvasRT;
         private List<RelicData> _options;
         private readonly List<Button> _optionButtons = new();
+        private Button _skipButton;
         private Text _titleText;
         private bool _picked;
         private UIFocusSetter _focusSetter;
@@ -56,8 +57,20 @@ namespace RhythmRogue.UI
             _runState.AcquireRelic(chosen, PlayerHealthAcquireContext.Default);
             GameLog.Info($"[RewardPick] Picked: {chosen.relicName}");
             foreach (var btn in _optionButtons) btn.interactable = false;
+            if (_skipButton != null) _skipButton.interactable = false;
             _optionButtons[index].GetComponent<Image>().color = UIHelpers.WarmGold;
             StartCoroutine(TransitionAfterDelay(0.5f));
+        }
+
+        /// <summary>Leave without a relic, e.g. when every option has a downside the player doesn't want.</summary>
+        private void OnSkip()
+        {
+            if (_picked) return;
+            _picked = true;
+            GameLog.Info("[RewardPick] Skipped the relic.");
+            foreach (var btn in _optionButtons) btn.interactable = false;
+            _skipButton.interactable = false;
+            StartCoroutine(TransitionAfterDelay(0.2f));
         }
 
         private System.Collections.IEnumerator TransitionAfterDelay(float delay)
@@ -118,6 +131,7 @@ namespace RhythmRogue.UI
 
             for (int i = 0; i < _options.Count; i++)
                 CreateRelicCard(_options[i], i, startX + i * (cardW + gap), cardW, cardH);
+            CreateSkipButton();
 
             _focusSetter = gameObject.AddComponent<UIFocusSetter>();
             if (_optionButtons.Count > 0)
@@ -135,8 +149,32 @@ namespace RhythmRogue.UI
                     if (btn.GetComponent<UISelectableSounds>() == null)
                         btn.gameObject.AddComponent<UISelectableSounds>();
                 }
-                _focusSetter.SetDefault(_optionButtons[_optionButtons.Count > 2 ? 1 : 0].gameObject);
+                Button middle = _optionButtons[_optionButtons.Count > 2 ? 1 : 0];
+                foreach (var btn in _optionButtons) UINavigationHelper.AddLink(btn, down: _skipButton);
+                UINavigationHelper.AddLink(_skipButton, up: middle);
+                _focusSetter.SetDefault(middle.gameObject);
             }
+        }
+
+        /// <summary>
+        /// The Skip button under the cards, styled like the shop's Leave button. Cancel (Escape) is
+        /// deliberately not bound to it, so a stray key press can't throw a relic away.
+        /// </summary>
+        private void CreateSkipButton()
+        {
+            var skipGO = new GameObject("SkipBtn", typeof(RectTransform), typeof(Image), typeof(Button));
+            skipGO.transform.SetParent(_canvasRT, false);
+            var rt = skipGO.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
+            rt.pivot = new Vector2(0.5f, 0f);
+            rt.anchoredPosition = new Vector2(0, 60);
+            rt.sizeDelta = new Vector2(320, 70);
+            skipGO.GetComponent<Image>().color = UIHelpers.BgLight;
+            var t = MakeText(rt, "Text", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(320, 70), 28, TextAnchor.MiddleCenter, UIHelpers.OffWhite);
+            t.fontStyle = FontStyle.Bold; t.text = "Skip";
+            _skipButton = skipGO.GetComponent<Button>();
+            _skipButton.onClick.AddListener(OnSkip);
+            UISelectableStyle.Apply(_skipButton);
         }
 
         private void CreateRelicCard(RelicData relic, int index, float x, float cardW, float cardH)

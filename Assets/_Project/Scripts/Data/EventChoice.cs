@@ -4,8 +4,8 @@ using UnityEngine;
 namespace RhythmRogue.Data
 {
     /// <summary>
-    /// One concrete effect an event choice applies: change currency, change HP, or grant
-    /// a relic. Kept as plain data so events are authored entirely in the Inspector, with
+    /// One concrete effect an event choice applies: change currency, change HP, grant
+    /// a relic, or give Encore tokens. Kept as plain data so events are authored entirely in the Inspector, with
     /// no per-event code. EventOutcomeApplier turns this data into actual state changes.
     ///
     /// A choice can carry several of these (e.g. "lose 10 HP AND gain 50 currency"), so the
@@ -30,7 +30,9 @@ namespace RhythmRogue.Data
             /// <summary>Grant a random relic from the pool. Amount = how many (usually 1).</summary>
             GrantRandomRelic,
             /// <summary>Grant a specific relic (SpecificRelic field). Amount ignored.</summary>
-            GrantSpecificRelic
+            GrantSpecificRelic,
+            /// <summary>Give Encore tokens. Amount = how many (usually 1).</summary>
+            EncoreTokens
         }
 
         [Tooltip("What this effect does.")]

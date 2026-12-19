@@ -517,6 +517,17 @@ namespace RhythmRogue.Battle
             return new SeededRandom(1337);
         }
 
+        /// <summary>
+        /// The seeded stream for this fight's Encore token roll. Keyed by wins so far (unique per fight in a run) and
+        /// mixed with a constant so it never shares a stream with the reward picks.
+        /// </summary>
+        private ISeededRandom GetEncoreRng()
+        {
+            if (_runState?.RunSeed != null)
+                return _runState.RunSeed.GetRandom(RandomDomain.Rewards, _runState.BattlesWon ^ 0x454E43);
+            return new SeededRandom(System.Environment.TickCount);
+        }
+
         private void SetupFSM()
         {
             _fsm = new StateMachine<BattlePhase>();
@@ -762,7 +773,8 @@ namespace RhythmRogue.Battle
                 BeatsAward = beats,
                 BeatsGradeBonus = gradeBonus,
                 EarnedRelic = victory && GradeCalculator.EarnsRelic(grade.Tag, _isElite),
-                HealAward = victory ? GradeCalculator.CleanPlayHeal(grade.Tag, _playerHealth.CurrentHP, _playerHealth.MaxHP) : 0
+                HealAward = victory ? GradeCalculator.CleanPlayHeal(grade.Tag, _playerHealth.CurrentHP, _playerHealth.MaxHP) : 0,
+                EncoreAward = victory ? GradeCalculator.EncoreDrop(grade.Tag, GetEncoreRng()) : 0
             };
         }
 

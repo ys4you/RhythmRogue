@@ -1,4 +1,5 @@
 using UnityEngine;
+using RhythmRogue.Util.Random;
 
 namespace RhythmRogue.Data
 {
@@ -90,6 +91,17 @@ namespace RhythmRogue.Data
             if (config.healTag != ClearTag.None && tag < config.healTag) return 0;
             int heal = Mathf.Max(1, Mathf.RoundToInt(maxHP * config.healPercent));
             return Mathf.Clamp(heal, 0, Mathf.Max(0, maxHP - currentHP));
+        }
+
+        /// <summary>
+        /// Encore tokens a won fight with this clear tag drops: 1 when the tag reaches GradeConfig.encoreTag and the
+        /// roll hits GradeConfig.encoreChance, otherwise 0.
+        /// </summary>
+        public static int EncoreDrop(ClearTag tag, ISeededRandom rng, GradeConfig config = null)
+        {
+            config ??= GradeConfig.LoadDefault();
+            if (rng == null || (config.encoreTag != ClearTag.None && tag < config.encoreTag)) return 0;
+            return rng.Chance(config.encoreChance) ? 1 : 0;
         }
 
         /// <summary>The grade's share (0..1) of an encounter's performance bonus in Beats.</summary>

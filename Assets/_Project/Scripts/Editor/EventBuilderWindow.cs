@@ -278,6 +278,7 @@ namespace RhythmRogue.EditorTools
             EventEffect.EffectKind.HealthFlat => "HP. Negative hurts",
             EventEffect.EffectKind.HealthPercent => "% of max HP. Negative hurts",
             EventEffect.EffectKind.GrantRandomRelic => "How many random relics",
+            EventEffect.EffectKind.EncoreTokens => "How many Encore tokens",
             _ => "Pick the relic to grant"
         };
 
@@ -445,6 +446,9 @@ namespace RhythmRogue.EditorTools
                         parts.Add(n == 1 ? "a random relic" : $"{n} random relics"); break;
                     case EventEffect.EffectKind.GrantSpecificRelic:
                         parts.Add(e.SpecificRelic != null ? "Relic: " + e.SpecificRelic.relicName : "Relic: [pick one]"); break;
+                    case EventEffect.EffectKind.EncoreTokens:
+                        int t = Mathf.Max(1, e.Amount);
+                        parts.Add(t == 1 ? "an Encore token" : $"{t} Encore tokens"); break;
                 }
             }
             return string.Join(", ", parts);

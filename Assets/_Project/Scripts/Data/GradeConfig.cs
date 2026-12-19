@@ -29,12 +29,20 @@ namespace RhythmRogue.Data
         public ClearTag relicRewardTag = ClearTag.PerfectPitch;
         [Tooltip("When on, winning an elite fight always offers a relic pick, whatever the clear tag.")]
         public bool elitesAlwaysGiveRelic = true;
+        [Tooltip("When on, beating an area boss offers a relic pick before the area transition. The last area's boss ends the run without one.")]
+        public bool bossesAlwaysGiveRelic = true;
 
         [Header("Clean play heal")]
         [Tooltip("The clear tag a won fight needs to heal the player. None = every win heals.")]
         public ClearTag healTag = ClearTag.CleanTake;
         [Tooltip("Share of max HP healed after a win with that tag or better.")]
         [Range(0f, 1f)] public float healPercent = 0.1f;
+
+        [Header("Encore tokens")]
+        [Tooltip("The clear tag a won fight needs for a chance at an Encore token. None = every win can drop one.")]
+        public ClearTag encoreTag = ClearTag.CleanTake;
+        [Tooltip("Chance that a won fight with that tag or better drops an Encore token.")]
+        [Range(0f, 1f)] public float encoreChance = 0.25f;
 
         [Header("Beats bonus (share of the encounter's performance bonus)")]
         [Range(0f, 1f)] public float sPlusBonus = 1f;

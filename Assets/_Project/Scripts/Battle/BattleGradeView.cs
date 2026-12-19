@@ -25,7 +25,7 @@ namespace RhythmRogue.Battle
         private Text _overlayValues;
 
         private RectTransform _resultRoot;
-        private Text _gradeText, _tagText, _accuracyText, _countsText, _timingText, _beatsText, _bonusText, _healText, _promptText;
+        private Text _gradeText, _tagText, _accuracyText, _countsText, _timingText, _beatsText, _bonusText, _healText, _encoreText, _promptText;
         private float _resultTime = -1f;
         private bool _resultShown;
         private int _beatsTarget;
@@ -99,6 +99,10 @@ namespace RhythmRogue.Battle
 
             _healText.gameObject.SetActive(victory && stats.HealAward > 0);
             _healText.text = $"{GradeCalculator.Label(stats.Tag)} heal +{stats.HealAward} HP";
+
+            _encoreText.gameObject.SetActive(victory && stats.EncoreAward > 0);
+            _encoreText.text = stats.EncoreAward == 1 ? "+1 Encore token" : $"+{stats.EncoreAward} Encore tokens";
+            _encoreText.rectTransform.anchoredPosition = new Vector2(0f, _healText.gameObject.activeSelf ? -305f : -270f);
 
             _resultRoot.gameObject.SetActive(true);
         }
@@ -192,6 +196,8 @@ namespace RhythmRogue.Battle
             _bonusText = CenterText("GradeBonus", -232f, 22, UIHelpers.AmberOrange);
             _healText = CenterText("Heal", -270f, 24, UIHelpers.OffWhite);
             _healText.gameObject.SetActive(false);
+            _encoreText = CenterText("Encore", -305f, 24, UIHelpers.WarmGold);
+            _encoreText.gameObject.SetActive(false);
             _promptText = CenterText("Prompt", -345f, 24, UIHelpers.OffWhite);
             _promptText.text = "Press any key";
             _promptText.gameObject.SetActive(false);

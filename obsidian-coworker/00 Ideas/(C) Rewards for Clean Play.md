@@ -6,7 +6,8 @@
 
 - Every win pays Beats, with a bonus by grade (S+ to D).
 - A relic pick after a fight only comes with a **Perfect Pitch** (every note Perfect). The bar is `relicRewardTag` in `Resources/Configs/DefaultGrade`.
-- A **Clean Take** (no misses) or better heals 10% of max HP (built December 19). Next step agreed in chat: Encore tokens (25% drop chance on a Clean Take, also sold in the shop and given by events, spent to reroll a reward pick or the shop).
+- A **Clean Take** (no misses) or better heals 10% of max HP (built December 19).
+- **Encore tokens** (built December 19): 25% drop chance on a Clean Take or better, events can give them, spent to reroll the relic pick. Still to do: sell them in the shop and let them reroll the shop stock.
 
 ## Ideas to place somewhere
 
@@ -16,7 +17,7 @@
 - Fits the December 14 idea that rest sites could offer heal *or* upgrade a relic ([[00 Ideas/(C) Brainstorm 2026-12-14 - Mayor, Story and Relics]]).
 - Cost: every relic needs an upgraded version, and that grows with every new relic.
 
-**Encore token**
+**Encore token** (relic pick reroll built December 19, see [[03 Done/(C) Shipped Systems]])
 - A token that rerolls a reward pick or the shop stock, or adds a 4th option to the next pick. Better choices without handing out more relics.
 - Yesse: a nice **shop item**, also something an **event** can give, or a **chance to drop on a Clean Take**.
 

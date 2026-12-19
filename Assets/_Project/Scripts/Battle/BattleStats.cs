@@ -61,5 +61,8 @@ namespace RhythmRogue.Battle
 
         /// <summary>HP healed for clean play (by default a Clean Take or better), applied when the battle is left.</summary>
         public int HealAward;
+
+        /// <summary>Encore tokens dropped for clean play (by default a 25% chance on a Clean Take or better).</summary>
+        public int EncoreAward;
     }
 }

@@ -105,7 +105,8 @@ Built on December 8 and played by Yesse the same day: "correct-ish, not 100% yet
 - **Map hand-off.** `SpiralMapCamera.HoldWholeMap` keeps the map camera on the whole map until the transition ends; then it steps in to the player, as on a new run.
 - **Palettes** come from each area's MapTheme, in slot order from dark to light, with slot 0 as the background. The dim step is worked out from the palette (nearest darker colour).
 - **No title card** in Unity: the swap bar is only the lanes changing colour, one per beat.
-- **Not in yet:** the area choice, a skip on repeat runs, a boss relic reward (the boss currency is the only reward), a proper music handover (the map music fades in when the map comes in on the swap bar), and the first-node overlap at the map entrance (below).
+- **Boss relic** (December 19): an area boss win opens the relic screen on top of the battle (`RewardPickScreen.ShowOverlay`, RewardScene loaded additively). After the pick or skip it unloads, the battle clears and the transition starts from the battle picture as before, so its colours stay right. `bossesAlwaysGiveRelic` in `DefaultGrade`.
+- **Not in yet:** the area choice, a skip on repeat runs, a proper music handover (the map music fades in when the map comes in on the swap bar), and the first-node overlap at the map entrance (below).
 
 ## Found while building the demo
 

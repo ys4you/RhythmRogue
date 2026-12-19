@@ -61,6 +61,10 @@ namespace RhythmRogue.Data
                     case EventEffect.EffectKind.GrantSpecificRelic:
                         ApplySpecificRelic(effect.SpecificRelic, runState, parts);
                         break;
+
+                    case EventEffect.EffectKind.EncoreTokens:
+                        ApplyEncoreTokens(Mathf_Max1(effect.Amount), runState, parts);
+                        break;
                 }
             }
 
@@ -156,6 +160,13 @@ namespace RhythmRogue.Data
 
             parts.Add($"Relic: {relic.relicName}");
             GameLog.Info($"[EventOutcomeApplier] Granted relic {relic.relicName}.");
+        }
+
+        /// <summary>Give Encore tokens and report them, e.g. "+1 Encore token".</summary>
+        private static void ApplyEncoreTokens(int count, RunState runState, List<string> parts)
+        {
+            runState.AddEncoreTokens(count);
+            parts.Add(count == 1 ? "+1 Encore token" : $"+{count} Encore tokens");
         }
 
         private static int Mathf_Max1(int v) => v < 1 ? 1 : v;

@@ -4,6 +4,7 @@ using RhythmRogue.Core;
 using RhythmRogue.Core.Audio;
 using RhythmRogue.Data;
 using RhythmRogue.Map;
+using RhythmRogue.UI;
 using RhythmRogue.Util;
 
 namespace RhythmRogue.Battle
@@ -73,12 +74,17 @@ namespace RhythmRogue.Battle
 
                 AwardCurrency();
                 AwardHeal();
+                AwardEncore();
 
                 _runState.CompleteSelectedNode();
 
                 // A boss with a next area moves the run on; the last area's boss ends it.
                 Area next = wasBoss && _runState.CurrentArea != null ? _runState.CurrentArea.NextArea : null;
-                if (next != null) MoveOnToNextArea(next);
+                if (next != null)
+                {
+                    if (GradeConfig.LoadDefault().bossesAlwaysGiveRelic) StartCoroutine(BossRelicThenMoveOn(next));
+                    else MoveOnToNextArea(next);
+                }
                 else if (wasBoss)
                 {
                     _runState.EndRun(true);
@@ -113,6 +119,13 @@ namespace RhythmRogue.Battle
             if (stats != null && stats.HealAward > 0 && ph != null) ph.Heal(stats.HealAward);
         }
 
+        /// <summary>Give the Encore token BattleManager rolled for the result panel, if any.</summary>
+        private void AwardEncore()
+        {
+            BattleStats stats = BattleManager.LastBattleStats;
+            if (stats != null && stats.EncoreAward > 0) _runState.AddEncoreTokens(stats.EncoreAward);
+        }
+
         /// <summary>
         /// Moves the run on to the next area after its boss: heals the player to full (a breather after
         /// the hardest fight of the area) and points the run at the new area. Then the battle screen
@@ -126,6 +139,13 @@ namespace RhythmRogue.Battle
             if (ph != null) ph.Heal(ph.MaxHP);
             _runState.EnterNextArea(next);
             StartCoroutine(HandOffToTransition(from, next));
+        }
+
+        /// <summary>Offers the boss relic pick on top of the battle, then moves on to the next area once it closes.</summary>
+        private IEnumerator BossRelicThenMoveOn(Area next)
+        {
+            yield return RewardPickScreen.ShowOverlay();
+            MoveOnToNextArea(next);
         }
 
         /// <summary>Clears the battle screen, then starts the area transition.</summary>

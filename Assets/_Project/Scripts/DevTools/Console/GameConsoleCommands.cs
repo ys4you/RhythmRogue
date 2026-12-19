@@ -49,7 +49,7 @@ namespace RhythmRogue.DevTools.Console
             if (rs != null)
             {
                 sb.Append($"seed {(string.IsNullOrEmpty(rs.Seed) ? "-" : rs.Seed)}  run {(rs.IsRunActive ? "active" : "idle")}\n");
-                sb.Append($"beats {rs.Currency}  relics {rs.ActiveRelics.Count}  battlesWon {rs.BattlesWon}");
+                sb.Append($"beats {rs.Currency}  encore {rs.EncoreTokens}  relics {rs.ActiveRelics.Count}  battlesWon {rs.BattlesWon}");
             }
             else sb.Append("no RunState loaded");
 
@@ -82,6 +82,30 @@ namespace RhythmRogue.DevTools.Console
             if (n >= 0) { rs.AddCurrency(n); return $"+{n} beats (total {rs.Currency})."; }
             bool ok = rs.TrySpendCurrency(-n);
             return ok ? $"{n} beats (total {rs.Currency})." : $"cannot spend {-n}, only {rs.Currency} available.";
+        }
+    }
+
+    /// <summary>Gives Encore tokens (negative takes them away). With no amount it prints the count.</summary>
+    public sealed class EncoreCommand : GameConsoleCommand
+    {
+        public EncoreCommand(DevConsoleContext ctx) : base(ctx) { }
+        public override string Name => "encore";
+        public override string Help => "add Encore tokens (negative removes); no amount prints the count";
+        public override IReadOnlyList<ConsoleOption> Options => new[]
+        {
+            ConsoleOption.Value('n', "amount", "tokens to add (negative removes)"),
+        };
+
+        protected override string Run(ConsoleArgs a)
+        {
+            var rs = Ctx.RunState;
+            if (rs == null) return "no RunState loaded.";
+            if (TryAmount(a, out int n))
+            {
+                if (n >= 0) rs.AddEncoreTokens(n);
+                else for (int i = 0; i < -n && rs.TrySpendEncoreToken(); i++) { }
+            }
+            return $"{rs.EncoreTokens} Encore token(s).";
         }
     }
 
@@ -537,6 +561,7 @@ namespace RhythmRogue.DevTools.Console
         {
             console.Register(new StateCommand(ctx));
             console.Register(new GiveCommand(ctx));
+            console.Register(new EncoreCommand(ctx));
             console.Register(new HealCommand(ctx));
             console.Register(new HurtCommand(ctx));
             console.Register(new WinCommand(ctx));

@@ -78,6 +78,12 @@ namespace RhythmRogue.Core
         /// <summary>Fired whenever Currency changes (delta can be negative on spend). For HUD updates.</summary>
         public event System.Action<int, int> OnCurrencyChanged; // (newTotal, delta)
 
+        /// <summary>Encore tokens held this run, spent to reroll a relic pick. Reset each run.</summary>
+        [System.NonSerialized] public int EncoreTokens;
+
+        /// <summary>Fired whenever EncoreTokens changes: (newTotal, delta).</summary>
+        public event System.Action<int, int> OnEncoreTokensChanged;
+
         /// <summary>
         /// Resolved economy config (Inspector reference if set, else Resources fallback).
         /// Exposed so battle/reward/shop systems share one source of economy truth.
@@ -108,6 +114,7 @@ namespace RhythmRogue.Core
             AreaIndex = 0;
             EnteringNextArea = false;
             Currency = Economy != null ? Economy.StartingCurrency : 0;
+            EncoreTokens = 0;
 
             GameLog.Info($"[RunState] New run started. Seed: {Seed} Currency: {Currency}");
         }
@@ -214,6 +221,25 @@ namespace RhythmRogue.Core
             Currency -= amount;
             OnCurrencyChanged?.Invoke(Currency, -amount);
             GameLog.Info($"[RunState] -{amount} currency (total {Currency}).");
+            return true;
+        }
+
+        /// <summary>Add Encore tokens (a Clean Take drop, an event). Amounts of 0 or less are ignored.</summary>
+        public void AddEncoreTokens(int amount)
+        {
+            if (amount <= 0) return;
+            EncoreTokens += amount;
+            OnEncoreTokensChanged?.Invoke(EncoreTokens, amount);
+            GameLog.Info($"[RunState] +{amount} Encore token(s) (total {EncoreTokens}).");
+        }
+
+        /// <summary>Spend one Encore token. Returns false and changes nothing when the player has none.</summary>
+        public bool TrySpendEncoreToken()
+        {
+            if (EncoreTokens <= 0) return false;
+            EncoreTokens--;
+            OnEncoreTokensChanged?.Invoke(EncoreTokens, -1);
+            GameLog.Info($"[RunState] -1 Encore token (total {EncoreTokens}).");
             return true;
         }
     }

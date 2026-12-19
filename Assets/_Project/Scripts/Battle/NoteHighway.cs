@@ -219,6 +219,19 @@ namespace RhythmRogue.Battle
             return count;
         }
 
+        /// <inheritdoc/>
+        public override bool HasNotesBetween(float fromBeat, float toBeat)
+        {
+            int total = QueuedNoteCount;
+            for (int i = 0; i < total; i++)
+            {
+                NoteData note = NoteAt(i);
+                if (note.BeatPosition > toBeat) break;
+                if (note.EndBeatPosition >= fromBeat) return true;
+            }
+            return false;
+        }
+
         private int QueuedNoteCount => _useAssembledNotes ? (_assembledNotes?.Count ?? 0) : (_chart?.NoteCount ?? 0);
         private NoteData NoteAt(int index) => _useAssembledNotes ? _assembledNotes[index] : _chart.Notes[index];
 

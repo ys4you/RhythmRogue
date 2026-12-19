@@ -75,6 +75,10 @@ namespace RhythmRogue.Battle
         [Tooltip("Used when the run's area has no battle background, e.g. when BattleScene is played directly.")]
         [SerializeField] private BattleBackgroundTheme _defaultBackground;
 
+        [Header("Camera")]
+        [Tooltip("Zooms toward whoever is singing. Optional: without it the view stays still.")]
+        [SerializeField] private BattleCamera _battleCamera;
+
         [Header("UI")]
         [SerializeField] private BattleUI _battleUI;
         [SerializeField] private PauseMenu _pauseMenu;
@@ -246,7 +250,10 @@ namespace RhythmRogue.Battle
             }
 
             SpawnPlayerCharacter();
-            SpawnBackground();
+            BattleBackground background = SpawnBackground();
+            if (_battleCamera != null)
+                _battleCamera.Setup(_conductor, _enemyHighway, _highway, background != null ? background.transform : null,
+                                    _enemyRenderer, _playerCharacter);
 
             if (_chart.IsLegacy)
             {
@@ -455,7 +462,7 @@ namespace RhythmRogue.Battle
         }
 
         /// <summary>Draws the area's battle background, or the default one when the area has none.</summary>
-        private void SpawnBackground() => BattleBackground.Create(CurrentBackground(), _conductor);
+        private BattleBackground SpawnBackground() => BattleBackground.Create(CurrentBackground(), _conductor);
 
         /// <summary>
         /// Stands the enemy on the background's enemy spot, if it has one. Uses the sprite's pivot so the

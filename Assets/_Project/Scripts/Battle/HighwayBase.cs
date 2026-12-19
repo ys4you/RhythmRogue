@@ -101,6 +101,9 @@ namespace RhythmRogue.Battle
         public float ReceptorY => _receptorY;
         public IReadOnlyList<SpriteRenderer> Receptors => _receptors;
 
+        /// <summary>True when a note, or a hold still sounding, falls between the two beats (both included).</summary>
+        public abstract bool HasNotesBetween(float fromBeat, float toBeat);
+
         protected static readonly Quaternion[] LaneRotations =
         {
             Quaternion.Euler(0f, 0f, 90f),

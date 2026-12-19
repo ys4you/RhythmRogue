@@ -92,6 +92,19 @@ namespace RhythmRogue.Battle
             return added;
         }
 
+        /// <inheritdoc/>
+        public override bool HasNotesBetween(float fromBeat, float toBeat)
+        {
+            if (_notes == null) return false;
+            for (int i = 0; i < _notes.Count; i++)
+            {
+                StampedNote note = _notes[i];
+                if (note.Beat > toBeat) break;
+                if (note.Beat + note.HoldBeats >= fromBeat) return true;
+            }
+            return false;
+        }
+
         public void Clear()
         {
             for (int i = _activeNotes.Count - 1; i >= 0; i--) ReturnNoteView(_activeNotes[i].View);

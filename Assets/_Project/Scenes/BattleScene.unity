@@ -167,6 +167,7 @@ MonoBehaviour:
   _comboSystem: {fileID: 1147190660}
   _damagePipeline: {fileID: 435255123}
   _enemyHealth: {fileID: 1009257967}
+  _accuracyTracker: {fileID: 0}
   _fallbackEnemyData: {fileID: 0}
   _guardUpSprite: {fileID: 8714566961431623855, guid: d63bf96fe3683e144950f18878f82eb0, type: 3}
   _guardDownSprite: {fileID: 7859793734720806855, guid: d63bf96fe3683e144950f18878f82eb0, type: 3}
@@ -615,6 +616,7 @@ MonoBehaviour:
   _accuracyTracker: {fileID: 404327230}
   _comboSystem: {fileID: 1147190660}
   _damagePipeline: {fileID: 435255123}
+  _handoffSeconds: 0.6
 --- !u!1 &994168256
 GameObject:
   m_ObjectHideFlags: 0
@@ -988,6 +990,7 @@ MonoBehaviour:
   _highway: {fileID: 312867617}
   _enemyHighway: {fileID: 1671159282}
   _eliteConfig: {fileID: 11400000, guid: 22d906f96afec7f44a067d5acd75a092, type: 2}
+  _hpConfig: {fileID: 0}
   _relicEffectHandler: {fileID: 1188628590}
   _introDelay: 0
   _endDelay: 2
@@ -1002,6 +1005,7 @@ MonoBehaviour:
   _playerVisual: {fileID: 11400000, guid: 283efaf1db773bd418355b608e7ca8d2, type: 2}
   _playerAnchor: {fileID: 0}
   _defaultBackground: {fileID: 11400000, guid: c7fc61ed38d1a64febf57bc6e946af1b, type: 2}
+  _battleCamera: {fileID: 1388528666}
   _battleUI: {fileID: 145289034}
   _pauseMenu: {fileID: 1869796271}
 --- !u!114 &1177386017
@@ -1159,6 +1163,54 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1848496892}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1388528664
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1388528665}
+  - component: {fileID: 1388528666}
+  m_Layer: 0
+  m_Name: Battle_camera
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1388528665
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1388528664}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1524838608}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1388528666
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1388528664}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e017f7b71395fc077b80a07899c24dc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _focusZoom: 1.2
+  _leadBeats: 1
+  _quietBeats: 2
+  _moveBeats: 1
 --- !u!1 &1524838607
 GameObject:
   m_ObjectHideFlags: 0
@@ -1190,6 +1242,7 @@ Transform:
   m_Children:
   - {fileID: 519420032}
   - {fileID: 619394802}
+  - {fileID: 1388528665}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1599671246

@@ -87,8 +87,8 @@ namespace RhythmRogue.UI
 
         // Display controls
         private Dropdown _resolutionDropdown;
-        private Button _fullscreenPrevBtn, _fullscreenNextBtn, _vsyncToggleBtn, _crtToggleBtn, _statsOverlayToggleBtn;
-        private Text _fullscreenValueText, _vsyncValueText, _crtValueText, _statsOverlayValueText;
+        private Button _fullscreenPrevBtn, _fullscreenNextBtn, _vsyncToggleBtn, _crtToggleBtn, _statsOverlayToggleBtn, _cameraMoveToggleBtn;
+        private Text _fullscreenValueText, _vsyncValueText, _crtValueText, _statsOverlayValueText, _cameraMoveValueText;
         private List<Resolution> _availableResolutions;
         private int _currentResolutionIndex;
 
@@ -289,14 +289,15 @@ namespace RhythmRogue.UI
             UINavigationHelper.AddLink(_resolutionDropdown, up: _displayTabBtn);
             UINavigationHelper.AddLink(_fullscreenPrevBtn, right: _fullscreenNextBtn);
             UINavigationHelper.AddLink(_fullscreenNextBtn, left: _fullscreenPrevBtn);
-            UINavigationHelper.WireVerticalNoWrap(_resolutionDropdown, _fullscreenPrevBtn, _vsyncToggleBtn, _crtToggleBtn, _statsOverlayToggleBtn);
+            UINavigationHelper.WireVerticalNoWrap(_resolutionDropdown, _fullscreenPrevBtn, _vsyncToggleBtn, _crtToggleBtn, _statsOverlayToggleBtn, _cameraMoveToggleBtn);
             UINavigationHelper.AddLink(_fullscreenNextBtn, up: _resolutionDropdown, down: _vsyncToggleBtn);
-            UINavigationHelper.AddLink(_statsOverlayToggleBtn, down: _settingsCloseBtn);
-            UINavigationHelper.Wire(_settingsCloseBtn, up: _statsOverlayToggleBtn);
+            UINavigationHelper.AddLink(_cameraMoveToggleBtn, down: _settingsCloseBtn);
+            UINavigationHelper.Wire(_settingsCloseBtn, up: _cameraMoveToggleBtn);
             UISelectableStyle.Apply(_audioTabBtn); UISelectableStyle.Apply(_controlsTabBtn); UISelectableStyle.Apply(_displayTabBtn);
             UISelectableStyle.Apply(_resolutionDropdown);
             UISelectableStyle.Apply(_fullscreenPrevBtn); UISelectableStyle.Apply(_fullscreenNextBtn);
             UISelectableStyle.Apply(_vsyncToggleBtn); UISelectableStyle.Apply(_crtToggleBtn); UISelectableStyle.Apply(_statsOverlayToggleBtn);
+            UISelectableStyle.Apply(_cameraMoveToggleBtn);
             UISelectableStyle.Apply(_settingsCloseBtn);
             if (_focusSetter != null) _focusSetter.FocusOn(_displayTabBtn.gameObject);
         }
@@ -638,7 +639,8 @@ namespace RhythmRogue.UI
 
             BuildResolutionList();
 
-            float rowY = -235f, rowGap = 80f;
+            // Six rows, a bit tighter than the other tabs so the last one clears the Back button.
+            float rowY = -210f, rowGap = 70f;
 
             _resolutionDropdown = CreateDropdownRow(dpRT, "Resolution", rowY, BuildResolutionOptions(), _currentResolutionIndex,
                 onValueChanged: i => { _currentResolutionIndex = i; var r = _availableResolutions[i]; DisplaySettings.SetResolution(r.width, r.height); });
@@ -656,6 +658,10 @@ namespace RhythmRogue.UI
             // frame, so toggling it from the pause menu shows or hides it right away.
             _statsOverlayToggleBtn = CreateToggleRow(dpRT, "Stats Overlay", rowY - rowGap * 4, out _statsOverlayValueText,
                 onClick: () => { StatsOverlaySetting.Toggle(); RefreshDisplayValues(); });
+
+            // Battle camera zoom toward whoever is singing. Off keeps the full picture still.
+            _cameraMoveToggleBtn = CreateToggleRow(dpRT, "Camera Movement", rowY - rowGap * 5, out _cameraMoveValueText,
+                onClick: () => { CameraMovementSetting.Toggle(); RefreshDisplayValues(); });
 
             _displayPanel.SetActive(false);
         }
@@ -703,6 +709,7 @@ namespace RhythmRogue.UI
             if (_vsyncValueText != null) _vsyncValueText.text = DisplaySettings.VSync ? "On" : "Off";
             if (_crtValueText != null) _crtValueText.text = DisplaySettings.CRTEffect ? "On" : "Off";
             if (_statsOverlayValueText != null) _statsOverlayValueText.text = StatsOverlaySetting.Enabled ? "On" : "Off";
+            if (_cameraMoveValueText != null) _cameraMoveValueText.text = CameraMovementSetting.Enabled ? "On" : "Off";
         }
 
         // ============================================================

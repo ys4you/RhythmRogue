@@ -13,7 +13,7 @@ The map worked, but it looked flat: thin lines on a grey background, small icons
 - **Sanctum:** a ritual sigil painted on the stone floor. The boss is a burning altar in the center. Cleared nodes get a lit candle, and hooded cultists watch from the dark with glowing eyes.
 - **Village:** the spiral becomes a dirt road winding between houses and trees to the cobbled square. The boss is a bell tower in the center. Cleared nodes get a small waving flag. (Changed December 7: the boss landmark is the windmill on a hill. In the game, cleared village nodes get the same code-drawn candle as the Sanctum; the flag isn't built.)
 - **Layout: a spiral.** Steps sit along one track that winds inward to the boss, with 1 to 3 lanes per step.
-- **Camera:** follows the player and frames the next choices. A whole-map view (Z) shows everything.
+- **Camera:** follows the player and frames the next choices. A whole-map view (Z) shows everything. (Changed December 19: the player can pan and zoom freely to plan a route, see Camera controls below.)
 - **Node and path states:**
   - Visited: solid path, plus the area's marker (candle or flag)
   - Reachable: bright dashed path that marches, icon bobs on the beat
@@ -41,11 +41,25 @@ The map worked, but it looked flat: thin lines on a grey background, small icons
 
 - **Scripts** in `Scripts/Map/Spiral`: `SpiralLayout`, `SpiralMapView`, `SpiralNodeView`, `SpiralPathView`, `SpiralMapCamera`, `MapBeat`, `MapTheme` and `MapPixelArt`.
 - **RhythmRogue > Build Spiral Map** sets up MapScene: imports the Sanctum map art (772 x 456 px) and the altar sheet, creates `Data/MapThemes/SanctumMapTheme.asset` and wires the view and the camera.
-- **Camera:** follows the player in the Pixel Perfect Camera's whole-number zoom steps. Z (gamepad Y) shows the whole map, and a new run starts on the whole map before stepping in.
+- **Camera:** follows the player in the Pixel Perfect Camera's whole-number zoom steps. Z (gamepad Y) shows the whole map, and a new run starts on the whole map before stepping in. (Replaced December 19, see Camera controls below.)
 - **Beat:** `MapBeat` reads the audio clock; the tempo is the theme's `bpm` (100 for now, set by ear).
 - **Existing code:** `MapScreen` has a `Spiral View` slot (empty brings back the old map), `MapUI` has a world-space mode that only draws the HUD and the info panel, and `MapGenerator` layers now have at most 3 nodes, so a seed gives a different map than before.
 - **Player:** uses the same `PlayerVisual` as battle (`7fc03d9`), so it shows the placeholder until the player has art.
 - **Placeholders:** pads, candles, candle light, brackets and the arrow are drawn in code from the theme's 8 colors.
+
+## Camera controls (December 19)
+
+Yesse: the camera was too locked. The player couldn't zoom or look around, it stuck to the player, and the zoom stepped roughly. Players need to move around the map to plan their route (Sam from the player panel said the same on December 1).
+
+- **Pan:** drag with the left mouse button, WASD, or the right stick. A press only becomes a drag after 8 screen pixels, so clicking a node still works; nodes are now picked on release.
+- **Zoom:** scroll wheel (toward the cursor), Q / E, - / =, or LB / RB. Whole map (2x at 1080p) up to 6x.
+- **Back to the player:** selecting a node (mouse, arrows or d-pad) or hopping always brings the camera back to following the player and their choices (Yesse's call, same day). Z (gamepad Y) does it too; Z again toggles the whole map.
+- **Arrows and the d-pad pick nodes; WASD no longer does** (it pans now).
+- **Follow stays the default:** the camera follows until the player pans or zooms, and every map visit starts following again. A new run still shows the whole map for a second first.
+- **Smooth, but crisp at rest:** zoom always lands on a whole number of screen pixels per map pixel and glides between steps (0.2 s, ease-out). The camera now sets its own size and turns off the Pixel Perfect Camera in MapScene, so panning moves smoothly instead of in whole map pixels. Checked at 4x: every art pixel is an even 4x4 block.
+- **Area transition unchanged:** the whole-map view is still 960 x 540 at 1080p, so the Note hits picture lines up.
+- **Code:** `SpiralMapCamera` (rewritten), `SpiralMapView` (click on release, `OnNodeSelected` event and `IsHopping`, arrows only).
+- **Open:** play it with a real mouse and gamepad; keyboard pan speed (1 screen per second) and the 6x limit were picked without playing.
 
 ## Node icons (December 2)
 

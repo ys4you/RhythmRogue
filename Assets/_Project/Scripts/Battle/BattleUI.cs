@@ -1,6 +1,7 @@
 using System.Collections;
 using RhythmRogue.Core.Audio;
 using RhythmRogue.UI;
+using RhythmRogue.Util;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -29,6 +30,16 @@ namespace RhythmRogue.Battle
                  "Broken (Down) at zero. If empty, the in-between state falls back to the broken frame.")]
         [SerializeField] private Sprite _guardCrackedSprite;
 
+        [Header("Combo")]
+        [Tooltip("Group of the combo display in the scene (on the player's highway). Keep it stretched over its " +
+                 "world-space canvas and move or scale the canvas to place it. In play mode the group moves onto the " +
+                 "HUD canvas at the same spot and size, so it draws at full resolution.")]
+        [SerializeField] private RectTransform _comboRect;
+        [Tooltip("Combo count text inside the combo display.")]
+        [SerializeField] private Text _comboText;
+        [Tooltip("Multiplier text inside the combo display.")]
+        [SerializeField] private Text _multiplierText;
+
         private Canvas _canvas;
         // HP bars use direct RectTransform width scaling rather than Image.Type.Filled,
         // because Filled mode has rendering edge cases when no sprite is assigned to the
@@ -43,8 +54,6 @@ namespace RhythmRogue.Battle
         private float _enemyHPBarWidth;
         private Text _enemyNameText, _bossLabel;
         private Text _enemyHPText;
-        private Text _comboText, _multiplierText;
-        private RectTransform _comboRect;
         private Text _guardText;
         private Image _guardBadgeBG;
         private Image _guardImage;
@@ -61,6 +70,8 @@ namespace RhythmRogue.Battle
         private float _playerHPTarget = 1f, _playerHPDisplay = 1f;
         private float _enemyHPTarget = 1f, _enemyHPDisplay = 1f;
         private float _comboPopScale = 1f, _playerFlash, _enemyFlash;
+        private Vector3 _comboBaseScale = Vector3.one;
+        private RectTransform _comboAnchor;
         private PlayerHealth _playerHealth;
         private BattleGradeView _gradeView;
 
@@ -69,6 +80,7 @@ namespace RhythmRogue.Battle
             _playerHealth = PlayerHealth.Instance;
             if (_accuracyTracker == null) _accuracyTracker = FindFirstObjectByType<AccuracyTracker>();
             CreateUI();
+            SetupCombo();
         }
 
         private void OnDestroy() => _gradeView?.Dispose();
@@ -166,7 +178,8 @@ namespace RhythmRogue.Battle
 
             if (_playerFlash > 0f) { _playerFlash -= Time.deltaTime * 4f; _playerHPFill.color = Color.Lerp(_playerHPFill.color, UIHelpers.OffWhite, _playerFlash); }
             if (_enemyFlash > 0f) { _enemyFlash -= Time.deltaTime * 4f; _enemyHPFill.color = Color.Lerp(_enemyHPFill.color, UIHelpers.OffWhite, _enemyFlash); }
-            if (_comboPopScale > 1f) { _comboPopScale = Mathf.Lerp(_comboPopScale, 1f, Time.deltaTime * 10f); _comboRect.localScale = Vector3.one * _comboPopScale; }
+            if (_comboPopScale > 1f) _comboPopScale = Mathf.Lerp(_comboPopScale, 1f, Time.deltaTime * 10f);
+            FollowComboAnchor();
             if (_guardPopScale > 1f) { _guardPopScale = Mathf.Lerp(_guardPopScale, 1f, Time.deltaTime * 10f); if (_guardRect != null) _guardRect.localScale = Vector3.one * _guardPopScale; }
 
             if (_displayScore < _currentScore)
@@ -197,11 +210,11 @@ namespace RhythmRogue.Battle
         private void OnEnemyDamaged(int amount, int current) => _enemyFlash = 1f;
         private void OnEnemyHPChanged(int current, int max) => UpdateEnemyHP();
         private void OnComboChanged(int combo, float mult) => SetCombo(combo, mult);
-        private void OnComboReset(int lost) { SetCombo(0, 1f); _comboText.color = UIHelpers.RustOrange; }
+        private void OnComboReset(int lost) { SetCombo(0, 1f); if (_comboText != null) _comboText.color = UIHelpers.RustOrange; }
         private void OnComboMilestone(int milestone)
         {
             _comboPopScale = 1.5f;
-            _comboText.color = UIHelpers.WarmGold;
+            if (_comboText != null) _comboText.color = UIHelpers.WarmGold;
             var mgr = AudioManager.Instance;
             if (mgr != null) mgr.Play(SfxId.ComboMilestone);
         }
@@ -317,8 +330,53 @@ namespace RhythmRogue.Battle
             _enemyHPTarget = _enemyHealth.HPPercent;
         }
 
+        /// <summary>
+        /// Move the scene's combo group from its world-space canvas onto the HUD canvas. The battle camera draws
+        /// the world at 384 x 216, which made the text blocky; the HUD canvas draws at full resolution.
+        /// The world canvas stays as the anchor that <see cref="FollowComboAnchor"/> follows.
+        /// </summary>
+        private void SetupCombo()
+        {
+            if (_comboRect == null || _comboText == null || _multiplierText == null)
+            {
+                GameLog.Warn("[BattleUI] No combo display assigned, so the combo count won't show.");
+                return;
+            }
+            _comboBaseScale = _comboRect.localScale;
+            _comboAnchor = _comboRect.parent as RectTransform;
+            if (_comboAnchor != null)
+            {
+                Vector2 size = _comboAnchor.rect.size;
+                _comboRect.SetParent(_canvas.transform, false);
+                _comboRect.anchorMin = _comboRect.anchorMax = _comboRect.pivot = new Vector2(0.5f, 0.5f);
+                _comboRect.sizeDelta = size;
+                _comboAnchor.gameObject.SetActive(false);
+            }
+            SetCombo(0, 1f);
+        }
+
+        /// <summary>Keep the combo group on its world anchor, at the size the anchor has on screen, plus the hit pop.</summary>
+        private void FollowComboAnchor()
+        {
+            if (_comboRect == null) return;
+            float scale = 1f;
+            Camera cam = Camera.main;
+            if (_comboAnchor != null && cam != null && cam.orthographic)
+            {
+                Vector2 screen = cam.WorldToScreenPoint(_comboAnchor.position);
+                RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)_canvas.transform, screen, null, out Vector2 local);
+                _comboRect.anchoredPosition = local;
+
+                // World units to screen pixels, then screen pixels to HUD canvas units.
+                float pixelsPerUnit = cam.pixelHeight / (2f * cam.orthographicSize);
+                scale = _comboAnchor.lossyScale.y * pixelsPerUnit / _canvas.scaleFactor;
+            }
+            _comboRect.localScale = _comboBaseScale * (scale * _comboPopScale);
+        }
+
         private void SetCombo(int combo, float mult)
         {
+            if (_comboText == null || _multiplierText == null) return;
             _comboText.text = combo > 0 ? combo.ToString() : "";
             _multiplierText.text = combo > 0 ? $"x{mult:F1}" : "";
             _comboText.color = UIHelpers.OffWhite;
@@ -333,7 +391,7 @@ namespace RhythmRogue.Battle
             _resultBG.gameObject.SetActive(true);
             _resultText.text = victory ? "VICTORY" : "DEFEATED";
             _resultText.color = victory ? UIHelpers.WarmGold : UIHelpers.RustOrange;
-            _comboRect.gameObject.SetActive(false); // sits at screen centre, right under the result text
+            if (_comboRect != null) _comboRect.gameObject.SetActive(false);
             _gradeView?.ShowResult(victory, stats);
             StartCoroutine(AnimateResult());
         }
@@ -445,21 +503,6 @@ namespace RhythmRogue.Battle
             _guardImage = guardIcon.GetComponent<Image>();
             _guardImage.preserveAspect = true;
             _guardImage.enabled = false;
-
-            // Combo (screen centre, in the gap between the two lane sets; below the milestone pop at +100)
-            var comboGroup = CreatePanel(canvasRT, "ComboGroup",
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0, -40), new Vector2(200, 120), new Color(0, 0, 0, 0));
-            _comboRect = comboGroup.GetComponent<RectTransform>();
-
-            _comboText = CreateText(_comboRect, "ComboNum", "",
-                new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1),
-                new Vector2(0, -5), new Vector2(200, 70), 48, TextAnchor.MiddleCenter, UIHelpers.OffWhite);
-            _comboText.fontStyle = FontStyle.Bold;
-
-            _multiplierText = CreateText(_comboRect, "MultText", "",
-                new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0),
-                new Vector2(0, 5), new Vector2(200, 50), 26, TextAnchor.MiddleCenter, UIHelpers.WarmGold);
 
             // Score (top-right, inset from CRT bezel)
             _scoreText = CreateText(canvasRT, "Score", "0",

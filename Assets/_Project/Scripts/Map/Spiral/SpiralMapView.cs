@@ -48,11 +48,17 @@ namespace RhythmRogue.Map
         /// <summary>Raised after the player has hopped to a confirmed node.</summary>
         public event Action<MapNode> OnNodeConfirmed;
 
+        /// <summary>Raised when the player selects a node, by mouse, keys or gamepad. The camera goes back to following the player.</summary>
+        public event Action<MapNode> OnNodeSelected;
+
         /// <summary>True once <see cref="Build"/> has run.</summary>
         public bool IsBuilt => _map != null;
 
         /// <summary>True when the run hasn't cleared a node yet, so the camera can show the whole map first.</summary>
         public bool IsNewRun { get; private set; }
+
+        /// <summary>True while the player hops to a confirmed node.</summary>
+        public bool IsHopping => _hopTarget != null;
 
         /// <summary>The pixel the player stands on.</summary>
         public Vector2Int PlayerPixel => _playerPixel;
@@ -75,6 +81,7 @@ namespace RhythmRogue.Map
         private int _arrowHeight;
         private SpiralNodeView _hovered, _selected, _hopTarget;
         private bool _inputLocked;
+        private SpiralMapCamera _mapCamera;
 
         // The node whose candle last lit up, so it only ignites once per clear, not on every visit.
         private static string s_seed;
@@ -342,10 +349,12 @@ namespace RhythmRogue.Map
             var mouse = Mouse.current;
             var cam = Camera.main;
             if (mouse == null || cam == null) return;
+            if (_mapCamera == null) _mapCamera = cam.GetComponent<SpiralMapCamera>();
 
+            bool dragging = _mapCamera != null && _mapCamera.IsDragging;
             bool overUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
             SpiralNodeView hit = null;
-            if (!overUI)
+            if (!overUI && !dragging)
             {
                 Vector2 screen = mouse.position.ReadValue();
                 Vector3 world = cam.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -cam.transform.position.z));
@@ -358,7 +367,9 @@ namespace RhythmRogue.Map
                 RefreshHighlights();
             }
 
-            if (hit != null && mouse.leftButton.wasPressedThisFrame)
+            // A click lands on release, so a press that turns into a map drag picks nothing.
+            bool clicked = _mapCamera != null ? _mapCamera.ClickedThisFrame : mouse.leftButton.wasPressedThisFrame;
+            if (hit != null && clicked)
             {
                 if (hit == _selected) _ui?.ConfirmSelected();
                 else Select(hit);
@@ -371,9 +382,9 @@ namespace RhythmRogue.Map
 #if ENABLE_INPUT_SYSTEM
             var kb = Keyboard.current;
             var pad = Gamepad.current;
-            bool next = (kb != null && (kb.rightArrowKey.wasPressedThisFrame || kb.downArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame))
+            bool next = (kb != null && (kb.rightArrowKey.wasPressedThisFrame || kb.downArrowKey.wasPressedThisFrame))
                      || (pad != null && (pad.dpad.right.wasPressedThisFrame || pad.dpad.down.wasPressedThisFrame));
-            bool prev = (kb != null && (kb.leftArrowKey.wasPressedThisFrame || kb.upArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame))
+            bool prev = (kb != null && (kb.leftArrowKey.wasPressedThisFrame || kb.upArrowKey.wasPressedThisFrame))
                      || (pad != null && (pad.dpad.left.wasPressedThisFrame || pad.dpad.up.wasPressedThisFrame));
             bool submit = (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame))
                        || (pad != null && pad.buttonSouth.wasPressedThisFrame);
@@ -429,6 +440,7 @@ namespace RhythmRogue.Map
             _selected = view;
             RefreshHighlights();
             _ui?.ShowNodeInfo(view.Node);
+            OnNodeSelected?.Invoke(view.Node);
         }
 
         private void HandlePanelClosed()

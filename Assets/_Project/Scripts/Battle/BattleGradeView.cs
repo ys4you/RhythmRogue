@@ -25,7 +25,7 @@ namespace RhythmRogue.Battle
         private Text _overlayValues;
 
         private RectTransform _resultRoot;
-        private Text _gradeText, _tagText, _accuracyText, _countsText, _timingText, _beatsText, _bonusText, _promptText;
+        private Text _gradeText, _tagText, _accuracyText, _countsText, _timingText, _beatsText, _bonusText, _healText, _relicText, _promptText;
         private float _resultTime = -1f;
         private bool _resultShown;
         private int _beatsTarget;
@@ -96,6 +96,14 @@ namespace RhythmRogue.Battle
             _beatsText.text = $"+0 {_currency}";
             _bonusText.gameObject.SetActive(_beatsTarget > 0 && stats.BeatsGradeBonus > 0);
             _bonusText.text = $"Grade {GradeCalculator.Label(stats.Grade)} bonus +{stats.BeatsGradeBonus}";
+
+            _healText.gameObject.SetActive(victory && stats.HealAward > 0);
+            _healText.text = $"{GradeCalculator.Label(stats.Tag)} heal +{stats.HealAward} HP";
+
+            // Boss wins move on to the next area or the summary, so the relic line only shows after other wins.
+            _relicText.gameObject.SetActive(victory && !stats.WasBoss);
+            _relicText.text = stats.EarnedRelic ? "A relic awaits" : $"Only a {GradeCalculator.Label(GradeConfig.LoadDefault().relicRewardTag)} earns a relic";
+            _relicText.color = stats.EarnedRelic ? UIHelpers.WarmGold : UIHelpers.AmberOrange;
 
             _resultRoot.gameObject.SetActive(true);
         }
@@ -186,8 +194,12 @@ namespace RhythmRogue.Battle
             _timingText = CenterText("Timing", -110f, 22, UIHelpers.AmberOrange);
             _beatsText = CenterText("Beats", -190f, 44, UIHelpers.WarmGold);
             _beatsText.fontStyle = FontStyle.Bold;
-            _bonusText = CenterText("GradeBonus", -237f, 22, UIHelpers.AmberOrange);
-            _promptText = CenterText("Prompt", -345f, 24, UIHelpers.OffWhite);
+            _bonusText = CenterText("GradeBonus", -232f, 22, UIHelpers.AmberOrange);
+            _healText = CenterText("Heal", -270f, 24, UIHelpers.OffWhite);
+            _healText.gameObject.SetActive(false);
+            _relicText = CenterText("Relic", -310f, 26, UIHelpers.AmberOrange);
+            _relicText.gameObject.SetActive(false);
+            _promptText = CenterText("Prompt", -365f, 24, UIHelpers.OffWhite);
             _promptText.text = "Press any key";
             _promptText.gameObject.SetActive(false);
 

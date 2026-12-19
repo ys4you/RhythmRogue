@@ -66,6 +66,25 @@ namespace RhythmRogue.Data
             return miss <= config.roughMixMaxMisses ? ClearTag.RoughMix : ClearTag.None;
         }
 
+        /// <summary>True when a won fight with this clear tag offers a relic pick (see GradeConfig.relicRewardTag).</summary>
+        public static bool EarnsRelic(ClearTag tag, GradeConfig config = null)
+        {
+            config ??= GradeConfig.LoadDefault();
+            return config.relicRewardTag == ClearTag.None || tag >= config.relicRewardTag;
+        }
+
+        /// <summary>
+        /// HP healed after a won fight with this clear tag (see GradeConfig.healTag and healPercent), capped at the
+        /// HP the player is missing. 0 when the tag doesn't qualify or the player is at full HP.
+        /// </summary>
+        public static int CleanPlayHeal(ClearTag tag, int currentHP, int maxHP, GradeConfig config = null)
+        {
+            config ??= GradeConfig.LoadDefault();
+            if (config.healTag != ClearTag.None && tag < config.healTag) return 0;
+            int heal = Mathf.Max(1, Mathf.RoundToInt(maxHP * config.healPercent));
+            return Mathf.Clamp(heal, 0, Mathf.Max(0, maxHP - currentHP));
+        }
+
         /// <summary>The grade's share (0..1) of an encounter's performance bonus in Beats.</summary>
         public static float BonusShare(Grade grade, GradeConfig config = null)
         {

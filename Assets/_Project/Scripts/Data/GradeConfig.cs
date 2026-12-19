@@ -24,6 +24,16 @@ namespace RhythmRogue.Data
         [Tooltip("Most misses that still earn Rough Mix.")]
         [Min(1)] public int roughMixMaxMisses = 9;
 
+        [Header("Relic rewards")]
+        [Tooltip("The clear tag a won fight needs before it offers a relic pick. None = every win offers one.")]
+        public ClearTag relicRewardTag = ClearTag.PerfectPitch;
+
+        [Header("Clean play heal")]
+        [Tooltip("The clear tag a won fight needs to heal the player. None = every win heals.")]
+        public ClearTag healTag = ClearTag.CleanTake;
+        [Tooltip("Share of max HP healed after a win with that tag or better.")]
+        [Range(0f, 1f)] public float healPercent = 0.1f;
+
         [Header("Beats bonus (share of the encounter's performance bonus)")]
         [Range(0f, 1f)] public float sPlusBonus = 1f;
         [Range(0f, 1f)] public float sBonus = 0.8f;

@@ -55,5 +55,11 @@ namespace RhythmRogue.Battle
 
         /// <summary>The part of <see cref="BeatsAward"/> that came from the grade.</summary>
         public int BeatsGradeBonus;
+
+        /// <summary>True when the win offers a relic pick (by default only a Perfect Pitch does).</summary>
+        public bool EarnedRelic;
+
+        /// <summary>HP healed for clean play (by default a Clean Take or better), applied when the battle is left.</summary>
+        public int HealAward;
     }
 }

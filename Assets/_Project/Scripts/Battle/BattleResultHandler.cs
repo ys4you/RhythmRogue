@@ -72,6 +72,7 @@ namespace RhythmRogue.Battle
                 _runState.LastBattleWasElite = wasElite;
 
                 AwardCurrency();
+                AwardHeal();
 
                 _runState.CompleteSelectedNode();
 
@@ -83,7 +84,9 @@ namespace RhythmRogue.Battle
                     _runState.EndRun(true);
                     GoTo("SummaryScene");
                 }
-                else GoTo("RewardScene");
+                // Only a clean enough fight (by default a Perfect Pitch) offers a relic; otherwise straight back to the map.
+                else GoTo(BattleManager.LastBattleStats != null && BattleManager.LastBattleStats.EarnedRelic
+                    ? "RewardScene" : SceneTransitionManager.MAP_SCENE);
             }
             else
             {
@@ -100,6 +103,14 @@ namespace RhythmRogue.Battle
         {
             BattleStats stats = BattleManager.LastBattleStats;
             if (stats != null && stats.BeatsAward > 0) _runState.AddCurrency(stats.BeatsAward);
+        }
+
+        /// <summary>Apply the clean play heal BattleManager worked out for the result panel (a Clean Take or better by default).</summary>
+        private void AwardHeal()
+        {
+            BattleStats stats = BattleManager.LastBattleStats;
+            var ph = PlayerHealth.Instance;
+            if (stats != null && stats.HealAward > 0 && ph != null) ph.Heal(stats.HealAward);
         }
 
         /// <summary>

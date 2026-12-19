@@ -127,19 +127,70 @@ namespace RhythmRogue.DevTools.Console
         }
     }
 
-    /// <summary>Kills the current enemy (instant win).</summary>
+    /// <summary>
+    /// Kills the current enemy (instant win). "win &lt;grade&gt;" first fakes the fight's judgments so it ends
+    /// with that grade: S+ all Perfect, S and A without misses (Clean Take), B, C and D with misses.
+    /// </summary>
     public sealed class WinCommand : GameConsoleCommand
     {
+        private const int FakeNotes = 20;
+
         public WinCommand(DevConsoleContext ctx) : base(ctx) { }
         public override string Name => "win";
-        public override string Help => "kill the current enemy";
+        public override string Help => "kill the current enemy; 'win A' ends it with that grade (S+, S, A, B, C, D)";
 
         protected override string Run(ConsoleArgs a)
         {
             var en = Ctx.Enemy;
             if (en == null || en.Health == null) return "no enemy (not in a battle).";
+
+            string graded = "";
+            if (a.Positionals.Count > 0)
+            {
+                if (!TryParseGrade(a.Positionals[0], out Grade grade)) return $"unknown grade '{a.Positionals[0]}'. Use S+, S, A, B, C or D.";
+                var tracker = UnityEngine.Object.FindFirstObjectByType<AccuracyTracker>();
+                if (tracker == null) return "no accuracy tracker in this scene.";
+                if (!TryCountsFor(grade, out int p, out int g, out int m)) return $"no mix of {FakeNotes} notes lands on {GradeCalculator.Label(grade)} with the current GradeConfig.";
+                tracker.DevSetCounts(p, g, 0, m);
+                GradeResult r = tracker.Result;
+                string tag = GradeCalculator.Label(r.Tag);
+                graded = $" with {GradeCalculator.Label(r.Grade)} ({r.Accuracy * 100f:0.0}%{(tag.Length > 0 ? ", " + tag : "")}: {p} Perfect, {g} Good, {m} Miss)";
+            }
+
             en.TakeDamage(en.CurrentHP);
-            return "enemy down.";
+            return $"enemy down{graded}.";
+        }
+
+        private static bool TryParseGrade(string text, out Grade grade)
+        {
+            switch (text.Trim().ToLowerInvariant())
+            {
+                case "s+": case "splus": case "s-plus": grade = Grade.SPlus; return true;
+                case "s": grade = Grade.S; return true;
+                case "a": grade = Grade.A; return true;
+                case "b": grade = Grade.B; return true;
+                case "c": grade = Grade.C; return true;
+                case "d": grade = Grade.D; return true;
+                default: grade = Grade.D; return false;
+            }
+        }
+
+        // Finds counts out of FakeNotes that give the grade. S and A use Goods (no misses, so a Clean Take);
+        // B, C and D use misses, like a real fight at that grade usually has.
+        private static bool TryCountsFor(Grade grade, out int perfect, out int good, out int miss)
+        {
+            GradeConfig config = GradeConfig.LoadDefault();
+            bool useMisses = grade <= Grade.B;
+            for (int k = 0; k <= FakeNotes; k++)
+            {
+                perfect = FakeNotes - k;
+                good = useMisses ? 0 : k;
+                miss = useMisses ? k : 0;
+                float acc = GradeCalculator.Accuracy(perfect, good, 0, miss, config);
+                if (GradeCalculator.GradeFor(acc, perfect, FakeNotes, config) == grade) return true;
+            }
+            perfect = good = miss = 0;
+            return false;
         }
     }
 

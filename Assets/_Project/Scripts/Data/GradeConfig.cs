@@ -27,6 +27,8 @@ namespace RhythmRogue.Data
         [Header("Relic rewards")]
         [Tooltip("The clear tag a won fight needs before it offers a relic pick. None = every win offers one.")]
         public ClearTag relicRewardTag = ClearTag.PerfectPitch;
+        [Tooltip("When on, winning an elite fight always offers a relic pick, whatever the clear tag.")]
+        public bool elitesAlwaysGiveRelic = true;
 
         [Header("Clean play heal")]
         [Tooltip("The clear tag a won fight needs to heal the player. None = every win heals.")]

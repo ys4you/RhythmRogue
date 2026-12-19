@@ -58,18 +58,25 @@ namespace RhythmRogue.Data
             return Grade.D;
         }
 
-        /// <summary>The clear tag for these counts. None before the first note.</summary>
+        /// <summary>
+        /// The clear tag for these counts. With no notes judged (only possible with dev commands such as "win")
+        /// nothing was missed or off, so it counts as a Perfect Pitch, matching the S+ grade.
+        /// </summary>
         public static ClearTag TagFor(int perfect, int good, int bad, int miss, GradeConfig config)
         {
-            if (perfect + good + bad + miss <= 0) return ClearTag.None;
+            if (perfect + good + bad + miss <= 0) return ClearTag.PerfectPitch;
             if (miss == 0) return good == 0 && bad == 0 ? ClearTag.PerfectPitch : ClearTag.CleanTake;
             return miss <= config.roughMixMaxMisses ? ClearTag.RoughMix : ClearTag.None;
         }
 
-        /// <summary>True when a won fight with this clear tag offers a relic pick (see GradeConfig.relicRewardTag).</summary>
-        public static bool EarnsRelic(ClearTag tag, GradeConfig config = null)
+        /// <summary>
+        /// True when a won fight offers a relic pick: always for an elite (GradeConfig.elitesAlwaysGiveRelic),
+        /// otherwise when the clear tag reaches GradeConfig.relicRewardTag.
+        /// </summary>
+        public static bool EarnsRelic(ClearTag tag, bool isElite = false, GradeConfig config = null)
         {
             config ??= GradeConfig.LoadDefault();
+            if (isElite && config.elitesAlwaysGiveRelic) return true;
             return config.relicRewardTag == ClearTag.None || tag >= config.relicRewardTag;
         }
 

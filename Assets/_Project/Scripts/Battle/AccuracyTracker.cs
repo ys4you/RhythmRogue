@@ -65,6 +65,20 @@ namespace RhythmRogue.Battle
             OnChanged?.Invoke();
         }
 
+        /// <summary>Dev tools only: replace the judgment counts (used by the "win &lt;grade&gt;" console command). Clears the timing offsets.</summary>
+        public void DevSetCounts(int perfect, int good, int bad, int miss)
+        {
+            _counts[(int)Judgment.Perfect] = Mathf.Max(0, perfect);
+            _counts[(int)Judgment.Good] = Mathf.Max(0, good);
+            _counts[(int)Judgment.Bad] = Mathf.Max(0, bad);
+            _counts[(int)Judgment.Miss] = Mathf.Max(0, miss);
+            TotalNotes = PerfectCount + GoodCount + BadCount + MissCount;
+            _hitNotes = 0;
+            _totalAbsOffset = 0f;
+            _totalSignedOffset = 0f;
+            OnChanged?.Invoke();
+        }
+
         public void Reset()
         {
             TotalNotes = 0;

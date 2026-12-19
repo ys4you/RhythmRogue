@@ -761,7 +761,7 @@ namespace RhythmRogue.Battle
                 AverageOffsetMs = _accuracyTracker.AverageSignedOffsetMs,
                 BeatsAward = beats,
                 BeatsGradeBonus = gradeBonus,
-                EarnedRelic = victory && GradeCalculator.EarnsRelic(grade.Tag),
+                EarnedRelic = victory && GradeCalculator.EarnsRelic(grade.Tag, _isElite),
                 HealAward = victory ? GradeCalculator.CleanPlayHeal(grade.Tag, _playerHealth.CurrentHP, _playerHealth.MaxHP) : 0
             };
         }

@@ -1,7 +1,13 @@
+using System;
 using UnityEngine;
+using RhythmRogue.Data;
 
 namespace RhythmRogue.Battle
 {
+    /// <summary>
+    /// Counts the fight's judgments and timing offsets, and grades them (see GradeCalculator).
+    /// Fires <see cref="OnChanged"/> after every judged note so the HUD can update.
+    /// </summary>
     [DisallowMultipleComponent]
     public class AccuracyTracker : MonoBehaviour
     {
@@ -19,7 +25,15 @@ namespace RhythmRogue.Battle
         public int BadCount => _counts[(int)Judgment.Bad];
         public int MissCount => _counts[(int)Judgment.Miss];
 
-        public float Accuracy => TotalNotes > 0 ? (float)(PerfectCount + GoodCount) / TotalNotes : 1f;
+        /// <summary>Fired after every judged note.</summary>
+        public event Action OnChanged;
+
+        /// <summary>Weighted accuracy in 0..1, like FNF (Perfect 1, Good 0.67, Bad 0.33, Miss 0). 1 before the first note.</summary>
+        public float Accuracy => Result.Accuracy;
+
+        /// <summary>The fight's accuracy, grade and clear tag so far.</summary>
+        public GradeResult Result => GradeCalculator.Evaluate(PerfectCount, GoodCount, BadCount, MissCount);
+
         public float AverageAbsOffsetMs => _hitNotes > 0 ? _totalAbsOffset / _hitNotes : 0f;
         public float AverageSignedOffsetMs => _hitNotes > 0 ? _totalSignedOffset / _hitNotes : 0f;
 
@@ -48,6 +62,7 @@ namespace RhythmRogue.Battle
                 _totalAbsOffset += Mathf.Abs(result.AdjustedOffsetMs);
                 _totalSignedOffset += result.AdjustedOffsetMs;
             }
+            OnChanged?.Invoke();
         }
 
         public void Reset()
@@ -57,6 +72,7 @@ namespace RhythmRogue.Battle
             _totalAbsOffset = 0f;
             _totalSignedOffset = 0f;
             for (int i = 0; i < _counts.Length; i++) _counts[i] = 0;
+            OnChanged?.Invoke();
         }
     }
 }

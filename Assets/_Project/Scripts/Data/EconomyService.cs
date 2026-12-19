@@ -26,7 +26,7 @@ namespace RhythmRogue.Data
         /// </summary>
         /// <param name="config">Economy configuration (numbers + model). If null, returns 0.</param>
         /// <param name="kind">Normal, Elite, or Boss - selects base and bonus values.</param>
-        /// <param name="accuracy01">Battle accuracy in 0..1. Clamped internally.</param>
+        /// <param name="accuracy01">Performance in 0..1. Since Dec 19 this is the grade's bonus share (GradeCalculator.BonusShare), not raw accuracy. Clamped internally.</param>
         /// <param name="currencyMultiplier">Relic multiplier (1.0 = none). From RelicModifiers.</param>
         /// <returns>Currency to award, never negative.</returns>
         public static int ComputeAward(EconomyConfig config, EncounterKind kind, float accuracy01, float currencyMultiplier)

@@ -87,8 +87,8 @@ namespace RhythmRogue.UI
 
         // Display controls
         private Dropdown _resolutionDropdown;
-        private Button _fullscreenPrevBtn, _fullscreenNextBtn, _vsyncToggleBtn, _crtToggleBtn;
-        private Text _fullscreenValueText, _vsyncValueText, _crtValueText;
+        private Button _fullscreenPrevBtn, _fullscreenNextBtn, _vsyncToggleBtn, _crtToggleBtn, _statsOverlayToggleBtn;
+        private Text _fullscreenValueText, _vsyncValueText, _crtValueText, _statsOverlayValueText;
         private List<Resolution> _availableResolutions;
         private int _currentResolutionIndex;
 
@@ -289,14 +289,14 @@ namespace RhythmRogue.UI
             UINavigationHelper.AddLink(_resolutionDropdown, up: _displayTabBtn);
             UINavigationHelper.AddLink(_fullscreenPrevBtn, right: _fullscreenNextBtn);
             UINavigationHelper.AddLink(_fullscreenNextBtn, left: _fullscreenPrevBtn);
-            UINavigationHelper.WireVerticalNoWrap(_resolutionDropdown, _fullscreenPrevBtn, _vsyncToggleBtn, _crtToggleBtn);
+            UINavigationHelper.WireVerticalNoWrap(_resolutionDropdown, _fullscreenPrevBtn, _vsyncToggleBtn, _crtToggleBtn, _statsOverlayToggleBtn);
             UINavigationHelper.AddLink(_fullscreenNextBtn, up: _resolutionDropdown, down: _vsyncToggleBtn);
-            UINavigationHelper.AddLink(_crtToggleBtn, down: _settingsCloseBtn);
-            UINavigationHelper.Wire(_settingsCloseBtn, up: _crtToggleBtn);
+            UINavigationHelper.AddLink(_statsOverlayToggleBtn, down: _settingsCloseBtn);
+            UINavigationHelper.Wire(_settingsCloseBtn, up: _statsOverlayToggleBtn);
             UISelectableStyle.Apply(_audioTabBtn); UISelectableStyle.Apply(_controlsTabBtn); UISelectableStyle.Apply(_displayTabBtn);
             UISelectableStyle.Apply(_resolutionDropdown);
             UISelectableStyle.Apply(_fullscreenPrevBtn); UISelectableStyle.Apply(_fullscreenNextBtn);
-            UISelectableStyle.Apply(_vsyncToggleBtn); UISelectableStyle.Apply(_crtToggleBtn);
+            UISelectableStyle.Apply(_vsyncToggleBtn); UISelectableStyle.Apply(_crtToggleBtn); UISelectableStyle.Apply(_statsOverlayToggleBtn);
             UISelectableStyle.Apply(_settingsCloseBtn);
             if (_focusSetter != null) _focusSetter.FocusOn(_displayTabBtn.gameObject);
         }
@@ -652,6 +652,11 @@ namespace RhythmRogue.UI
             _crtToggleBtn = CreateToggleRow(dpRT, "CRT Effect", rowY - rowGap * 3, out _crtValueText,
                 onClick: () => { DisplaySettings.CRTEffect = !DisplaySettings.CRTEffect; var crt = CRTOverlay.Instance; if (crt != null) crt.ApplyVisibility(); RefreshDisplayValues(); });
 
+            // Battle stats overlay (judgment counts, max combo). The battle HUD reads the setting every
+            // frame, so toggling it from the pause menu shows or hides it right away.
+            _statsOverlayToggleBtn = CreateToggleRow(dpRT, "Stats Overlay", rowY - rowGap * 4, out _statsOverlayValueText,
+                onClick: () => { StatsOverlaySetting.Toggle(); RefreshDisplayValues(); });
+
             _displayPanel.SetActive(false);
         }
 
@@ -697,6 +702,7 @@ namespace RhythmRogue.UI
                 _fullscreenValueText.text = DisplaySettings.FullscreenMode switch { 0 => "Windowed", 1 => "Borderless", 2 => "Fullscreen", _ => "---" };
             if (_vsyncValueText != null) _vsyncValueText.text = DisplaySettings.VSync ? "On" : "Off";
             if (_crtValueText != null) _crtValueText.text = DisplaySettings.CRTEffect ? "On" : "Off";
+            if (_statsOverlayValueText != null) _statsOverlayValueText.text = StatsOverlaySetting.Enabled ? "On" : "Off";
         }
 
         // ============================================================

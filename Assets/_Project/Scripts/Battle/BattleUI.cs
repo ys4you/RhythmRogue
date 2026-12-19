@@ -13,6 +13,8 @@ namespace RhythmRogue.Battle
         [SerializeField] private ComboSystem _comboSystem;
         [SerializeField] private DamagePipeline _damagePipeline;
         [SerializeField] private EnemyHealth _enemyHealth;
+        [Tooltip("Feeds the grade line, the stats overlay and the result grade. Found in the scene when empty.")]
+        [SerializeField] private AccuracyTracker _accuracyTracker;
 
         [Header("Enemy Info")]
         [SerializeField] private Data.EnemyData _fallbackEnemyData;
@@ -60,8 +62,16 @@ namespace RhythmRogue.Battle
         private float _enemyHPTarget = 1f, _enemyHPDisplay = 1f;
         private float _comboPopScale = 1f, _playerFlash, _enemyFlash;
         private PlayerHealth _playerHealth;
+        private BattleGradeView _gradeView;
 
-        private void Awake() { _playerHealth = PlayerHealth.Instance; CreateUI(); }
+        private void Awake()
+        {
+            _playerHealth = PlayerHealth.Instance;
+            if (_accuracyTracker == null) _accuracyTracker = FindFirstObjectByType<AccuracyTracker>();
+            CreateUI();
+        }
+
+        private void OnDestroy() => _gradeView?.Dispose();
 
         private void OnEnable()
         {
@@ -126,6 +136,8 @@ namespace RhythmRogue.Battle
 
         private void LateUpdate()
         {
+            _gradeView?.Tick();
+
             // Poll enemy HP each frame. EnemyHealth.Health is created mid-lifecycle
             // (during BattleManager.Start), so subscribing at BattleUI.Start would race
             // the creation and silently no-op. Polling sidesteps the order entirely.
@@ -315,13 +327,19 @@ namespace RhythmRogue.Battle
 
         private void SetScore(int score) { _currentScore = score; _displayScore = score; _scoreText.text = score.ToString(); }
 
-        public void ShowResult(bool victory)
+        /// <summary>Show the result panel: VICTORY or DEFEATED, then the grade, stats and Beats from <paramref name="stats"/>.</summary>
+        public void ShowResult(bool victory, BattleStats stats)
         {
             _resultBG.gameObject.SetActive(true);
             _resultText.text = victory ? "VICTORY" : "DEFEATED";
             _resultText.color = victory ? UIHelpers.WarmGold : UIHelpers.RustOrange;
+            _comboRect.gameObject.SetActive(false); // sits at screen centre, right under the result text
+            _gradeView?.ShowResult(victory, stats);
             StartCoroutine(AnimateResult());
         }
+
+        /// <summary>Show the "press any key" line once the result can be closed.</summary>
+        public void ShowContinuePrompt() => _gradeView?.ShowContinuePrompt();
 
         private IEnumerator AnimateResult()
         {
@@ -331,7 +349,7 @@ namespace RhythmRogue.Battle
             {
                 t += Time.unscaledDeltaTime;
                 rt.localScale = Vector3.one * Mathf.Lerp(2f, 1f, t / 0.3f);
-                Color c = _resultBG.color; c.a = Mathf.Lerp(0f, 0.6f, t / 0.3f); _resultBG.color = c;
+                Color c = _resultBG.color; c.a = Mathf.Lerp(0f, 0.85f, t / 0.3f); _resultBG.color = c;
                 yield return null;
             }
             rt.localScale = Vector3.one;
@@ -428,10 +446,10 @@ namespace RhythmRogue.Battle
             _guardImage.preserveAspect = true;
             _guardImage.enabled = false;
 
-            // Combo (right side, inset from CRT bezel)
+            // Combo (screen centre, in the gap between the two lane sets; below the milestone pop at +100)
             var comboGroup = CreatePanel(canvasRT, "ComboGroup",
-                new Vector2(1, 0.4f), new Vector2(1, 0.4f), new Vector2(1, 0.4f),
-                new Vector2(-70, 0), new Vector2(200, 120), new Color(0, 0, 0, 0));
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0, -40), new Vector2(200, 120), new Color(0, 0, 0, 0));
             _comboRect = comboGroup.GetComponent<RectTransform>();
 
             _comboText = CreateText(_comboRect, "ComboNum", "",
@@ -458,8 +476,11 @@ namespace RhythmRogue.Battle
 
             _resultText = CreateText(resultBGRT, "ResultText", "",
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(1000, 150), 72, TextAnchor.MiddleCenter, UIHelpers.OffWhite);
+                new Vector2(0, 330), new Vector2(1000, 150), 72, TextAnchor.MiddleCenter, UIHelpers.OffWhite);
             _resultText.fontStyle = FontStyle.Bold;
+
+            // Grade line (bottom centre), stats overlay and the grade part of the result panel.
+            _gradeView = new BattleGradeView(canvasRT, resultBGRT, _accuracyTracker, _comboSystem);
             resultBGObj.SetActive(false);
         }
 

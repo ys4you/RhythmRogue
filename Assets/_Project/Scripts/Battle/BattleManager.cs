@@ -47,7 +47,8 @@ namespace RhythmRogue.Battle
                  "raise it for a longer enemy-reveal beat before the music.")]
         [Range(0f, 5f)]
         [SerializeField] private float _introDelay = 1f;
-        [Tooltip("Pause on the result (Victory/Defeat) before the scene transitions out, in seconds.")]
+        [Tooltip("Seconds the result panel (grade, stats, Beats) shows before a key press can close it. " +
+                 "Keeps keys still held from the song from skipping it.")]
         [Range(0f, 5f)]
         [SerializeField] private float _endDelay = 2f;
 
@@ -90,6 +91,7 @@ namespace RhythmRogue.Battle
         private PlayerCharacter _playerCharacter;
         private DifficultyContext _difficulty;
         private bool _completeFired;
+        private bool _continuePrompted;
         private EnemyModifierRunner _modifiers;
         private BattleContext _modifierContext;
         private BattleAnnouncer _announcer;
@@ -565,10 +567,12 @@ namespace RhythmRogue.Battle
                 {
                     _phaseTimer = _endDelay;
                     CollectStats(true);
-                    _battleUI?.ShowResult(true);
+                    _battleUI?.ShowResult(true, LastBattleStats);
+                    var audio = AudioManager.Instance;
+                    if (audio != null) audio.Play(SfxId.Victory);
                     GameLog.Info("<color=green>[BattleManager] VICTORY!</color>");
                 },
-                update: () => { _phaseTimer -= Time.deltaTime; if (_phaseTimer <= 0f) OnBattleComplete(); }
+                update: UpdateResult
             ));
 
             _fsm.AddState(new LambdaState<BattlePhase>(
@@ -577,10 +581,12 @@ namespace RhythmRogue.Battle
                 {
                     _phaseTimer = _endDelay;
                     CollectStats(false);
-                    _battleUI?.ShowResult(false);
+                    _battleUI?.ShowResult(false, LastBattleStats);
+                    var audio = AudioManager.Instance;
+                    if (audio != null) audio.Play(SfxId.Defeat);
                     GameLog.Info("<color=red>[BattleManager] DEFEATED!</color>");
                 },
-                update: () => { _phaseTimer -= Time.deltaTime; if (_phaseTimer <= 0f) OnBattleComplete(); }
+                update: UpdateResult
             ));
         }
 
@@ -676,8 +682,57 @@ namespace RhythmRogue.Battle
             _fsm.TransitionTo(victory ? BattlePhase.Won : BattlePhase.Lost);
         }
 
+        /// <summary>
+        /// Result panel tick (Won and Lost): after the minimum display time, show the continue prompt
+        /// and leave the battle on the first key, button or click.
+        /// </summary>
+        private void UpdateResult()
+        {
+            _phaseTimer -= Time.deltaTime;
+            if (_phaseTimer > 0f) return;
+            if (!_continuePrompted)
+            {
+                _continuePrompted = true;
+                _battleUI?.ShowContinuePrompt();
+            }
+            if (ContinuePressed()) OnBattleComplete();
+        }
+
+        /// <summary>True on the frame any key, the gamepad's south or start button, or the left mouse button is pressed.</summary>
+        private static bool ContinuePressed()
+        {
+            var keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.anyKey.wasPressedThisFrame) return true;
+            var pad = Gamepad.current;
+            if (pad != null && (pad.buttonSouth.wasPressedThisFrame || pad.startButton.wasPressedThisFrame)) return true;
+            var mouse = Mouse.current;
+            return mouse != null && mouse.leftButton.wasPressedThisFrame;
+        }
+
+        /// <summary>
+        /// The Beats for a win and the part of it that came from the grade. The grade's bonus share
+        /// replaces raw accuracy in the economy's performance bonus. Relic multipliers apply to both.
+        /// </summary>
+        private (int total, int gradeBonus) ComputeBeats(Grade grade)
+        {
+            EconomyConfig config = _runState != null ? _runState.Economy : null;
+            if (config == null) return (0, 0);
+
+            var kind = _isBoss ? EconomyService.EncounterKind.Boss
+                     : _isElite ? EconomyService.EncounterKind.Elite
+                     : EconomyService.EncounterKind.Normal;
+            float relicMult = RelicEffectAggregator.Aggregate(_runState.ActiveRelics).CurrencyMultiplier;
+
+            int total = EconomyService.ComputeAward(config, kind, GradeCalculator.BonusShare(grade), relicMult);
+            int withoutGrade = EconomyService.ComputeAward(config, kind, 0f, relicMult);
+            return (total, Mathf.Max(0, total - withoutGrade));
+        }
+
         private void CollectStats(bool victory)
         {
+            GradeResult grade = _accuracyTracker.Result;
+            (int beats, int gradeBonus) = victory ? ComputeBeats(grade.Grade) : (0, 0);
+
             LastBattleStats = new BattleStats
             {
                 Victory = victory,
@@ -689,7 +744,16 @@ namespace RhythmRogue.Battle
                 TotalNotes = _accuracyTracker.TotalNotes,
                 NotesHit = _accuracyTracker.PerfectCount + _accuracyTracker.GoodCount + _accuracyTracker.BadCount,
                 EnemyName = _currentEnemy.enemyName,
-                WasBoss = _isBoss
+                WasBoss = _isBoss,
+                Grade = grade.Grade,
+                Tag = grade.Tag,
+                PerfectCount = _accuracyTracker.PerfectCount,
+                GoodCount = _accuracyTracker.GoodCount,
+                BadCount = _accuracyTracker.BadCount,
+                MissCount = _accuracyTracker.MissCount,
+                AverageOffsetMs = _accuracyTracker.AverageSignedOffsetMs,
+                BeatsAward = beats,
+                BeatsGradeBonus = gradeBonus
             };
         }
 

@@ -57,9 +57,6 @@ namespace RhythmRogue.Battle
 
             _runState.RecordBattleResult(victory, _battleScore, accuracy, maxCombo);
 
-            var mgr = AudioManager.Instance;
-            if (mgr != null) mgr.Play(victory ? SfxId.Victory : SfxId.Defeat);
-
             if (victory)
             {
                 // Boss-ness is decided by the NODE TYPE, which the map generator sets
@@ -74,7 +71,7 @@ namespace RhythmRogue.Battle
                 bool wasElite = _runState.SelectedNode?.Type == NodeType.Elite;
                 _runState.LastBattleWasElite = wasElite;
 
-                AwardCurrency(wasBoss, wasElite, accuracy);
+                AwardCurrency();
 
                 _runState.CompleteSelectedNode();
 
@@ -96,26 +93,13 @@ namespace RhythmRogue.Battle
         }
 
         /// <summary>
-        /// Award run currency for a battle win. Reads the encounter kind, the player's
-        /// accuracy, and any CurrencyMultiplier relics, then asks EconomyService to
-        /// compute the amount from the EconomyConfig (model C: flat base + capped
-        /// accuracy bonus). Called before CompleteSelectedNode so SelectedNode is still
-        /// valid for reading the encounter type.
+        /// Pay the Beats for a battle win. BattleManager already worked the amount out (base, grade
+        /// bonus and currency relics) so the result panel could count it up; this applies it.
         /// </summary>
-        private void AwardCurrency(bool wasBoss, bool wasElite, float accuracy)
+        private void AwardCurrency()
         {
-            var config = _runState.Economy;
-            if (config == null) return;
-
-            var kind = wasBoss ? EconomyService.EncounterKind.Boss
-                     : wasElite ? EconomyService.EncounterKind.Elite
-                     : EconomyService.EncounterKind.Normal;
-
-            // CurrencyMultiplier relics (e.g. Coin Magnet) stack multiplicatively via the aggregator.
-            float currencyMult = RelicEffectAggregator.Aggregate(_runState.ActiveRelics).CurrencyMultiplier;
-
-            int award = EconomyService.ComputeAward(config, kind, accuracy, currencyMult);
-            _runState.AddCurrency(award);
+            BattleStats stats = BattleManager.LastBattleStats;
+            if (stats != null && stats.BeatsAward > 0) _runState.AddCurrency(stats.BeatsAward);
         }
 
         /// <summary>

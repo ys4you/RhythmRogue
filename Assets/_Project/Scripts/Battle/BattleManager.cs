@@ -43,6 +43,9 @@ namespace RhythmRogue.Battle
         [Tooltip("Runs the Scratch relic (scratching an empty lane during a hold). Idle without the relic.")]
         [SerializeField] private ScratchHandler _scratchHandler;
 
+        [Tooltip("Runs the active relic slot. Idle without an active relic.")]
+        [SerializeField] private ActiveRelicSlot _activeRelicSlot;
+
         [Header("Timing")]
         [Tooltip("Silent pause after the enemy appears before the song starts, in seconds. The song " +
                  "then plays immediately, and the chart's own note-free intro gives the opening notes " +
@@ -254,6 +257,7 @@ namespace RhythmRogue.Battle
 
             SpawnPlayerCharacter();
             BattleBackground background = SpawnBackground();
+            BattleSpotLight.Attach(background, CurrentBackground(), _currentEnemy, _enemyRenderer);
             if (_battleCamera != null)
                 _battleCamera.Setup(_conductor, _enemyHighway, _highway, background != null ? background.transform : null,
                                     _enemyRenderer, _playerCharacter);
@@ -290,11 +294,15 @@ namespace RhythmRogue.Battle
             _judgmentSystem.ApplyTier(_difficulty.Tier);
             _comboSystem.ApplyRelicModifiers(mods.ComboRateBoost, mods.ComboCapBoost);
             _damagePipeline.ApplyRelicModifiers(mods.BonusPerfectDamage, mods.MissDamageReduction, mods.MissShieldCharges);
+            _damagePipeline.SetRelicDamageMultiplier(mods.DamageMultiplier);
+            _highway.SetGhostFade(mods.GhostFadeStart, mods.GhostFadeEnd);
 
             if (_relicEffectHandler != null)
                 _relicEffectHandler.Initialize(mods);
             if (_scratchHandler != null)
                 _scratchHandler.Initialize(mods);
+            if (_activeRelicSlot != null)
+                _activeRelicSlot.Initialize(mods, _runState);
 
             if (mods.HasAnyEffect)
                 GameLog.Info($"[BattleManager] Relic modifiers active: {mods}");

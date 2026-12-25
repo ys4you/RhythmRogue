@@ -24,6 +24,11 @@ namespace RhythmRogue.Data
         public float ScratchWindowMs;
         public int ScratchStreakBonus;
         public int ScratchMaxStreak;
+        public float DamageMultiplier = 1f;
+        public float GhostFadeStart;
+        public float GhostFadeEnd;
+        public int MicSnatchHits;
+        public float MicSnatchMaxBeats;
 
         public RelicModifiers Build() => new RelicModifiers(
             BonusPerfectWindowMs,
@@ -38,6 +43,11 @@ namespace RhythmRogue.Data
             ScratchGridBeats,
             ScratchWindowMs,
             ScratchStreakBonus,
-            ScratchMaxStreak);
+            ScratchMaxStreak,
+            DamageMultiplier,
+            GhostFadeStart,
+            GhostFadeEnd,
+            MicSnatchHits,
+            MicSnatchMaxBeats);
     }
 }

@@ -112,6 +112,7 @@ namespace RhythmRogue.Core
             MapData = null; SelectedNode = null; SelectedChart = null;
             ActiveRelics = new List<RelicData>();
             RelicOrigins = new Dictionary<RelicData, Area>();
+            _activeCharges.Clear();
             LastBattleWasElite = false;
             ShopPurchasesThisRun = 0;
             AreaIndex = 0;
@@ -182,6 +183,22 @@ namespace RhythmRogue.Core
             GameLog.Info($"[RunState] Run ended: {(victory ? "VICTORY" : "DEFEAT")} Battles:{BattlesWon} Score:{TotalScore} Currency:{Currency}");
         }
 
+        /// <summary>The relic in the active slot, or null when the slot is empty.</summary>
+        public RelicData SlottedActive => ActiveRelics?.Find(r => r != null && r.IsActive);
+
+        // Hits charged per active relic this run. Kept after a swap, so dropping and retaking isn't a free refill.
+        [System.NonSerialized] private Dictionary<RelicData, int> _activeCharges = new();
+
+        /// <summary>The saved charge of an active relic. A relic not used yet this run is full.</summary>
+        public int ActiveCharge(RelicData relic, int full) =>
+            relic != null && _activeCharges.TryGetValue(relic, out int hits) ? UnityEngine.Mathf.Min(hits, full) : full;
+
+        /// <summary>Save the charge of an active relic for the rest of the run.</summary>
+        public void SetActiveCharge(RelicData relic, int hits)
+        {
+            if (relic != null) _activeCharges[relic] = hits;
+        }
+
         /// <summary>
         /// Acquire a relic (reward pick or shop purchase): add it to the active relics, remember the area it
         /// was found in (its icon keeps that area's colours) and apply
@@ -191,6 +208,8 @@ namespace RhythmRogue.Core
         public void AcquireRelic(RelicData relic, IRelicAcquireContext acquireContext)
         {
             if (relic == null) return;
+            // There is one active slot, so a new active drops the old one back into the pool.
+            if (relic.IsActive) ActiveRelics.RemoveAll(r => r != null && r.IsActive);
             ActiveRelics.Add(relic);
             RelicOrigins[relic] = CurrentArea;
 

@@ -140,6 +140,61 @@ namespace RhythmRogue.Data
         }
     }
 
+    /// <summary>Notes dither away before the receptor, in exchange for more damage.</summary>
+    [Serializable]
+    public sealed class GhostNotesEffect : RelicEffectDef
+    {
+        [Tooltip("Distance above the receptor (world units) where notes start to fade.")]
+        [Min(0.1f)] public float fadeStartUnits = 3f;
+
+        [Tooltip("Distance above the receptor (world units) where notes are fully gone.")]
+        [Min(0f)] public float fadeEndUnits = 1.5f;
+
+        [Tooltip("Multiplies all damage dealt to the enemy.")]
+        [Min(1f)] public float damageMultiplier = 2f;
+
+        public override string DisplayName => "Ghost Notes";
+        public override string ShortValue => $"x{damageMultiplier:0.##} dmg";
+        public override string Describe() => $"Notes vanish before you hit them. You deal x{damageMultiplier:0.##} damage.";
+
+        public override void Contribute(RelicModifiersBuilder b)
+        {
+            b.DamageMultiplier *= damageMultiplier;
+            b.GhostFadeStart = Mathf.Max(b.GhostFadeStart, fadeStartUnits);
+            b.GhostFadeEnd = Mathf.Max(b.GhostFadeEnd, fadeEndUnits);
+        }
+    }
+
+    /// <summary>
+    /// Base for active relics. The player holds one at a time, charges it with hits and fires it
+    /// with Space, a shoulder button or all four lanes at once.
+    /// </summary>
+    [Serializable]
+    public abstract class ActiveRelicEffect : RelicEffectDef
+    {
+        [Tooltip("Notes the player has to hit to charge one use.")]
+        [Min(1)] public int hitsToCharge = 40;
+    }
+
+    /// <summary>Steals the enemy's current turn: their notes move to the player highway.</summary>
+    [Serializable]
+    public sealed class MicSnatchEffect : ActiveRelicEffect
+    {
+        [Tooltip("The most of the enemy's turn one snatch can take, in beats.")]
+        [Min(4f)] public float maxBeats = 16f;
+
+        public override string DisplayName => "Mic Snatch";
+        public override string ShortValue => $"{hitsToCharge} hits";
+        public override string Describe() =>
+            $"Charges after {hitsToCharge} hits. Fire during the enemy's turn to take their notes and play them yourself.";
+
+        public override void Contribute(RelicModifiersBuilder b)
+        {
+            b.MicSnatchHits = hitsToCharge;
+            b.MicSnatchMaxBeats = maxBeats;
+        }
+    }
+
     [Serializable]
     public sealed class MaxHPBoostEffect : RelicEffectDef
     {

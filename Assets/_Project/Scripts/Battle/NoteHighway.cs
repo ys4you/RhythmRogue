@@ -21,6 +21,8 @@ namespace RhythmRogue.Battle
         private List<NoteData> _assembledNotes;
         private bool _useAssembledNotes;
         private int _nextSpawnIndex;
+        private Material _ghostMaterial;
+        private float _ghostFadeStart;
         private readonly List<NoteView> _activeNotes = new();
         private readonly List<NoteView> _pendingDespawn = new();
         private readonly List<NoteView> _newlyMissed = new();
@@ -47,6 +49,7 @@ namespace RhythmRogue.Battle
         private void Update()
         {
             SyncScrollDirection();
+            UpdateGhostMaterial();
             if (!_conductor.IsPlaying || _conductor.IsPaused) return;
             if (_chart == null && !_useAssembledNotes) return;
 
@@ -154,6 +157,36 @@ namespace RhythmRogue.Battle
             GameLog.Info($"[NoteHighway] Spliced {incoming} notes from beat {fromBeat:F1}; " +
                          $"{_assembledNotes.Count} total, {_assembledNotes.Count - _nextSpawnIndex} still queued.");
             return incoming;
+        }
+
+        /// <summary>
+        /// Make notes dither away before the receptor (Ghost Notes relic). Distances are world units
+        /// above the receptor; a start of 0 turns it off. Affects notes spawned after the call.
+        /// </summary>
+        public void SetGhostFade(float startUnits, float endUnits)
+        {
+            _ghostFadeStart = 0f;
+            if (startUnits <= 0f) return;
+
+            if (_ghostMaterial == null)
+            {
+                Shader shader = Resources.Load<Shader>("Shaders/GhostNote");
+                if (shader == null) { GameLog.Error("[NoteHighway] Ghost note shader missing."); return; }
+                _ghostMaterial = new Material(shader);
+            }
+
+            _ghostFadeStart = startUnits;
+            _ghostMaterial.SetFloat("_FadeStart", startUnits);
+            _ghostMaterial.SetFloat("_FadeEnd", Mathf.Min(endUnits, startUnits - 0.01f));
+            UpdateGhostMaterial();
+        }
+
+        /// <summary>Keep the fade lined up with the receptor, which moves when the scroll direction flips.</summary>
+        private void UpdateGhostMaterial()
+        {
+            if (_ghostFadeStart <= 0f) return;
+            _ghostMaterial.SetFloat("_ReceptorY", _receptorY);
+            _ghostMaterial.SetFloat("_DirSign", _dirSign);
         }
 
         public void ClearAllNotes()
@@ -299,10 +332,60 @@ namespace RhythmRogue.Battle
                 NoteData noteData = _useAssembledNotes ? _assembledNotes[_nextSpawnIndex] : _chart.Notes[_nextSpawnIndex];
                 if (noteData.BeatPosition > spawnThreshold) break;
 
-                NoteView view = SpawnNoteView(noteData, _nextSpawnIndex, currentBeat);
-                if (_forbidden.Count > 0 && IsForbidden(noteData, out Color tint)) view.MarkForbidden(tint);
-                _activeNotes.Add(view);
+                _activeNotes.Add(CreateNote(noteData, _nextSpawnIndex, currentBeat));
                 _nextSpawnIndex++;
+            }
+        }
+
+        private NoteView CreateNote(NoteData noteData, int index, float currentBeat)
+        {
+            NoteView view = SpawnNoteView(noteData, index, currentBeat);
+            if (_ghostFadeStart > 0f) view.SetGhost(_ghostMaterial);
+            if (_forbidden.Count > 0 && IsForbidden(noteData, out Color tint)) view.MarkForbidden(tint);
+            return view;
+        }
+
+        /// <summary>The beat of the first note still sounding at or after <paramref name="beat"/>, or float.MaxValue.</summary>
+        public float NextNoteBeat(float beat)
+        {
+            int total = QueuedNoteCount;
+            for (int i = 0; i < total; i++)
+                if (NoteAt(i).EndBeatPosition >= beat) return NoteAt(i).BeatPosition;
+            return float.MaxValue;
+        }
+
+        /// <summary>
+        /// Add notes mid-song (Mic Snatch). Notes already inside the spawn distance appear at once.
+        /// </summary>
+        public void InjectNotes(IReadOnlyList<StampedNote> notes)
+        {
+            // An authored chart is read-only, so copy it into the editable list first.
+            if (!_useAssembledNotes)
+            {
+                if (_chart == null) return;
+                _assembledNotes = new List<NoteData>(_chart.Notes);
+                _useAssembledNotes = true;
+                _chart = null;
+            }
+
+            float currentBeat = _conductor.SongPositionInBeats;
+            float spawnThreshold = currentBeat + SpawnAheadBeats;
+
+            for (int i = 0; i < notes.Count; i++)
+            {
+                StampedNote s = notes[i];
+                var data = new NoteData(s.Beat, s.Lane, s.IsTap ? NoteType.Tap : NoteType.Hold, s.HoldBeats);
+
+                // Both lists stay sorted by beat: matching and spawning stop at the first later note.
+                int index = 0;
+                while (index < _assembledNotes.Count && _assembledNotes[index].BeatPosition <= data.BeatPosition) index++;
+                _assembledNotes.Insert(index, data);
+                if (data.BeatPosition > spawnThreshold) continue;
+
+                _nextSpawnIndex++;
+                int active = 0;
+                while (active < _activeNotes.Count && _activeNotes[active].Data.BeatPosition <= data.BeatPosition) active++;
+                _activeNotes.Insert(active, CreateNote(data, index, currentBeat));
             }
         }
 

@@ -92,6 +92,51 @@ namespace RhythmRogue.Battle
             return added;
         }
 
+        /// <summary>
+        /// Remove the enemy's current turn and return it in <paramref name="taken"/>. The turn starts at
+        /// the first note from <paramref name="fromBeat"/> (no later than <paramref name="latestStart"/>)
+        /// and ends before <paramref name="limitBeat"/> or at a gap longer than <paramref name="maxGap"/>.
+        /// Nothing is removed when the turn has fewer than <paramref name="minNotes"/> notes.
+        /// </summary>
+        public bool TakeTurn(float fromBeat, float latestStart, float limitBeat, float maxGap, int minNotes,
+                             List<StampedNote> taken)
+        {
+            taken.Clear();
+            if (_notes == null) return false;
+
+            int first = -1;
+            for (int i = 0; i < _notes.Count; i++)
+            {
+                StampedNote note = _notes[i];
+                if (note.Beat < fromBeat) continue;
+                if (note.Beat >= limitBeat) break;
+                if (first < 0)
+                {
+                    if (note.Beat > latestStart) break;
+                    first = i;
+                }
+                else if (note.Beat - taken[taken.Count - 1].Beat > maxGap) break;
+                taken.Add(note);
+            }
+
+            if (taken.Count < Mathf.Max(1, minNotes)) { taken.Clear(); return false; }
+
+            // Notes below _nextSpawnIndex are already on screen, so their views go too.
+            int spawned = Mathf.Clamp(_nextSpawnIndex - first, 0, taken.Count);
+            _notes.RemoveRange(first, taken.Count);
+            _nextSpawnIndex -= spawned;
+
+            float start = taken[0].Beat, end = taken[taken.Count - 1].Beat;
+            for (int i = _activeNotes.Count - 1; i >= 0; i--)
+            {
+                ActiveNote active = _activeNotes[i];
+                if (active.AutoHit || active.Beat < start || active.Beat > end) continue;
+                ReturnNoteView(active.View);
+                _activeNotes.RemoveAt(i);
+            }
+            return true;
+        }
+
         /// <inheritdoc/>
         public override bool HasNotesBetween(float fromBeat, float toBeat)
         {

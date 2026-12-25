@@ -100,6 +100,9 @@ namespace RhythmRogue.Data
         /// <inheritdoc/>
         public string UnlockName => relicName;
 
+        /// <summary>True for a relic that goes in the single active slot.</summary>
+        public bool IsActive => Effects != null && Effects.Exists(e => e is ActiveRelicEffect);
+
         [Header("Effects")]
         [Tooltip("What this relic does. A relic can have one or more effects, and each effect " +
                  "carries its own named values. Edit these through the relic inspector's " +

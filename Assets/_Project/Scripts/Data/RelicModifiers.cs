@@ -46,6 +46,17 @@ namespace RhythmRogue.Data
         public readonly int ScratchStreakBonus;
         /// <summary>Scratches in a row after which the streak stops growing. Largest wins.</summary>
         public readonly int ScratchMaxStreak;
+        /// <summary>Multiplies all damage dealt to the enemy. Multiplicative (base 1.0).</summary>
+        public readonly float DamageMultiplier;
+        /// <summary>Distance above the receptor (world units) where notes start to fade. 0 = no fade. Largest wins.</summary>
+        public readonly float GhostFadeStart;
+        /// <summary>Distance above the receptor (world units) where notes are fully gone. Largest wins.</summary>
+        public readonly float GhostFadeEnd;
+
+        /// <summary>Hits needed to charge Mic Snatch. 0 = not held.</summary>
+        public readonly int MicSnatchHits;
+        /// <summary>The most of an enemy turn one Mic Snatch takes, in beats.</summary>
+        public readonly float MicSnatchMaxBeats;
 
         /// <summary>Whether any relics are active at all.</summary>
         public bool HasAnyEffect =>
@@ -57,7 +68,10 @@ namespace RhythmRogue.Data
             MissDamageReduction != 0 ||
             CurrencyMultiplier != 1f ||
             MissShieldCharges != 0 ||
-            ScratchDamage != 0;
+            ScratchDamage != 0 ||
+            DamageMultiplier != 1f ||
+            GhostFadeStart > 0f ||
+            MicSnatchHits > 0;
 
         public RelicModifiers(
             float bonusPerfectWindowMs,
@@ -72,8 +86,15 @@ namespace RhythmRogue.Data
             float scratchGridBeats = 0f,
             float scratchWindowMs = 0f,
             int scratchStreakBonus = 0,
-            int scratchMaxStreak = 0)
+            int scratchMaxStreak = 0,
+            float damageMultiplier = 1f,
+            float ghostFadeStart = 0f,
+            float ghostFadeEnd = 0f,
+            int micSnatchHits = 0,
+            float micSnatchMaxBeats = 0f)
         {
+            MicSnatchHits = micSnatchHits;
+            MicSnatchMaxBeats = micSnatchMaxBeats;
             BonusPerfectWindowMs = bonusPerfectWindowMs;
             BonusPerfectDamage = bonusPerfectDamage;
             ComboRateBoost = comboRateBoost;
@@ -87,6 +108,9 @@ namespace RhythmRogue.Data
             ScratchWindowMs = scratchWindowMs;
             ScratchStreakBonus = scratchStreakBonus;
             ScratchMaxStreak = scratchMaxStreak;
+            DamageMultiplier = damageMultiplier;
+            GhostFadeStart = ghostFadeStart;
+            GhostFadeEnd = ghostFadeEnd;
         }
 
         /// <summary>No bonuses. Used when no relics are active.</summary>
@@ -105,7 +129,10 @@ namespace RhythmRogue.Data
                    (MissDamageReduction != 0 ? $"MissRed-{MissDamageReduction} " : "") +
                    (CurrencyMultiplier != 1f ? $"Curr×{CurrencyMultiplier:F2} " : "") +
                    (MissShieldCharges != 0 ? $"Shield×{MissShieldCharges} " : "") +
-                   (ScratchDamage != 0 ? $"Scratch{ScratchDamage}" : "") +
+                   (ScratchDamage != 0 ? $"Scratch{ScratchDamage} " : "") +
+                   (DamageMultiplier != 1f ? $"Dmg×{DamageMultiplier:F2} " : "") +
+                   (GhostFadeStart > 0f ? "Ghost " : "") +
+                   (MicSnatchHits > 0 ? "MicSnatch" : "") +
                    "]";
         }
     }

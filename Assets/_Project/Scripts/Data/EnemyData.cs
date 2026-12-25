@@ -86,6 +86,16 @@ namespace RhythmRogue.Data
         [Tooltip("Mirror the enemy. Turn on when the art faces left, so the enemy faces the player.")]
         public bool flipSprite;
 
+        [Tooltip("Light the background behind this enemy one palette step, so a dark enemy stands out. Uses " +
+                 "the area's Spot Light table, so it does nothing in an area without one.")]
+        public bool spotLight;
+
+        [Tooltip("Spot Light size: half the width and half the height of the lit oval, in pixels.")]
+        public Vector2Int spotLightRadius = new Vector2Int(24, 30);
+
+        [Tooltip("Spot Light height: how many pixels above the enemy's feet the oval is centred.")]
+        [Min(0)] public int spotLightRise = 22;
+
         [Tooltip("Optional directional character art (idle + per-lane sing poses). Leave null and the " +
                  "enemy poses the single sprite above (bob + lean, no extra art). Assign a Character " +
                  "Visual to give this enemy real directional frames; any pose you have not drawn yet " +

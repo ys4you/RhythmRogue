@@ -94,5 +94,22 @@ namespace RhythmRogue.Data
 
         /// <summary>True when this background sets its own enemy position.</summary>
         public bool HasEnemyFeet => enemyFeet != Vector2Int.zero;
+
+        /// <summary>A palette colour and the colour one step lighter, for the spot light.</summary>
+        [System.Serializable]
+        public struct ColorStep
+        {
+            public Color from;
+            public Color to;
+        }
+
+        [Header("Spot Light")]
+        [Tooltip("For enemies with Spot Light on: each palette colour and the colour one step lighter. Inside the " +
+                 "light behind the enemy, every background pixel swaps to its lighter colour; colours not listed " +
+                 "stay as they are. Up to 16 steps. Leave empty and this area has no spot light.")]
+        public ColorStep[] spotLightSteps;
+
+        /// <summary>True when this area has a lighter-colour table for the spot light.</summary>
+        public bool HasSpotLight => spotLightSteps != null && spotLightSteps.Length > 0;
     }
 }

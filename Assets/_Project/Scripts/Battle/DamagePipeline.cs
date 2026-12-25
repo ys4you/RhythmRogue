@@ -61,6 +61,7 @@ namespace RhythmRogue.Battle
 
         private PlayerHealth _playerHealth;
         private float _relicBonusPerfectDmg;
+        private float _relicDamageMultiplier = 1f;
         private int _relicMissDmgReduction;
         private int _shieldChargesMax;
         private int _shieldCharges;
@@ -108,8 +109,12 @@ namespace RhythmRogue.Battle
             OnShieldChanged?.Invoke(_shieldCharges, _shieldChargesMax);
         }
 
+        /// <summary>Scale all damage dealt to the enemy this battle (1 = unchanged).</summary>
+        public void SetRelicDamageMultiplier(float multiplier) => _relicDamageMultiplier = Mathf.Max(0f, multiplier);
+
         public void ClearRelicModifiers()
         {
+            _relicDamageMultiplier = 1f;
             _relicBonusPerfectDmg = 0f;
             _relicMissDmgReduction = 0;
             _shieldChargesMax = 0;
@@ -233,7 +238,7 @@ namespace RhythmRogue.Battle
                 baseDamage += Mathf.RoundToInt(_relicBonusPerfectDmg);
 
             float multiplier = _comboSystem != null ? _comboSystem.Multiplier : 1f;
-            int finalDamage = Mathf.Max(1, Mathf.RoundToInt(baseDamage * multiplier));
+            int finalDamage = Mathf.Max(1, Mathf.RoundToInt(baseDamage * multiplier * _relicDamageMultiplier));
             _enemyHealth.TakeDamage(finalDamage);
 
             OnDamageDealt?.Invoke(new DamageResult(finalDamage, result.Judgment, false, multiplier, result.Lane));
@@ -243,7 +248,7 @@ namespace RhythmRogue.Battle
         {
             if (_enemyHealth == null || !_enemyHealth.IsAlive || _config == null) return;
             float multiplier = _comboSystem != null ? _comboSystem.Multiplier : 1f;
-            int finalDamage = Mathf.Max(1, Mathf.RoundToInt(_config.holdTickDamage * multiplier));
+            int finalDamage = Mathf.Max(1, Mathf.RoundToInt(_config.holdTickDamage * multiplier * _relicDamageMultiplier));
             _enemyHealth.TakeDamage(finalDamage);
             OnDamageDealt?.Invoke(new DamageResult(finalDamage, Judgment.Perfect, false, multiplier, state.Lane));
         }
@@ -256,7 +261,7 @@ namespace RhythmRogue.Battle
         {
             if (_enemyHealth == null || !_enemyHealth.IsAlive || baseDamage <= 0) return 0;
             float multiplier = _comboSystem != null ? _comboSystem.Multiplier : 1f;
-            int finalDamage = Mathf.Max(1, Mathf.RoundToInt(baseDamage * multiplier));
+            int finalDamage = Mathf.Max(1, Mathf.RoundToInt(baseDamage * multiplier * _relicDamageMultiplier));
             _enemyHealth.TakeDamage(finalDamage);
             OnDamageDealt?.Invoke(new DamageResult(finalDamage, Judgment.Perfect, false, multiplier, lane));
             return finalDamage;

@@ -25,6 +25,11 @@ namespace RhythmRogue.Battle
         /// <summary>True when a boss rule has made this note off-limits: pressing it is a miss, letting it pass is free.</summary>
         public bool IsForbidden { get; private set; }
 
+        // The renderers' own materials, kept so a pooled note can drop the ghost material again.
+        private Material _headMaterial;
+        private Material _bodyMaterial;
+        private Material _tailMaterial;
+
         // +1 when downscroll (hold body/tail extend up from the head), -1 when upscroll (extend down).
         private float _holdSign = 1f;
 
@@ -73,9 +78,38 @@ namespace RhythmRogue.Battle
         public void MarkForbidden(Color tint)
         {
             IsForbidden = true;
+            RestoreMaterials(); // A forbidden note must stay readable.
             if (_headRenderer != null) _headRenderer.color = tint;
             if (_bodyRenderer != null) _bodyRenderer.color = tint;
             if (_tailRenderer != null) _tailRenderer.color = tint;
+        }
+
+        /// <summary>Draw the whole note, hold body and tail included, with the fading ghost material.</summary>
+        public void SetGhost(Material ghost)
+        {
+            if (ghost == null) return;
+            Swap(_headRenderer, ref _headMaterial, ghost);
+            Swap(_bodyRenderer, ref _bodyMaterial, ghost);
+            Swap(_tailRenderer, ref _tailMaterial, ghost);
+        }
+
+        private static void Swap(SpriteRenderer renderer, ref Material original, Material ghost)
+        {
+            if (renderer == null) return;
+            if (original == null) original = renderer.sharedMaterial;
+            renderer.sharedMaterial = ghost;
+        }
+
+        private void RestoreMaterials()
+        {
+            Restore(_headRenderer, _headMaterial);
+            Restore(_bodyRenderer, _bodyMaterial);
+            Restore(_tailRenderer, _tailMaterial);
+        }
+
+        private static void Restore(SpriteRenderer renderer, Material original)
+        {
+            if (renderer != null && original != null) renderer.sharedMaterial = original;
         }
 
         public void UpdateHoldBody(float remainingDuration, float beatHeight)
@@ -109,6 +143,7 @@ namespace RhythmRogue.Battle
         public override void OnDespawn()
         {
             IsHit = false; IsMissed = false; IsBeingHeld = false; IsForbidden = false;
+            RestoreMaterials();
             if (_bodyRenderer != null) _bodyRenderer.gameObject.SetActive(false);
             if (_tailRenderer != null) _tailRenderer.gameObject.SetActive(false);
         }

@@ -1,6 +1,6 @@
 # (C) Merchant Theme
 
-> The travelling merchant's song: one melody in every area, with the instruments changed per area like his disguise. Worked out with Yesse on December 15, 2026. In the game since December 15 for the village and Sanctum shops (not played yet). Candyland and dream are made and parked until those areas exist.
+> The travelling merchant's song: one melody in every area, with the instruments changed per area like his disguise. Worked out with Yesse on December 15, 2026. In the game since December 15 for the village and Sanctum shops (not played yet). Candyland and dream versions are made and parked: those areas are only ideas, not confirmed (Yesse, December 20).
 
 ## The idea
 
@@ -26,8 +26,8 @@ Also considered from HydroGene's pack: The Old Magician (sly, but more wizard th
 |---|---|---|---|---|
 | Village | In the game | Accordion | HydroGene's original audio | HydroGene's mix |
 | Sanctum | In the game | Church organ | Choir, tubular bells, pizzicato strings, contrabass, no drums | Big stone echo (3.2 s) |
-| Candyland | Parked until the area exists | Music box | Ocarina, glockenspiel and marimba (both an octave up), acoustic bass, light drums | Small and bright (0.7 s) |
-| Dream | Parked until the area exists | Electric piano | Harp, soft voices, celesta an octave up, fretless bass, no drums | Long and floaty (4.5 s) |
+| Candyland | Parked, area not confirmed | Music box | Ocarina, glockenspiel and marimba (both an octave up), acoustic bass, light drums | Small and bright (0.7 s) |
+| Dream | Parked, area not confirmed | Electric piano | Harp, soft voices, celesta an octave up, fretless bass, no drums | Long and floaty (4.5 s) |
 
 ### Village: the original, made loopable
 

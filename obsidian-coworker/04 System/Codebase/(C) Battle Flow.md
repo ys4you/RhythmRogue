@@ -1,6 +1,6 @@
 # (C) Battle Flow
 
-> How a single rhythm battle runs, traced from `BattleManager.cs`, `Conductor.cs`, `ChartProvider.cs`, and `HealthComponent.cs` on July 1, 2026. This is the confirmed runtime flow, not a guess.
+> How a single rhythm battle runs, traced from `BattleManager.cs`, `Conductor.cs`, `ChartProvider.cs`, and `HealthComponent.cs` on July 1, 2026. This is the confirmed runtime flow, not a guess. Enemy HP and the end routing updated December 23, 2026.
 
 ## Entry: what the battle reads
 
@@ -29,7 +29,7 @@ BattleManager runs a `StateMachine<BattlePhase>` with four LambdaStates:
 ## Initialization (once, before the FSM starts)
 
 `InitializeBattle` (called from `Start`):
-- Sets enemy HP from `EnemyData.maxHP`, scaled by `EliteConfig.ScaleHP` if elite. HP is a flat authored pool; the fight is tuned to last a fixed number of notes-to-kill (aim for the kill around 80 percent of the song, see `LogKillTiming`).
+- Sets enemy HP from the song (`ComputeEnemyHP`, since December 14): `EnemyHPCalculator` plays the chart through with a reference player and sets the HP so that player kills at a set point in the song (`DefaultEnemyHP`). Authored charts fall back to the area's numbers in `DifficultyCurve`.
 - Subscribes `_enemyHealth.OnDeath -> OnEnemyDied` and `_playerHealth.OnDeath -> OnPlayerDied`.
 - Loads notes into the highways from the `BattleChart` (player notes to `NoteHighway`, enemy notes to `EnemyHighway`), or a legacy chart into the single highway.
 - Aggregates relics: `RelicEffectAggregator.Aggregate(RunState.ActiveRelics)` returns a `RelicModifiers` struct, which is pushed into `JudgmentSystem` (bonus Perfect window), `ComboSystem` (rate and cap boosts), and `DamagePipeline` (bonus Perfect damage, Miss damage reduction), plus a `RelicEffectHandler` for the rest.
@@ -41,7 +41,7 @@ Three triggers, all guarded by `_battleEnded` so only the first fires:
 - `OnPlayerDied` (player HP hits 0) -> Lost.
 - `OnSongEnded` (song finishes with the enemy still alive) -> Lost.
 
-`EndBattle(victory)` transitions the FSM. After the end delay, `OnBattleComplete` unsubscribes the death handlers and fires `OnBattleCompleted`, which `BattleResultHandler` uses to route: everyone else to RewardScene, bosses to SummaryScene. Since December 8, a boss win in an area with a next area goes on instead: `BattleTransitionHandoff` clears the screen, the player is healed to full, `RunState.EnterNextArea` runs and the area transition plays into the next area's map.
+`EndBattle(victory)` transitions the FSM. After the end delay, `OnBattleComplete` unsubscribes the death handlers and fires `OnBattleCompleted`, which `BattleResultHandler` uses to route. It first pays the Beats, the clean play heal and any Encore token. Then, since December 19, a win only goes to RewardScene when it earned a relic (a Perfect Pitch, or any elite win); otherwise it goes straight back to the map. The last area's boss and every loss go to SummaryScene. A boss win in an area with a next area goes on instead: the relic pick opens over the battle, `BattleTransitionHandoff` clears the screen, the player is healed to full, `RunState.EnterNextArea` runs and the area transition plays into the next area's map.
 
 ## Health and the retry bug
 

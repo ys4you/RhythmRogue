@@ -33,7 +33,7 @@ The game needs a player sprite that works in every area: the village, the Sanctu
 
 ### Watch out
 
-- **Black mage look:** a pointed blue hat with a dark face and glowing eyes is close to the Final Fantasy black mage. The pastel colours, gold band and floppy tip help. Check it with fresh eyes.
+- **Black mage look:** a pointed blue hat with a dark face and glowing eyes is close to the Final Fantasy black mage. The pastel colours, gold band and floppy tip help. **Checked (Yesse, December 20):** it doesn't read as a black mage.
 
 ## Art
 
@@ -106,9 +106,11 @@ Question: pastel or darker colours for the player?
 
 ## Open questions
 
-- Does the hat read as a black mage to fresh eyes?
-- Candyland palette isn't picked yet. It will likely be the most saturated, so retest the blue against it.
-- Test the sprite on the Sanctum palette.
 - The four sing poses (left, down, up, right) still need designing.
-- Does the village know him? This sets the tone of the opening.
-- Name?
+- If candyland happens (only an idea for now), retest the blue against its palette; it will likely be the most saturated.
+
+Answered December 20 (Yesse):
+- Black mage look: no.
+- Sanctum palette: looks OK.
+- The village doesn't know him.
+- No name. He's "the Traveller", one of several playable characters planned for later.

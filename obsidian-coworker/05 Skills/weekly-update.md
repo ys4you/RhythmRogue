@@ -75,6 +75,7 @@ Show me a short summary of the changes before writing.
 ## Current Status
 
 > **Last updated:** [today's date]
+> **Last documented commit:** [copy this line over unchanged, only session-wrap updates it]
 > **Status:** [updated status from interview]
 
 **Next task:** [what's next]

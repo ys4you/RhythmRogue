@@ -80,13 +80,14 @@ Rules to stay clear of them:
 ## Open
 
 - **Answered December 17:** the arcade is shown openly from the start. The intro walks into it, so the twist is the glitch, not the arcade. See [[01 In Progress/(C) Arcade Intro]].
-- Do runs branch, and how many areas does a run have?
+- **Run length (Yesse, December 20):** a run takes 30 to 60 minutes, and one area can take a long time. How many areas fit follows from that once one area has been timed.
+- **Branching (Yesse, December 20):** runs will branch between areas once there are enough of them. The goal is many areas, more than one run can show, so players want to go again. Until then the order stays fixed (village, then Sanctum). This makes the glitch fight different per run, and every area needs its own glitch act.
 - Area acts: each area's boss song, or the songs of the fights you won there?
 - The reveal act's own mechanic.
-- Ending tone: does beating it clear the memory (a fresh machine, but everything forgotten), or does something stay?
+- **After the win (Yesse, December 20):** a prestige system. The relaxed, normal and hard modes get removed; instead you unlock prestiges, and each prestige makes the game harder. Still open: how the ending tells it (does the memory get cleared, or does something stay?).
 - One chunk layout per boss for the silhouettes.
 
-Not for the demo: this is the last area, after candyland and the dream area exist.
+Not for the demo: this is the last area, after the later areas exist. Candyland and the dream area are only ideas, not confirmed (Yesse, December 20).
 
 ## Related
 

@@ -15,7 +15,7 @@ A rhythm roguelike on the premise "what if Friday Night Funkin' had roguelike el
 
 ## Aesthetic
 
-Every area has exactly 8 colours, the player has his own fixed 8, and the lane arrows are the only other exception (rules from November 30 and December 1). Since December 18, relic icons keep the colours of the area they were found in (drawn in the Sanctum's 8, recoloured by each area's table). The Sanctum is dark, occult, gothic: a warm 8-color palette from BgDeep `#150C21` to OffWhite `#FCF8F4`, no red. The village is calm and warm at golden hour, in Jehkoba's Candle8.
+Every area has exactly 8 colours, the player has his own fixed 8, and the lane arrows are the only other exception (rules from November 30 and December 1). Since December 18, relic icons keep the colours of the area they were found in (drawn in 8 grey keys since December 19, filled from each area's table). The Sanctum is dark, occult, gothic: a warm 8-color palette from BgDeep `#150C21` to OffWhite `#FCF8F4`, no red. The village is calm and warm at golden hour, in Jehkoba's Candle8.
 
 ## Architecture principles (non-negotiable)
 
@@ -41,6 +41,8 @@ Nine scenes, full run loop wired end to end:
 7. RewardScene
 8. SummaryScene
 9. ChartGymScene (test harness)
+
+Plus `ArcadeIntroBlockout` (December 18), which isn't in the build yet: [[01 In Progress/(C) Arcade Intro]].
 
 ## Two machines, one project
 

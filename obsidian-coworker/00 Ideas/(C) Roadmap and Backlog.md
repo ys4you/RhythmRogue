@@ -1,6 +1,6 @@
 # (C) Roadmap and Backlog
 
-> What is on the horizon. Pulled from past sessions and open PROTO tickets. Not committed work, a menu of what is next. Updated December 17, 2026.
+> What is on the horizon. Pulled from past sessions and open PROTO tickets. Not committed work, a menu of what is next. Updated December 23, 2026.
 
 ## Immediate
 
@@ -20,6 +20,8 @@
 - **Area transitions**, worked out December 7 (every area starts on its map, Note hits as the direction, a playable demo): [[01 In Progress/(C) Area Transitions]]. Built in Unity on December 8 together with area chaining (village to Sanctum), not tested yet.
 - **Mayor gimmick, story and relic direction**, brainstormed December 14: approval meter and decrees for the Mayor (built as a reusable boss meter and boss rules), a glitch final area with foreshadowing toward it, and rule-changing relic ideas for after the demo playtest: [[00 Ideas/(C) Brainstorm 2026-12-14 - Mayor, Story and Relics]].
 - **Glitch final boss**, worked out December 17: the game runs on an old arcade machine, the glitch is a memory leak made of your runs (a core with one eye and orbiting tile chunks, DMG4EVR), and it fights Unbeatable-style with every area of the run: [[00 Ideas/(C) Glitch Final Boss]]. Not for the demo.
+- **New area: Archive**, the last area before the glitch. Concept, palette, hall background and two enemy sprites done December 20 to 22, nothing playable yet: [[00 Ideas/(C) New Area - Archive]].
+- **Relics that change how you play**, worked out December 19. Scratch is built; Cherry Bomb, Tape Rewind, Sampler and Ricochet are next in line: [[00 Ideas/(C) Relics That Change Play]].
 - **Grades, later steps** (idea, December 19, after fight grades were built): save the best grade per enemy to the profile and show it (for example on the map or in an enemy list); grade achievements such as "S rank a boss" or "Perfect Pitch on an elite"; and relic shards (every fight gives a shard, a good grade gives two, three shards open a relic choice), so relics can get rarer and stronger. Parked: build only after the grades have been playtested. Reward ideas for clean play (relic upgrade, Encore token, small heal, shards): [[00 Ideas/(C) Rewards for Clean Play]].
 - Assembly Definition files (planned, roughly a 20-minute task, add when recompile times start to hurt).
 - ~~`ReviveEnemy` on `IBattleContext` for the last-stand modifier.~~ Done with Last Stand, September 22.
@@ -32,10 +34,15 @@
 - Meta-progression system (Score currency, unlockable relics / songs / pattern packs / cosmetics). Worked out November 30 as Isaac-style achievements and unlocks, possibly replacing the currency: [[01 In Progress/(C) Save Files, Achievements and Unlocks]].
 - Boss battles with unique mechanics (tempo changes, lane swaps, multi-phase, counter-attack survival phases).
 - Additional songs, pattern packs, music genres.
+- **Multiple playable characters** (Yesse, December 20): the Traveller is one of several. Later, not for the demo.
+- **Run length** (Yesse, December 20): a full run should take 30 to 60 minutes; one area can take a long time.
+- **Branching between areas** (Yesse, December 20): once there are enough areas, players pick the next area, and there are more areas than one run can visit. Fixed order (village, then Sanctum) until then. What each area needs: [[04 System/(C) Area Checklist]]. Run structure with Isaac-style alternatives per step: [[00 Ideas/(C) Run Structure and Area Alternatives]].
 
 ## Difficulty ladder (from the Ascension research doc)
 
 Verdict on file: build a post-run difficulty ladder that is primarily a **strategy / economy** ladder, not a mechanical-rhythm one. A linear cumulative ladder of 8 to 12 tiers gated by beating the run, each adding one legible modifier, difficulty spread evenly (never two big knobs on one rung). Keep the mechanical floor (timing-window forgiveness, scroll speed) as a free toggle, not a locked rung. Optionally a Hades-style a-la-carte menu of rhythm mutators for self-expression. This is a later-stage feature; do not build it while content is still thin.
+
+**December 20 (Yesse):** make it prestiges. The relaxed, normal and hard modes get removed; beating the run unlocks the next prestige, and each prestige is harder. See [[00 Ideas/(C) Glitch Final Boss]].
 
 ## Player panel (2026-12-01)
 

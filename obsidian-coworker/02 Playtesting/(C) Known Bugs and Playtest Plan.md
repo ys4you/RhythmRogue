@@ -1,6 +1,6 @@
 # (C) Known Bugs and Playtest Plan
 
-> What playtesters found, what was done about it, and the plan for the next round. Updated December 8, 2026.
+> What playtesters found, what was done about it, and the plan for the next round. Updated December 23, 2026.
 
 ## Playtests so far
 
@@ -34,8 +34,9 @@ Session logs from the fixes in between: [[07 Iteration Logs/Dev Logs/2026-06-08_
 
 ## Known issues (found in the code, not by testers)
 
-- **Sanctum Cleared pops at the village boss.** Its condition is "win any boss fight", and the village boss is the High Priest stand-in, so Sanctum Cleared (and with it Hard) unlocks after the first area. The same goes for Not Today, Before the Final Chorus and Unarmed. Once the Mayor exists they would pop on him instead.
-- **The High Priest is fought twice per run** (village boss and Sanctum boss) until the village has its own boss.
+- **The High Priest achievements pop on the Mayor.** Their condition is "win any boss fight", and the village boss counts. So Sanctum Cleared (and with it Hard) unlocks after the first area, and the same goes for Not Today, Before the Final Chorus and Unarmed. Empty Pockets and Iron Ears ("win a run") have the same condition. They need a check for the area or the last boss. (Checked in the code December 23.)
+- ~~The High Priest is fought twice per run.~~ Solved December 10: the Mayor is the village boss.
+- **Scratch has no sound.** `SfxId.Scratch` and `ScratchFail` have no clips in the SfxLibrary yet.
 - **The first map node overlaps the player's hat** at the map entrance (26 px apart, the player is 32 px tall). See [[03 Done/(C) Map Redesign - Spiral Map]].
 
 ## Next round
@@ -48,6 +49,7 @@ Session logs from the fixes in between: [[07 Iteration Logs/Dev Logs/2026-06-08_
    - Can a sometimes-player get past node 2 and see the shop, rest, events and boss?
    - With no onboarding, do players notice the enemy side and the guard?
    - Do they know what their relics do?
+   - Do they get enough relics? Since December 19 a normal fight only offers one on a Perfect Pitch. If nobody ever sees one from a normal fight, lower the bar to a Clean Take (`relicRewardTag` in `DefaultGrade`).
    - Do the Cultist's counter-attack and the High Priest's last stand read as the enemy fighting back?
    - Does the village's ramp get them past the old wall at enemy 2? More questions in [[01 In Progress/(C) New Area - Village]].
 

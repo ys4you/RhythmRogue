@@ -160,6 +160,7 @@ What they expect in the Sanctum: the same layout and controls (Lee), the same me
 - **Smallest version:** a new ShopTheme, no code: the merchant's goods on an altar cloth in a candlelit side chapel, Sanctum colours, nervous lines ("Keep your voice down.").
 - **Scope check:** art content toward v1.0, but the Sanctum already has the working card shop, so it doesn't block the playtest. HP tithe and cursed relics wait for relics that change how you play.
 - **Verdict:** Tweak first. Draw the merchant (both scenes need him) and sync the bob to the music, then paint the Sanctum shop.
+- **December 20:** the merchant is in the game and the bob is synced to the music (Yesse).
 - **Ask real testers:** Did you find the shop on the map? What did you buy or skip, and why? After buying, could you say what the relic does?
 - **Real testers so far:** one walked past the shop to heal, Wendy never found a shop, one said it was worth it because you pick the relic. Finding the shop on the map is the proven problem; this screen is untested.
 
@@ -170,7 +171,7 @@ What they expect in the Sanctum: the same layout and controls (Lee), the same me
 - Mask: round, two dark eye holes, a crack, a thin smile. The beak mask was dropped (looks like a plague doctor).
 - Talking: mouth frames (closed, half open, open) cycle while the speech bubble types out. On hold: the speech bubble was removed from the shop on December 15.
 - Theme: one song in every area, with the instruments as his musical disguise: HydroGene's "Ancient Library". See [[00 Ideas/(C) Merchant Theme]].
-- Status: DALL-E reference exists for the village and Sanctum disguises. The 48x48 sprites are not final yet and nothing is in Unity. Next step is a layered `.aseprite` for Yesse to clean up, then a preview in both shops.
+- Status (December 20, Yesse): the merchant sprites are in the game.
 
 ## Related
 

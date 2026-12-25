@@ -1,6 +1,6 @@
 # (C) Rewards for Clean Play
 
-> Ideas from December 19, after fight grades and the "relics only on a Perfect Pitch" rule were built. Nothing here is built yet. "Yesse" lines are his own direction; the rest are open options.
+> Ideas from December 19, after fight grades and the "relics only on a Perfect Pitch" rule were built. The heal and the Encore tokens are built since (marked below), the rest isn't. "Yesse" lines are his own direction; the rest are open options.
 
 ## Where things stand
 

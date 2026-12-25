@@ -2,7 +2,7 @@
 
 > A navigable index of the RhythmRogue script codebase. Read from the desktop machine on July 1, 2026, at `Assets\_Project\Scripts`. About 150 source files across nine top-level areas. Roles for files marked (read) were confirmed by opening the file; the rest are described from names, signatures, and prior session context. `.meta` files omitted throughout.
 >
-> **Updated November 23 and December 8, 2026:** the scripts folder now has 262 `.cs` files, plus 2 in `Assets/RitualChamber`. Files added since July 1 (and a few the first pass missed) are in [[#Added since July 1]] at the bottom.
+> **Updated November 23, December 8 and December 23, 2026:** the scripts folder now has 289 `.cs` files, plus 2 in `Assets/RitualChamber`. Files added since July 1 (and a few the first pass missed) are in [[#Added since July 1]] at the bottom.
 
 ## Dependency direction
 
@@ -88,7 +88,7 @@ Generic, reusable, ships no game-specific enums.
 | Health | `HealthComponent.cs` (read), `PlayerHealth.cs`, `EnemyHealth.cs` | Pure-C# HP pool wrapped by the player (persists across battles) and enemy (full each battle). The death-latch clear lives here. |
 | Feedback | `HitFeedback.cs`, `HitParticles.cs` | Judgment text, screen shake, and hit particles. |
 | UI and pause | `BattleUI.cs`, `PauseMenu.cs` | The battle HUD and the pause overlay. |
-| Flow types | `BattlePhase.cs`, `BattleResultHandler.cs`, `BattleStats.cs` | The FSM phase enum, post-battle routing (Reward after a normal fight; after a boss, the next area with the transition, or Summary when there is none), and the stats struct. |
+| Flow types | `BattlePhase.cs`, `BattleResultHandler.cs`, `BattleStats.cs` | The FSM phase enum, post-battle routing (Reward when the win earned a relic, otherwise straight back to the map; after a boss, a relic pick over the battle and then the next area with the transition, or Summary when there is none), and the stats struct. |
 | Debug | `BattleDebugOverlay.cs`, `JudgmentDebugOverlay.cs` | F-key debug overlays. |
 
 ## Map
@@ -166,7 +166,7 @@ Described from commit messages and each file's doc comment, not a full read.
 | Map | `Spiral/SpiralLayout.cs` | The spiral's geometry in map pixels: the track winds inward to the altar, layers spread along it, nodes in lanes across it. |
 | Map | `Spiral/SpiralMapView.cs` | Draws the run map on the painted spiral (nodes, paths, player figure, animated landmark), handles picking and the player's hop, then tells MapScreen which node was confirmed. |
 | Map | `Spiral/SpiralNodeView.cs`, `Spiral/SpiralPathView.cs` | One node (pad, icon, candle once cleared, brackets) and one path (solid, marching dashes or faint dots by state). |
-| Map | `Spiral/SpiralMapCamera.cs` | Follows the player in whole-number zoom steps, whole-map view on Z, and `HoldWholeMap` for the area transition. |
+| Map | `Spiral/SpiralMapCamera.cs` | Follows the player until they pan or zoom, then goes back to following when a node is picked. Rests on whole-number zoom steps, whole-map view on Z, and `HoldWholeMap` for the area transition. Rewritten December 19. |
 | Map | `Spiral/MapBeat.cs` | The map's beat clock from the audio clock, at the MapTheme's BPM. |
 | Map | `Spiral/MapTheme.cs`, `Spiral/MapPixelArt.cs` | One area's map look (map art, landmark frames, 8 colours, tempo, grey key icons and which colour fills each grey), and the code-drawn placeholder sprites plus the icon recolouring. |
 | Editor | `SpiralMapBuilder.cs` | **RhythmRogue > Build Spiral Map**: imports the Sanctum map art and altar sheet, creates the Sanctum MapTheme and wires MapScene. Safe to run again. |
@@ -174,3 +174,18 @@ Described from commit messages and each file's doc comment, not a full read.
 | Data | `PatternFamilyBias.cs` | One entry of `EnemyData.patternBias`: a pattern family and how much more (or less) likely its fragments are. |
 | Editor | `RitualChamberBuilder.cs` | **Tools > Ritual Chamber > Build In Scene**: builds the Ritual Chamber and its fires from `RitualChamber_Manifest.json`. No namespace. |
 | Outside `_Project` | `Assets/RitualChamber/Scripts/FireFlicker.cs`, `Assets/RitualChamber/Editor/RitualChamberImporter.cs` | One fire's flame loop and glow flicker, and the import settings for that folder. No namespace, and FireFlicker uses `UnityEngine.Random` (visual only, but against the SeededRandom rule). |
+| Battle | `BattleCamera.cs` | FNF-style camera: moves and scales a stage with the background and characters toward whoever sings (December 19). See [[03 Done/(C) Battle Camera]]. |
+| Battle | `BattleGradeView.cs` | The grade side of the battle HUD: live accuracy line, stats overlay, and the grade part of the result panel. Owned by `BattleUI`. |
+| Battle | `ScratchHandler.cs` | The Scratch relic: judges taps on empty lanes during a hold, deals the damage or misses the hold. Idle without the relic. |
+| Battle | `BattleSpotLight.cs` | Puts the spot light material on the background layers behind an enemy with Spot Light on (December 22, not committed). Shader: `Resources/Shaders/SpotLightSprite.shader`. |
+| Battle | `EnemyHPCalculator.cs` | Sizes enemy HP by playing the chart through with a reference player, once per fight (December 14). |
+| Battle | `BossHud.cs`, `BossMeterTracker.cs` | The boss meter bar and status line under the enemy HP bar, and the meter's live value (December 14). |
+| Data | `Grade.cs`, `GradeCalculator.cs`, `GradeConfig.cs` | Grades and clear tags, the grading maths (accuracy, relic, heal, Encore drop, Beats share), and its tuning in `Resources/Configs/DefaultGrade`. |
+| Data | `StatsOverlaySetting.cs`, `CameraMovementSetting.cs` | Two on/off settings in PlayerPrefs, both on by default. |
+| Data | `RelicIcons.cs` | Fills a relic icon's 8 grey keys with an area's colours, cached per icon and area. |
+| Data | `EnemyHPConfig.cs` | How enemy HP is sized from the song. `Resources/Configs/DefaultEnemyHP`. |
+| Data | `BossMeter.cs`, `BossRule.cs`, `Modifiers/BossRulesModifier.cs` | Reusable boss pieces: the meter's config, the base for temporary rules, and the modifier that schedules and announces them. |
+| Data | `BossRules/TaxRule.cs`, `BossRules/ForbiddenLaneRule.cs`, `BossRules/TempoRule.cs` | The Mayor's rules: misses cost Beats, one lane is off-limits, and the song speeds up. |
+| Data | `ShopTheme.cs` | One area's shop: scene, positions, UI colours and music. |
+| UI | `ShopStallView.cs`, `PixelUI.cs` | The shop drawn as a scene on the 384x216 art grid, and the helper that builds pixel-art UI on that grid. |
+| UI | `EncoreTokenCounter.cs` | Shows the player's Encore tokens. A prefab placed in the scene. |

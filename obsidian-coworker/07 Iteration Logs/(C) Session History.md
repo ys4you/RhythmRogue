@@ -128,7 +128,7 @@ The Mayor got an approval meter under his HP bar (hits lower it, misses raise it
 
 ## December 15: Shop scene with the travelling merchant
 The shop became a scene (`ShopTheme`, `ShopStallView`, `PixelUI`): the village and Sanctum shops, merchant disguises with a beat idle, and shop music per area. Uncommitted until December 18: the main menu plays xDeviruchi's Title Theme (`MusicTrack.MainMenu`), the menu drone is gone, and the run summary plays no music.
-- Commits: `a10cd35`, the rest in the December 18 commit
+- Commits: `a10cd35`, the rest in `6c9c402`
 
 ## December 17: Boss research and the glitch final boss (no code)
 Research on cutscene-style FNF songs (Unbeatable, Silly Billy, Lagtrain), a list of more levels to study, and a frame-by-frame look at the Unbeatable video. Then the glitch final boss: the game runs on an old arcade machine, the glitch is a memory leak made of your own runs, it talks in stitched scraps of lines from the run, its body is a core with one eye and orbiting 8x8 tile chunks in DMG4EVR, and it fights Unbeatable-style with every area of the run. [[00 Ideas/(C) Glitch Final Boss]], [[06 Attachments/(C) Research - Unbeatable Video Analysis]], [[06 Attachments/(C) Research - FNF Levels to Study]].
@@ -136,4 +136,24 @@ Research on cutscene-style FNF songs (Unbeatable, Silly Billy, Lagtrain), a list
 
 ## December 17 and 18: Arcade intro blockout, Unity MCP
 Unity MCP set up (MCP for Unity by CoplayDev, stdio through Claude Desktop), so Claude can build scenes and read the console in the editor. Then the intro worked out and built as a blockout: a walk into an open arcade to your cabinet in the central group and a dive into its screen, full colour and full resolution outside the machine, the menu with its CRT baked into the cabinet screen, the title theme as 3D sound from the cabinet that carries into the menu, and the real main menu loading at the cut. Checked in Play mode, including a frame log of the cut. Not the start scene yet. [[01 In Progress/(C) Arcade Intro]].
-- Commits: the December 18 commit
+- Commits: `6c9c402`
+
+## December 18 (later): Relic icons in area colours
+Relic icons are recoloured per area and keep the colours of the area they were found in for the rest of the run. The village uses table 3, with its own Gold Record icon.
+- Commits: `7aa00bd`
+
+## December 19: Grades, relic rewards, both cameras, Scratch
+A big day. Fights are graded like FNF (S+ to D, Perfect Pitch, Clean Take, Rough Mix) and the Beats bonus follows the grade. Relics got rarer: a normal fight only offers one on a Perfect Pitch, elites and area bosses always do. A Clean Take heals 10% and can drop an Encore token, which rerolls a relic pick. The reward screen has a Skip button. The battle camera zooms toward whoever sings, the map camera pans and zooms freely, and the combo count sits on the highway as a scene object. Relic icons switched to grey keys. Then the first relic that changes how you play, Scratch, with a holds-only test dummy. Tested in pieces, not in a full run.
+- Commits: `a5ceb8c`, `0ed0664`, `09bde99`, `c44c4b2`, `6ff9ccd`, `3363276`, `20306e9`, `75cc881`, `eaed473`
+
+## December 20: Run structure and the Archive (design)
+Runs take 30 to 60 minutes, will branch between areas later, and get Isaac-style alternatives for the start and the last area. Prestiges replace relaxed, normal and hard. The Archive worked out as the last area before the glitch: concept, 8-colour palette, a DALL-E hall reference, and concepts for the Clerk, the Binder and the Copyist. Also an area checklist, and relic descriptions now wrap on the reward and shop cards. [[00 Ideas/(C) New Area - Archive]], [[00 Ideas/(C) Run Structure and Area Alternatives]], [[04 System/(C) Area Checklist]].
+- Commits: not committed yet
+
+## December 21 and 22: Archive sprites, the hall, enemy spot light
+The Clerk and the Binder as layered 32x32 sprites in the village style. The hall locked to 384x216 and the 8 colours, with a layered `.aseprite`. Then a spot light for dark enemies: a shader that lifts the background behind the enemy one palette step, switched on per enemy. It compiles and passed test renders in the Archive hall, the village and the Sanctum, but no enemy uses it yet.
+- Commits: not committed yet
+
+## December 23: Vault catch-up (no code)
+Everything since December 18 documented. The relic ideas from December 19 moved into the vault ([[00 Ideas/(C) Relics That Change Play]]). The weekly-update template now keeps the Last documented commit line, which session-wrap needs. All five skills checked for Claude Opus 5.6: nothing to change.
+- Commits: not committed yet

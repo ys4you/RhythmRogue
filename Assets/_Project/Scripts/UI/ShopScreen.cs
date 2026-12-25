@@ -313,7 +313,9 @@ namespace RhythmRogue.UI
             var nameText = MakeText(cardRT, "Name", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -220), new Vector2(cardW - 40, 50), 26, TextAnchor.MiddleCenter, UIHelpers.OffWhite);
             nameText.fontStyle = FontStyle.Bold; nameText.text = relic.relicName;
 
-            MakeText(cardRT, "Desc", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -310), new Vector2(cardW - 60, 150), 19, TextAnchor.UpperCenter, UIHelpers.AmberOrange).text = relic.description;
+            var descText = MakeText(cardRT, "Desc", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -310), new Vector2(cardW - 60, 150), 19, TextAnchor.UpperCenter, UIHelpers.AmberOrange);
+            descText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            descText.text = relic.description;
 
             string valueStr = relic.ShortEffectSummary;
             if (!string.IsNullOrEmpty(valueStr))
